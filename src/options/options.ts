@@ -1,4 +1,4 @@
-import { PROFILE_ORDER } from '../core/config.js';
+import { PROFILE_ORDER, PROFILES } from '../core/config.js';
 import { nextUnlock, openScenes, PIECE_KINDS, viewOf } from '../core/board.js';
 import { sceneData, SCENES } from '../core/scenes.js';
 import { isDevBuild } from '../platform/env.js';
@@ -29,6 +29,33 @@ const editBoard = $<HTMLButtonElement>('edit-board');
 let pieces: Snapshot['data']['pieces'] = [];
 let latest: Snapshot | null = null;
 
+/** A session as an open ring, bigger the longer it is, with its break waiting in the opening. */
+function sessionArc(id: ProfileId): string {
+  const { focusMinutes, breakMinutes } = PROFILES[id];
+  const r = 26 * Math.sqrt(focusMinutes / PROFILES.deep.focusMinutes);
+  const at = r * Math.SQRT1_2;
+  return `<svg class="arc" width="68" height="68" viewBox="-34 -34 68 68" aria-hidden="true">
+    <circle r="${r.toFixed(1)}" pathLength="360" stroke-dasharray="284 76" transform="rotate(-7)"></circle>
+    <circle class="rest" cx="${at.toFixed(1)}" cy="${(-at).toFixed(1)}" r="${(1.2 * Math.sqrt(breakMinutes)).toFixed(1)}"></circle>
+  </svg>`;
+}
+
+/** Every background as a small picture; the closed ones say when they open. Drawn again only when one opens. */
+let drawnScenes = '';
+function showScenes(open: readonly number[], shown: number): void {
+  const pick = $('scene-pick');
+  if (drawnScenes !== open.join()) {
+    drawnScenes = open.join();
+    pick.innerHTML = SCENES.map(({ id, name, unlock }, i) => {
+      const closed = !open.includes(i);
+      return `<label class="choice scene"><input type="radio" name="scene" value="${id}"${closed ? ' disabled' : ''} />
+        <img src="../escenas/${id}/fondo.webp" alt="" />
+        <span><strong>${name}</strong>${closed ? `<br><span class="small muted">${S.pieces.opensWith(unlock)}</span>` : ''}</span></label>`;
+    }).join('');
+  }
+  pick.querySelector<HTMLInputElement>(`input[value="${sceneData(shown).id}"]`)!.checked = true;
+}
+
 /** Board, pieces card and editor: refreshed on every change, without touching the form. */
 function showPieces(snap: Snapshot): void {
   latest = snap;
@@ -41,18 +68,7 @@ function showPieces(snap: Snapshot): void {
   const next = nextUnlock(pieces);
   if (next) lines.push(S.pieces.next(next.left));
   $('pieces-summary').innerHTML = lines.map((l) => `<span class="block">${l}</span>`).join('');
-  // Background picker: one chip per open scene.
-  const shown = sceneToShow(snap.data);
-  const pick = $('scene-pick');
-  pick.hidden = open.length < 2;
-  pick.innerHTML =
-    `<span id="scene-pick-label" class="small muted">${S.pieces.background}</span>` +
-    open
-      .map(
-        (s) =>
-          `<button type="button" class="chip" role="radio" data-scene="${sceneData(s).id}" aria-checked="${s === shown}">${sceneData(s).name}</button>`,
-      )
-      .join('');
+  showScenes(open, sceneToShow(snap.data));
   updateEditor(pieces);
   if (!isEditing()) mountScene(snap.data);
 }
@@ -74,12 +90,13 @@ function setText(): void {
   $('music-hint').textContent = S.music.hint;
   $('volume-label').textContent = S.music.volume;
   $('save').textContent = o.save;
+  $('scene-pick-label').textContent = S.pieces.background;
   $('pieces-title').textContent = S.pieces.title;
   editBoard.textContent = S.pieces.edit;
   $('open-collection').textContent = S.collection.title;
   $('profiles').innerHTML = PROFILE_ORDER.map(
-    (id) => `<label class="radio"><input type="radio" name="profile" value="${id}" />
-      <span><strong>${S.profiles[id].name}</strong> <span class="muted">· ${S.profiles[id].detail}</span></span></label>`,
+    (id) => `<label class="choice"><input type="radio" name="profile" value="${id}" />
+      ${sessionArc(id)}<span><strong>${S.profiles[id].name}</strong><br><span class="small muted">${S.profiles[id].detail}</span></span></label>`,
   ).join('');
 }
 
@@ -148,9 +165,8 @@ form.addEventListener('submit', async (event) => {
 
 editBoard.addEventListener('click', () => openEditor(pieces, latest ? sceneToShow(latest.data) : 0));
 
-$('scene-pick').addEventListener('click', async (event) => {
-  const chip = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-scene]');
-  if (chip) showPieces(await send({ type: 'saveSettings', settings: { scene: chip.dataset.scene! } }));
+$('scene-pick').addEventListener('change', async (event) => {
+  showPieces(await send({ type: 'saveSettings', settings: { scene: (event.target as HTMLInputElement).value } }));
 });
 
 setupEditor({

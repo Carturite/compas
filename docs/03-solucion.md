@@ -52,6 +52,8 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
 | Medio | 50 min | 10 min |
 | Profundo | 90 min | 20 min (máximo de enfoque continuo) |
 
+En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cuanto más larga la sesión, con el recreo en la abertura.
+
 - El tiempo diario se reparte en sesiones del perfil elegido.
 - **Ajuste gradual:** si la persona cancela seguido, se sugiere bajar de perfil;
   si completa varias seguidas sin problema, se sugiere subir. Siempre como sugerencia, nunca automático.
