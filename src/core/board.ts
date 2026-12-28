@@ -243,6 +243,7 @@ export function openScenes(pieces: readonly Piece[], all = false): number[] {
 /** Pieces really earned (not the ones development builds add). */
 const really = (pieces: readonly Piece[]) => pieces.filter((p) => !p.id.startsWith(DEV_PREFIX));
 const earned = (pieces: readonly Piece[]) => really(pieces).length;
+export const earnedCount = earned;
 
 /** The next scene to open and how many pieces are still missing for it, or null when all are open. */
 export function nextUnlock(pieces: readonly Piece[]): { scene: number; left: number } | null {

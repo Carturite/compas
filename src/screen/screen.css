@@ -1,0 +1,67 @@
+/* Two colours only. Where two figures cross, the paper shows again: that is the negative. */
+:root { --paper: #ffb0ab; --ink: #2563d9; }
+html, body { height: 100%; overflow: hidden; touch-action: none; }
+body { background: var(--paper); touch-action: none; user-select: none; -webkit-user-select: none; }
+#canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#canvas:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
+/* Every control is the same white point. Its touch area is bigger than what is seen. */
+.dot {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.dot::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.dot svg { position: relative; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dot:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.dot[hidden] { display: none; }
+#grip { cursor: grab; }
+#around, #lost { position: fixed; left: 0; top: 0; z-index: 2; }
+#around .dot, #lost .dot { margin: -20px 0 0 -20px; }
+
+/* Designs on the left, what was put away on the right: both pile up sideways. */
+.side { position: fixed; bottom: 14px; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; max-width: 45vw; }
+#designs { left: 14px; }
+#shelf { right: 14px; flex-direction: row-reverse; }
+.side .dot { position: relative; width: 44px; height: 44px; }
+.side .dot::before { inset: 5px; }
+.side .dot svg { width: 20px; height: 20px; }
+.side .dot[aria-pressed='true']::before { background: var(--ink); box-shadow: 0 0 0 2px #fff; }
+.side .dot[aria-pressed='true'] { color: #fff; }
+
+#say {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 1;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #17346f;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+#say:empty { visibility: hidden; }
+@media (max-width: 640px) { #say { bottom: 116px; width: max-content; max-width: 90vw; } }
+
+/* Nobody is touching it, or a session is on: only the picture stays. */
+.side, #around, #lost, #say { transition: opacity 200ms var(--ease); }
+.quiet .side, .quiet #around, .quiet #lost, .quiet #say, .locked .side, .locked #around, .locked #lost, .locked #say { opacity: 0; }
+.quiet .side:focus-within, .quiet #around:focus-within, .quiet #lost:focus-within { opacity: 1; }
+.locked .side, .locked #around, .locked #lost { visibility: hidden; }
+.locked #canvas { filter: saturate(0.65); }

@@ -1,0 +1,337 @@
+/**
+ * The two-colour screen: a few big figures (bands that never end, discs, arcs, rays), the clock and the compass,
+ * which each person moves, turns, resizes and takes apart. Pure geometry and rules; `screen/` draws it.
+ * Units: the centre of the screen is (0, 0) and at least 1400 x 1000 are always seen, so a composition fits any screen.
+ */
+
+export type DesignId = 'franjas' | 'circulos' | 'arcos' | 'rayos';
+export type Shape = 'band' | 'disc' | 'ring150' | 'ring100' | 'ring50' | 'ray' | 'clock' | 'aro' | 'norte' | 'sur';
+export type Point = readonly [number, number];
+
+export interface Item {
+  id: string;
+  /** Pieces of the same figure (the compass, a set of arcs) share it. */
+  figure: string;
+  shape: Shape;
+  /** Its own centre. */
+  x: number;
+  y: number;
+  /** Turn, in radians. */
+  r: number;
+  s: number;
+  /** Still attached to the other tied pieces of its figure. */
+  tied: boolean;
+  /** Put away: waits as a small circle at the side. */
+  kept: boolean;
+}
+
+/** Each design and how many earned pieces open it. */
+export const DESIGNS: readonly { id: DesignId; unlock: number }[] = [
+  { id: 'franjas', unlock: 0 },
+  { id: 'circulos', unlock: 5 },
+  { id: 'arcos', unlock: 25 },
+  { id: 'rayos', unlock: 60 },
+];
+
+export const openDesigns = (earned: number, all = false): DesignId[] =>
+  DESIGNS.filter((d) => all || earned >= d.unlock).map((d) => d.id);
+
+/** Longer than any screen, even turned: bands and rays always cross it from side to side. */
+const FAR = 20000;
+const LIMITS: Record<Shape, readonly [number, number]> = {
+  band: [0.4, 14],
+  disc: [0.5, 9],
+  ring150: [0.6, 9],
+  ring100: [0.6, 9],
+  ring50: [0.6, 9],
+  ray: [0.2, 6],
+  clock: [1, 5.5],
+  aro: [0.8, 12],
+  norte: [0.8, 12],
+  sur: [0.8, 12],
+};
+/** Where the centre of each compass piece is, seen from the centre of the whole compass. */
+const CENTRE: Partial<Record<Shape, Point>> = { norte: [15.3, -15.3], sur: [-8.7, 8.7] };
+/** Which way each piece leans out of its figure when it is inviting to be taken. */
+const LEAN: Partial<Record<Shape, Point>> = {
+  aro: [-0.6, 0.7],
+  norte: [0.8, -0.8],
+  sur: [-0.8, 0.8],
+  ring150: [0, 0],
+  ring100: [0.7, -0.7],
+  ring50: [-0.7, -0.7],
+};
+
+const turn = (x: number, y: number, r: number): Point => [
+  x * Math.cos(r) - y * Math.sin(r),
+  x * Math.sin(r) + y * Math.cos(r),
+];
+
+function arc(radius: number, from: number, to: number): Point[] {
+  const steps = Math.max(2, Math.ceil((Math.abs(to - from) / (Math.PI * 2)) * 180));
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const a = from + ((to - from) * i) / steps;
+    return [radius * Math.cos(a), radius * Math.sin(a)] as const;
+  });
+}
+const circle = (radius: number) => arc(radius, 0, Math.PI * 2).slice(0, -1);
+const about = (shape: Shape, points: readonly Point[]): Point[] => {
+  const [cx, cy] = CENTRE[shape] ?? [0, 0];
+  return points.map(([x, y]) => [x - cx, y - cy] as const);
+};
+const GAP_FROM = -0.255;
+const GAP_TO = -1.31 + Math.PI * 2;
+const OUTLINES: Record<Exclude<Shape, 'band' | 'ray'>, Point[][]> = {
+  disc: [circle(120)],
+  ring150: [circle(150), circle(124)],
+  ring100: [circle(100), circle(74)],
+  ring50: [circle(50), circle(24)],
+  clock: [[[-108, -52], [108, -52], [108, 52], [-108, 52]]],
+  aro: [[...arc(52.5, GAP_FROM, GAP_TO), ...arc(39.5, GAP_TO, GAP_FROM)]],
+  // A thin gap between the two halves of the needle tells that they are two pieces.
+  norte: [about('norte', [[46, -46], [10.7, 8.3], [-8.3, -10.7]])],
+  sur: [about('sur', [[-26, 26], [-10.7, -8.3], [8.3, 10.7]])],
+};
+
+/** The outline of a figure around its own centre, already at its size but not turned nor moved. */
+function localLoops(item: Item): Point[][] {
+  if (item.shape === 'band') {
+    const h = 45 * item.s;
+    return [[[-FAR, -h], [FAR, -h], [FAR, h], [-FAR, h]]];
+  }
+  if (item.shape === 'ray') {
+    // It starts at a point and opens forever: its size is how wide it opens.
+    const h = FAR * 0.22 * item.s;
+    return [[[0, 0], [FAR, -h], [FAR, h]]];
+  }
+  return OUTLINES[item.shape].map((loop) => loop.map(([x, y]) => [x * item.s, y * item.s] as const));
+}
+
+/** The outline of a figure on the screen. */
+export function loopsOf(item: Item): Point[][] {
+  return localLoops(item).map((loop) =>
+    loop.map(([x, y]) => {
+      const [tx, ty] = turn(x, y, item.r);
+      return [item.x + tx, item.y + ty] as const;
+    }),
+  );
+}
+
+export function contains(item: Item, [px, py]: Point): boolean {
+  let inside = false;
+  for (const loop of loopsOf(item)) {
+    for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+      const [ax, ay] = loop[i]!;
+      const [bx, by] = loop[j]!;
+      if (ay > py !== by > py && px < ((bx - ax) * (py - ay)) / (by - ay) + ax) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+// ---- Compositions ----
+
+const item = (id: string, figure: string, shape: Shape, x: number, y: number, r: number, s: number, tied = false): Item => ({
+  id, figure, shape, x, y, r, s, tied, kept: false,
+});
+
+function compass(x: number, y: number, r: number, s: number): Item[] {
+  return (['aro', 'norte', 'sur'] as const).map((shape) => {
+    const [cx, cy] = CENTRE[shape] ?? [0, 0];
+    const [dx, dy] = turn(cx * s, cy * s, r);
+    return item(shape, 'brujula', shape, x + dx, y + dy, r, s, true);
+  });
+}
+const arcs = (n: number, x: number, y: number, s: number): Item[] =>
+  (['ring150', 'ring100', 'ring50'] as const).map((shape) => item(`arco${n}-${shape}`, `arco${n}`, shape, x, y, 0, s, true));
+
+/** How its creator thought each design: where everything starts and where it goes back to. */
+export function homeOf(design: DesignId): Item[] {
+  const figures: Record<DesignId, Item[]> = {
+    franjas: [item('franja1', 'franja1', 'band', 0, 60, 0.13, 2.1), item('franja2', 'franja2', 'band', 0, 330, 0.13, 1.6)],
+    circulos: [item('circulo1', 'circulo1', 'disc', -480, 300, 0, 3.3), item('circulo2', 'circulo2', 'disc', 400, 215, 0, 2.2)],
+    arcos: [...arcs(1, 420, 480, 3.4), ...arcs(2, -640, -380, 1.8)],
+    rayos: [item('rayo1', 'rayo1', 'ray', 620, -420, 2.5, 1.3), item('rayo2', 'rayo2', 'ray', -700, 460, -0.45, 0.8)],
+  };
+  return [...figures[design], item('hora', 'hora', 'clock', 430, -190, 0, 2.1), ...compass(-300, -150, 0.35, 5.4)];
+}
+
+// ---- What moves together ----
+
+/** The piece and whatever is still attached to it. */
+export function clusterOf(items: readonly Item[], id: string): Item[] {
+  const one = items.find((i) => i.id === id);
+  if (!one) return [];
+  return one.tied ? items.filter((i) => i.figure === one.figure && i.tied) : [one];
+}
+
+const update = (items: readonly Item[], ids: ReadonlySet<string>, change: (i: Item) => Item): Item[] =>
+  items.map((i) => (ids.has(i.id) ? change(i) : i));
+const idsOf = (items: readonly Item[]) => new Set(items.map((i) => i.id));
+
+/** The point a cluster turns around: the centre of its whole figure, or its own when it is alone. */
+export function pivotOf(cluster: readonly Item[]): Point {
+  const one = cluster[0]!;
+  if (cluster.length === 1) return [one.x, one.y];
+  const [cx, cy] = CENTRE[one.shape] ?? [0, 0];
+  const [dx, dy] = turn(cx * one.s, cy * one.s, one.r);
+  return [one.x - dx, one.y - dy];
+}
+
+export function move(items: readonly Item[], id: string, dx: number, dy: number): Item[] {
+  return update(items, idsOf(clusterOf(items, id)), (i) => ({ ...i, x: i.x + dx, y: i.y + dy }));
+}
+
+/** Turns by `angle` and resizes by `factor` (within limits) around the cluster's pivot. */
+export function reshape(items: readonly Item[], id: string, factor: number, angle: number): Item[] {
+  const cluster = clusterOf(items, id);
+  if (!cluster.length) return [...items];
+  let k = factor;
+  for (const { shape, s } of cluster) k = Math.min(LIMITS[shape][1] / s, Math.max(LIMITS[shape][0] / s, k));
+  const [px, py] = pivotOf(cluster);
+  return update(items, idsOf(cluster), (i) => {
+    const [dx, dy] = turn((i.x - px) * k, (i.y - py) * k, angle);
+    return { ...i, x: px + dx, y: py + dy, r: i.r + angle, s: i.s * k };
+  });
+}
+
+/** The touched figure goes last: drawn, and above all found, before the others. */
+export function toFront(items: readonly Item[], id: string): Item[] {
+  const ids = idsOf(clusterOf(items, id));
+  return [...items.filter((i) => !ids.has(i.id)), ...items.filter((i) => ids.has(i.id))];
+}
+
+/** Takes one piece off its figure. The others stay attached to each other. */
+export function detach(items: readonly Item[], id: string): Item[] {
+  const cluster = clusterOf(items, id);
+  if (cluster.length < 2) return [...items];
+  const alone = cluster.length === 2 ? idsOf(cluster) : new Set([id]);
+  return update(items, alone, (i) => ({ ...i, tied: false }));
+}
+
+/** How far a piece leans out of its figure, for a hint of `amount`. */
+export function lean(i: Item, amount: number): Point {
+  const [x, y] = LEAN[i.shape] ?? [0, 0];
+  return turn(x * amount, y * amount, i.r);
+}
+
+const near = (a: Item, b: Item) =>
+  Math.hypot(a.x - b.x, a.y - b.y) < 0.5 && Math.abs(a.s - b.s) < 0.001 && Math.abs(a.r - b.r) < 0.001;
+export const isHome = (items: readonly Item[], id: string, home: readonly Item[]): boolean =>
+  clusterOf(items, id).every((i) => near(i, home.find((h) => h.id === i.id)!));
+
+/** Sends a piece (with what is attached to it) back to where it started; pieces of a figure that meet there join again. */
+export function goHome(items: readonly Item[], id: string, home: readonly Item[]): Item[] {
+  const back = idsOf(clusterOf(items, id));
+  const figure = items.find((i) => i.id === id)?.figure;
+  const start = (i: Item) => home.find((h) => h.id === i.id)!;
+  const moved = update(items, back, (i) => ({ ...start(i), tied: i.tied, kept: i.kept }));
+  const there = moved.filter((i) => i.figure === figure && start(i).tied && !i.kept && near(i, start(i)));
+  return there.length > 1 ? update(moved, idsOf(there), (i) => ({ ...i, tied: true })) : moved;
+}
+
+/** Puts a piece away, or takes it out again where it was. What was attached goes with it. */
+export function keep(items: readonly Item[], id: string, kept: boolean): Item[] {
+  return update(items, idsOf(clusterOf(items, id)), (i) => ({ ...i, kept }));
+}
+
+/** Brings what got lost beyond the edges to the middle of the screen. */
+export function toCentre(items: readonly Item[], id: string): Item[] {
+  const cluster = clusterOf(items, id);
+  if (!cluster.length) return [...items];
+  const [x, y] = pivotOf(cluster);
+  return move(items, id, -x, -y);
+}
+
+// ---- The white point ----
+
+/** Half the width and half the height of what is seen. */
+export interface View {
+  w: number;
+  h: number;
+}
+const inView = ([x, y]: Point, v: View, margin: number) => Math.abs(x) <= v.w - margin && Math.abs(y) <= v.h - margin;
+
+/** The outline cut in short steps, each with the direction that leaves the figure. */
+function edge(cluster: readonly Item[], v: View): { at: Point; out: Point }[] {
+  const found: { at: Point; out: Point }[] = [];
+  const reach = Math.hypot(v.w, v.h) * 1.2;
+  for (const i of cluster) {
+    for (const loop of loopsOf(i)) {
+      loop.forEach(([ax, ay], n) => {
+        const [bx, by] = loop[(n + 1) % loop.length]!;
+        const length = Math.hypot(bx - ax, by - ay);
+        if (!length) return;
+        const [ux, uy] = [(bx - ax) / length, (by - ay) / length];
+        // Endless edges: only the stretch close to the screen.
+        const middle = -(ax * ux + ay * uy);
+        const from = Math.max(0, middle - reach);
+        const to = Math.min(length, middle + reach);
+        const steps = Math.max(1, Math.ceil((to - from) / 12));
+        for (let k = 0; k <= steps && to >= from; k++) {
+          const d = from + ((to - from) * k) / steps;
+          const at: Point = [ax + ux * d, ay + uy * d];
+          const side = contains(i, [at[0] - uy, at[1] + ux]) ? -1 : 1;
+          found.push({ at, out: [-uy * side, ux * side] });
+        }
+      });
+    }
+  }
+  return found;
+}
+
+/**
+ * Where the white point goes: beside the spot of the outline closest to `to` (where the figure was taken), `off`
+ * away from it and always inside the screen. When no edge is in sight, at `to` itself, brought inside.
+ */
+export function gripAt(cluster: readonly Item[], to: Point, off: number, v: View): Point {
+  let best: Point | null = null;
+  let least = Infinity;
+  for (const { at, out } of edge(cluster, v)) {
+    const p: Point = [at[0] + out[0] * off, at[1] + out[1] * off];
+    const d = Math.hypot(at[0] - to[0], at[1] - to[1]);
+    if (d < least && inView(p, v, off)) [best, least] = [p, d];
+  }
+  const clamp = (n: number, max: number) => Math.min(max - off, Math.max(off - max, n));
+  return best ?? [clamp(to[0], v.w), clamp(to[1], v.h)];
+}
+
+/** A band looks the same all along, so it turns around the point where it was taken. */
+export function holdAt(items: readonly Item[], id: string, [px, py]: Point): Item[] {
+  return items.map((i) => {
+    if (i.id !== id || i.shape !== 'band') return i;
+    const along = (px - i.x) * Math.cos(i.r) + (py - i.y) * Math.sin(i.r);
+    return { ...i, x: i.x + along * Math.cos(i.r), y: i.y + along * Math.sin(i.r) };
+  });
+}
+
+/** Whether enough of it is seen to take it back; `margin` is what does not count at the edges. */
+export function isSeen(cluster: readonly Item[], v: View, margin: number): boolean {
+  if (edge(cluster, v).some(({ at }) => inView(at, v, margin))) return true;
+  return cluster.some((i) => contains(i, [0, 0]));
+}
+
+// ---- Saving ----
+
+/** What is stored of one design: only what can change, in drawing order. */
+export type Saved = Pick<Item, 'id' | 'x' | 'y' | 'r' | 's' | 'tied' | 'kept'>[];
+
+export const toSaved = (items: readonly Item[]): Saved =>
+  items.map(({ id, x, y, r, s, tied, kept }) => ({ id, x, y, r, s, tied, kept }));
+
+/** Reads a stored composition; anything missing or broken goes back to where it started. */
+export function fromSaved(raw: unknown, home: readonly Item[]): Item[] {
+  const rows = (Array.isArray(raw) ? raw : []).filter((v): v is Partial<Item> => typeof v === 'object' && v !== null);
+  const ok = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) < FAR;
+  const order = new Map<string, number>();
+  const items = home.map((h) => {
+    const at = rows.findIndex((v) => v.id === h.id);
+    const v = rows[at];
+    if (!v || !ok(v.x) || !ok(v.y) || !ok(v.r) || !ok(v.s)) return h;
+    order.set(h.id, at);
+    const [low, high] = LIMITS[h.shape];
+    const s = Math.min(high, Math.max(low, v.s));
+    return { ...h, x: v.x, y: v.y, r: v.r, s, tied: h.tied && v.tied === true, kept: v.kept === true };
+  });
+  return items.sort((a, b) => (order.get(a.id) ?? -1) - (order.get(b.id) ?? -1));
+}

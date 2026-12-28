@@ -18,6 +18,7 @@
 | `popup/` | La pantalla principal: estado + un botón. |
 | `blocked/` | Pantalla que se ve al entrar a un sitio bloqueado. |
 | `collection/` | El libro de la colección: un capítulo por escena. |
+| `screen/` | La pantalla de dos colores: figuras que se mueven, la hora y la brújula. |
 | `options/` | Ajustes: tiempo diario, lista de sitios, modo estricto. |
 | `platform/` | Adaptadores a APIs del navegador (storage, alarms, reglas). Permite testear `core/` y reutilizarlo en la etapa 2. |
 
@@ -143,6 +144,17 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
   `localStorage` (por equipo, solo estético) qué se mostró ya en cada lugar, para que caiga una sola vez.
 - Sin borrado ni pérdidas: cancelar o posponer no quita personajes. Las piezas de cuatro bloques de antes se convierten
   en gatitos del jardín al cargar o al sincronizar (mismo id, mismo gatito en todos los equipos).
+
+## Pantalla de dos colores
+
+- **Núcleo** (`core/poster.ts`): figuras, tamaños mínimos y máximos, composición inicial de cada diseño (`homeOf`), separar,
+  volver y guardar. El centro es (0, 0) y siempre se ven al menos 1400 × 1000 unidades, así una composición cabe en
+  cualquier ventana. Franjas y rayos miden mucho más que la pantalla: nunca se les ve el final.
+- **Negativo:** un `<canvas>` pintado con `xor`: donde dos figuras se cruzan queda transparente y se ve el papel. El orden no
+  cambia el dibujo; la última tocada queda adelante solo para tomarla primero.
+- **Punto blanco** (`gripAt`): al lado del borde más cercano a donde se tomó la figura, siempre dentro de la pantalla.
+- **Guardado:** `localStorage`, por equipo y por diseño (`platform/poster.ts`); no se sincroniza, cada pantalla es distinta.
+- Sin animación continua: solo se redibuja al tocar algo o cuando cambia el minuto.
 
 ## Sincronización entre equipos
 

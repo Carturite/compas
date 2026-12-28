@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>compaz · pantalla</title>
+    <link rel="icon" href="../icons/marca-32.png" />
+    <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="screen.css" />
+  </head>
+  <body>
+    <canvas id="canvas" tabindex="0" role="application"></canvas>
+    <div id="lost"></div>
+    <div id="around" hidden>
+      <button type="button" class="dot" id="grip"></button>
+      <button type="button" class="dot" id="home"></button>
+      <button type="button" class="dot" id="keep"></button>
+    </div>
+    <div id="designs" class="side" role="group"></div>
+    <div id="shelf" class="side" role="group"></div>
+    <p id="say" role="status"></p>
+    <script type="module" src="screen.js"></script>
+  </body>
+</html>

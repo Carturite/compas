@@ -101,6 +101,9 @@ export function bindActions(
       case 'collection':
         await chrome.tabs.create({ url: chrome.runtime.getURL('collection/collection.html') });
         break;
+      case 'screen':
+        await chrome.tabs.create({ url: chrome.runtime.getURL('screen/screen.html') });
+        break;
       case 'options':
         await chrome.runtime.openOptionsPage();
         break;

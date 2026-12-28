@@ -123,7 +123,7 @@ function shell(s: Snapshot): string {
     <main>${viewFor(s)}</main>
     <footer>
       ${brand()}
-      <span>${donate}${book}<button class="ghost small" data-action="options" aria-label="${S.settings}">⚙</button></span>
+      <span>${donate}<button class="ghost small" data-action="screen">${S.screen.open}</button>${book}<button class="ghost small" data-action="options" aria-label="${S.settings}">⚙</button></span>
     </footer>`;
 }
 

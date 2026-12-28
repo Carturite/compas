@@ -1,4 +1,5 @@
 import type { AdviceKey } from '../core/advice.js';
+import type { DesignId, Shape } from '../core/poster.js';
 import type { ProfileId, StateKind } from '../core/types.js';
 
 /** All interface text lives here: short, calm, kind. */
@@ -110,6 +111,36 @@ export const S = {
       circo: 'Los pájaros ensayan su número bajo la carpa.',
       teatro: 'Músicos y caballeros preparan la próxima función.',
     } as Record<string, string>,
+  },
+
+  screen: {
+    open: 'Pantalla',
+    label:
+      'Pantalla de dos colores. Enter elige una figura, las flechas la mueven, más y menos cambian su tamaño, coma y punto la giran, S separa una pieza.',
+    invite: 'Todo se mueve. Mantén presionada la brújula para sacarle una pieza.',
+    apart: 'Pieza suelta. Las demás siguen juntas.',
+    grip: 'Girar y cambiar el tamaño',
+    home: 'Volver a su lugar',
+    allHome: 'Todo a su lugar',
+    keep: 'Guardar',
+    kept: 'Guardada. Te espera abajo, a la derecha.',
+    left: (state: string, min: number) => `${state} · ${min} min`,
+    bring: (name: string) => `Traer de vuelta: ${name}`,
+    takeOut: (name: string) => `Sacar: ${name}`,
+    compass: 'Brújula',
+    designs: { franjas: 'Franjas', circulos: 'Círculos', arcos: 'Arcos', rayos: 'Rayos' } satisfies Record<DesignId, string>,
+    names: {
+      band: 'Franja',
+      disc: 'Círculo',
+      ring150: 'Arco grande',
+      ring100: 'Arco mediano',
+      ring50: 'Arco chico',
+      ray: 'Rayo',
+      clock: 'Hora',
+      aro: 'Anillo',
+      norte: 'Punta de la aguja',
+      sur: 'Cola de la aguja',
+    } satisfies Record<Shape, string>,
   },
 
   pieces: {

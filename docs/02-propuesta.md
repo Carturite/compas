@@ -43,12 +43,22 @@ o desde ajustes.
 - Los personajes nunca se pierden: nada se borra ni hay castigo por cancelar.
 - Si no queda lugar, los nuevos esperan en una bandeja.
 
-### Lo que viene: fondos de dos colores
+### La pantalla de dos colores
 
-Un grupo de fondos muy simples, cada uno en dos tonos de un mismo color (azul, terracota…), con la brújula de Compaz y
-capas de siluetas, como los paisajes de fondo de los juegos de plataformas de consolas portátiles. Dibujos propios, nunca
-copiados de un juego. Uno se mueve, muy lento. Sus figuras son pocas y simples, se coleccionan igual que las demás y se
-acomodan con el mismo editor. Después, sonidos suaves en bucle, apagados por defecto.
+Una pantalla completa que cada persona compone, aparte de las escenas (sin cuadrícula ni piezas). Solo dos colores, y
+donde dos figuras se cruzan se ve el negativo. Las figuras son grandes y pueden salirse de la pantalla:
+
+- **Diseños:** franjas (cruzan siempre de lado a lado, como si no tuvieran fin), círculos, arcos y rayos. El primero está
+  abierto; los demás se abren con 5, 25 y 60 piezas ganadas.
+- **La hora con la fecha y la brújula** también se mueven, giran y cambian de tamaño, la hora con un mínimo y un máximo.
+- **Se desarma de a una pieza:** al mantener presionada la brújula o un grupo de arcos sale la pieza tocada; las demás
+  siguen juntas. Al acercarse se abre un poquito, para invitar a hacerlo.
+- **Puntos blancos:** uno pegado a la figura para girar y agrandar, y a su lado volver a su lugar y guardar. Abajo se apilan
+  hacia el lado los diseños y lo guardado.
+- **Nada se pierde:** lo que queda fuera de la vista deja una flecha en el borde que lo trae al centro.
+- **En una sesión no se toca:** queda quieta, más suave y sin controles, con los minutos que faltan.
+
+Después, sonidos suaves en bucle, apagados por defecto.
 
 ## Bloqueo inicial
 
