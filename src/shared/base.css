@@ -1,15 +1,14 @@
+/* One palette for every page: cream to read on, night blue to write with, and the two colours of the screen. */
 :root {
-  --bg: #f7f6f3;
+  --bg: #fff6f1;
   --surface: #ffffff;
-  --text: #23262b;
-  --muted: #6b7079;
-  --line: #e4e2dd;
-  --focus: #2f8f83;
-  --break: #b9832a;
-  --waiting: #6d66bd;
-  --idle: #8a8f98;
-  --accent: var(--focus);
-  /* Board pieces: soft tones, never alarm red. */
+  --text: #17346f;
+  --muted: #51618a;
+  --line: #ecdcd5;
+  --accent: #2563d9;
+  --on-accent: #ffffff;
+  --paper: #ffb0ab;
+  --ink: #2563d9;
   --radius: 14px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   color-scheme: light dark;
@@ -18,15 +17,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #17191c;
-    --surface: #202327;
-    --text: #e9e7e2;
-    --muted: #9aa0a8;
-    --line: #2e3237;
-    --focus: #5cc2b4;
-    --break: #e2b45e;
-    --waiting: #a49ef0;
-    --idle: #8a8f98;
+    --bg: #111a30;
+    --surface: #1a2642;
+    --text: #f7ebe6;
+    --muted: #a9b5d2;
+    --line: #2d3b5f;
+    --accent: #8fb3ff;
+    --on-accent: #10203f;
+    /* At night the two colours trade places. */
+    --paper: #17346f;
+    --ink: #ffb0ab;
   }
 }
 
@@ -40,10 +40,16 @@ body {
   line-height: 1.45;
 }
 
-[data-state='focus'] { --accent: var(--focus); }
-[data-state='break'] { --accent: var(--break); }
-[data-state='waiting'] { --accent: var(--waiting); }
-[data-state='idle'] { --accent: var(--focus); }
+/* While focusing (or waiting) the world is only two colours; the characters come back with the break. */
+[data-state='focus'], [data-state='waiting'] {
+  --bg: var(--paper);
+  --muted: #2b447a;
+  --accent: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  [data-state='focus'], [data-state='waiting'] { --surface: #0f2350; --muted: #cdd6ec; --on-accent: #17346f; }
+}
+[data-state='focus'] .board-bg, [data-state='waiting'] .board-bg { display: none; }
 
 h1, h2, p { margin: 0; }
 
@@ -51,7 +57,7 @@ button {
   font: inherit;
   cursor: pointer;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius);
   transition: transform 150ms var(--ease), background 150ms var(--ease), opacity 150ms var(--ease);
 }
 button:active { transform: scale(0.97); }
@@ -62,12 +68,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 .primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   padding: 12px 22px;
   font-weight: 600;
   font-size: 15px;
 }
-@media (prefers-color-scheme: dark) { .primary { color: #10201e; } }
+/* The same button without pushing: resting is fine too. */
+.primary.outline { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 2px var(--text); }
+
+/* A plain button that still looks like one: the way out is never just text. */
+.solid { background: var(--surface); color: var(--text); padding: 11px 20px; font-weight: 600; }
+.solid.square { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+.solid[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+
+.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .ghost {
   background: transparent;
@@ -82,31 +96,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   border: 1px solid var(--line);
   padding: 8px 14px;
 }
-a.chip { border-radius: 999px; text-decoration: none; }
+a.chip { border-radius: var(--radius); text-decoration: none; }
 .chip:hover { border-color: var(--accent); }
 
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-[data-state='idle'] .dot { background: var(--idle); }
-
-.clock {
-  font-variant-numeric: tabular-nums;
-  font-size: 44px;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-}
 
 .card {
   background: var(--surface);
@@ -115,13 +109,8 @@ a.chip { border-radius: 999px; text-decoration: none; }
   padding: 14px;
 }
 
-.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.bar > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width 300ms var(--ease); }
-
-.ring { display: block; margin: 0 auto; }
-.ring circle { fill: none; stroke-width: 6; }
-.ring .track { stroke: var(--line); }
-.ring .fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+/* The compass as a clock: the needle turns until it reaches the opening, the way out. */
+.compass { display: block; margin: 0 auto; color: var(--ink); }
 
 /* The compass (public/icons/brujula.svg) as a mask: its two tones come from the current text color. */
 .logo {
@@ -219,6 +208,8 @@ a.chip { border-radius: 999px; text-decoration: none; }
   0% { opacity: 0; transform: scaleX(0.3); }
   58%, 100% { opacity: 1; transform: none; }
 }
+
+.title { font-size: 17px; font-weight: 700; }
 
 .opened { color: var(--accent); font-weight: 600; }
 

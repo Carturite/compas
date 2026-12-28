@@ -1,19 +1,22 @@
 import { send } from '../platform/messaging.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { nextUnlock } from '../core/board.js';
-import { mountScene } from '../shared/board.js';
-import { arrival, BREAK_PLACE } from '../shared/arrival.js';
+import { companionOf, nextUnlock } from '../core/board.js';
+import { dayKey } from '../core/time.js';
+import { artUrl, mountScene } from '../shared/board.js';
+import { arrivalPiece, arrivalText, BREAK_PLACE } from '../shared/arrival.js';
+import { BANDS, BOOK, TUNE } from '../shared/icons.js';
 import { markSeen } from '../platform/seen.js';
 import {
   bindActions,
   brand,
-  clockText,
+  compass,
   DONATE_URL,
   focusMinutes,
   leavingPanel,
+  leftLine,
+  minutesText,
   musicToggle,
-  ring,
   startLoop,
   tickTimers,
 } from '../shared/ui.js';
@@ -25,88 +28,82 @@ let viewKey = '';
 
 const GOALS = [60, 120, 180, 240];
 
+/** Focusing or waiting: two colours and the compass. The rest of the time: your scene and its characters. */
+const isTwoTone = (s: Snapshot) => s.data.state.kind === 'focus' || s.data.state.kind === 'waiting';
+
 function viewFor(s: Snapshot): string {
   const { state, settings } = s.data;
 
   if (settings.dailyMinutes === 0 && state.kind === 'idle') {
-    return `<section class="stack center fade">
-      <h1 style="font-size:17px;font-weight:600">${S.setup.question}</h1>
-      <div class="row">${GOALS.map(
+    return `<h1 class="title">${S.setup.question}</h1>
+      <div class="row goals">${GOALS.map(
         (g) => `<button class="chip" data-action="goal" data-value="${g}">${g / 60} h</button>`,
       ).join('')}</div>
-      <p class="small muted">${S.setup.hint}</p>
-    </section>`;
+      <p class="small muted">${S.setup.hint}</p>`;
   }
 
   switch (state.kind) {
     case 'idle': {
-      const goal = settings.dailyMinutes;
-      const pct = Math.min(100, Math.round((s.todayMinutes / goal) * 100));
-      const reached = s.todayMinutes >= goal;
+      const reached = s.todayMinutes >= settings.dailyMinutes;
       const suggestion = s.suggestion
-        ? `<div class="card stack small fade">
+        ? `<div class="card stack small">
             <p>${S.suggestion[s.suggestion.direction](S.profiles[s.suggestion.profile].adjective)}</p>
             <button class="chip" data-action="profile" data-value="${s.suggestion.profile}">${S.suggestion.accept}</button>
           </div>`
         : '';
-      const reminder = state.remindAt ? `<p class="small muted">${S.idle.reminder}</p>` : '';
-      return `<section class="stack fade">
-        <div class="stack" style="gap:6px">
-          <p class="small muted">${reached ? S.idle.goalReached : S.idle.progress(s.todayMinutes, goal)}</p>
-          <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+      return `<div>
+          <h1 class="title">${state.remindAt ? S.idle.reminder : S.state.idle}</h1>
+          <p class="small muted">${reached ? S.idle.goalReached : S.idle.progress(s.todayMinutes)}</p>
         </div>
         ${suggestion}
-        <button class="primary start" data-action="start">${S.idle.start(focusMinutes(s))}</button>
-        ${reminder}
-      </section>`;
+        <button class="primary start" data-action="start"><span class="logo" aria-hidden="true"></span>${S.idle.start(focusMinutes(s))}</button>`;
     }
     case 'focus':
-      return `<section class="stack center fade">
-        <div><p class="clock" data-clock>${clockText(state)}</p><p class="small muted">${S.focus.left}</p></div>
-        ${leaving ? leavingPanel(s) : `<button class="ghost" data-action="leave">${S.focus.leave}</button>${musicToggle(settings.musicOn)}`}
-      </section>`;
+      if (leaving) return `${compass(state, 72)}<p class="small muted center" data-left>${leftLine(state)}</p>${leavingPanel(s)}`;
+      return `${compass(state, 156)}
+        <div class="center"><p class="time" data-minutes>${minutesText(state)}</p><p>${S.focus.until}</p></div>
+        <div class="row"><button class="solid" data-action="leave">${S.focus.leave}</button>${musicToggle(settings.musicOn)}</div>`;
     case 'break':
-      return `<section class="stack center fade">
-        ${arrival(s, state.startedAt)}
-        <div><p class="clock" data-clock>${clockText(state)}</p><p class="small muted">${S.break.left}</p></div>
-        <button class="primary" data-action="refocus">${S.break.back}</button>
-      </section>`;
+      return `<div>${arrivalText(s, state.startedAt)}<p class="small muted" data-left>${leftLine(state)}</p></div>
+        <button class="primary outline" data-action="refocus">${S.break.back}</button>`;
     case 'waiting':
-      return `<section class="stack center fade">
-        <p style="font-weight:600">${S.waiting.title}</p>
-        <div style="position:relative">
-          ${ring(state)}
-          <p class="clock" data-clock style="position:absolute;inset:0;display:grid;place-items:center;font-size:26px">${clockText(state)}</p>
-        </div>
-        <p class="small">${S.waiting.body}</p>
-        <p class="small muted">${S.waiting.escape}</p>
-        <button class="ghost small" data-action="options">${S.settings}</button>
-      </section>`;
+      return `<h1 class="title center">${S.waiting.title}</h1>
+        ${compass(state, 132)}
+        <div class="center"><p class="time" data-minutes>${minutesText(state)}</p><p>${S.waiting.until}</p></div>
+        <p class="small muted center">${S.waiting.escape}</p>`;
   }
 }
 
 /** Corner note: how many characters until the next background opens. */
 function unlockNote(s: Snapshot): string {
   const next = nextUnlock(s.data.pieces);
-  return next ? `<span class="unlock" title="${S.pieces.next(next.left)}">${S.pieces.nextShort(next.left)}</span>` : '';
+  return next ? `<span class="tab unlock" title="${S.pieces.next(next.left)}">${S.pieces.nextShort(next.left)}</span>` : '';
+}
+
+/** The window to your scene, with someone standing on its edge: who just arrived, or today's companion. */
+function windowFor(s: Snapshot): string {
+  const { state, pieces } = s.data;
+  const kind = companionOf(pieces, dayKey(Date.now()));
+  const someone =
+    state.kind === 'break'
+      ? arrivalPiece(s, state.startedAt)
+      : kind
+        ? `<img class="companion" src="${artUrl(kind)}" alt="" draggable="false">`
+        : '';
+  return `<header class="window"><span class="tab">${brand()}</span>${unlockNote(s)}${someone}</header>`;
 }
 
 function shell(s: Snapshot): string {
-  const { state } = s.data;
+  const calm = isTwoTone(s);
   const donate = DONATE_URL
     ? `<a class="ghost small" href="${DONATE_URL}" target="_blank" rel="noopener">♥ ${S.donate}</a>`
     : '';
+  const item = (action: string, icon: string, text: string) =>
+    `<button class="ghost small" data-action="${action}">${icon}${text}</button>`;
   // While focusing nothing invites to look around.
-  const book =
-    state.kind === 'focus' || state.kind === 'waiting'
-      ? ''
-      : `<button class="ghost small" data-action="collection">${S.collection.open}</button>`;
-  return `<header><span class="status"><span class="dot"></span>${S.state[state.kind]}</span>${unlockNote(s)}</header>
-    <main>${viewFor(s)}</main>
-    <footer>
-      ${brand()}
-      <span>${donate}<button class="ghost small" data-action="screen">${S.screen.open}</button>${book}<button class="ghost small" data-action="options" aria-label="${S.settings}">⚙</button></span>
-    </footer>`;
+  return `${calm ? `<header>${brand()}</header>` : windowFor(s)}
+    <main class="fade">${viewFor(s)}</main>
+    <nav>${item('screen', BANDS, S.screen.open)}${calm ? '' : item('collection', BOOK, S.collection.open)}${item('options', TUNE, S.settings)}${donate}</nav>`;
 }
 
 function keyFor(s: Snapshot): string {
@@ -118,7 +115,7 @@ function keyFor(s: Snapshot): string {
 
 function render(force = false): void {
   if (!snap) return;
-  mountScene(snap.data);
+  if (!isTwoTone(snap)) mountScene(snap.data);
   const key = keyFor(snap);
   if (force || key !== viewKey) {
     viewKey = key;

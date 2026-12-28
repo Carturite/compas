@@ -122,9 +122,11 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
   fila donde toca el suelo. Un personaje sobre un piso elevado va justo después del objeto que lo sostiene.
   **El último dejado queda adelante:** a la misma profundidad (misma fila, mismo árbol, cuerda o perchero) manda el orden
   en que se dejaron (`Placement.z`, que también sincroniza); entre filas distintas sigue mandando la perspectiva.
-- **Dibujo:** `shared/scene.ts` + `shared/board.ts` pintan la escena actual como SVG en una capa fija detrás de cada página
-  (popup, bloqueo y ajustes), difuminada y con baja opacidad; de fondo llena la pantalla (`slice`), al editar se ve entera
+- **Dibujo:** `shared/scene.ts` + `shared/board.ts` pintan la escena actual como SVG: en ajustes y colección, en una capa fija detrás
+  de la página, difuminada y con baja opacidad; en el popup, nítida en una franja de arriba, y solo fuera de una sesión
+  (`focus` y `waiting` no la dibujan, tampoco la pantalla de bloqueo); de fondo llena la pantalla (`slice`), al editar se ve entera
   (`meet`) con la cuadrícula de cada piso.
+- **Compañero del popup:** `companionOf` (`core/board.ts`) elige uno de los personajes ganados según el día; los objetos no salen.
 - **Parpadeo:** los personajes con hoja `cerrados` (los del teatro) llevan encima un parche con sus ojos cerrados
   (`<id>-ojos.webp`, solo el rectángulo que cambia; `blink` = dónde va, en fracciones del dibujo). Lo muestra solo CSS
   (`base.css`): invisible casi todo el ciclo y visible un instante (~150 ms) al final; cada uno con su ritmo (35 a 55 s)
@@ -229,6 +231,8 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
 - El logo es una brújula: un anillo abierto (la C de compaz) y una aguja de dos tonos que sale por la abertura, porque
   siempre hay una salida. Su único dibujo es `public/icons/brujula.svg`; `scripts/icons.mjs` saca de ahí todos los íconos.
 - En las pantallas va pequeño junto al nombre (`brand()` en `shared/ui.ts`) y toma el color del texto.
+- **Es también el reloj** (`compass()` en `shared/ui.ts`): la aguja parte casi una vuelta antes y llega a la abertura justo al
+  terminar (`needleAngle` en `core/time.ts`). Al lado van solo los minutos, sin segundos.
 - `marca-*.png` (brújula sobre su cuadro) es el ícono de la tienda, de la página de extensiones y de las pestañas.
   En la barra va la brújula sola, con el color de cada estado:
 

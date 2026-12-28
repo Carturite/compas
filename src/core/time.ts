@@ -8,19 +8,18 @@ export function dayKey(ts: number): string {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-/** Formats remaining milliseconds as m:ss (or h:mm:ss). */
-export function formatClock(ms: number): string {
-  const total = Math.max(0, Math.ceil(ms / 1000));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  const ss = String(s).padStart(2, '0');
-  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
-}
-
-/** Whole minutes left, rounded up, for the toolbar badge. */
+/** Whole minutes left, rounded up. No page counts seconds: that would ask for attention. */
 export function minutesLeft(ms: number): number {
   return Math.max(0, Math.ceil(ms / MINUTE));
+}
+
+/**
+ * Where the compass needle points, in degrees from its opening (the way out). It starts almost a full turn
+ * away and reaches 0, the opening itself, exactly when the time is over.
+ */
+export function needleAngle(startedAt: number, endsAt: number, now: number): number {
+  const left = (endsAt - now) / Math.max(1, endsAt - startedAt);
+  return -300 * Math.min(1, Math.max(0, left));
 }
 
 /** Toolbar badge: minutes left with an "m", e.g. "12m". */

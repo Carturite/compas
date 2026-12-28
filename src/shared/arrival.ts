@@ -10,15 +10,21 @@ import { S } from './strings.js';
 export const BREAK_PLACE = 'recreo';
 
 /** The piece this session brought, falling into place the first time it is seen. Touching it opens the book. */
-export function arrival(s: Snapshot, at: number): string {
+export function arrivalPiece(s: Snapshot, at: number): string {
   const piece = arrivedAt(s.data.pieces, at);
-  const title = `<p style="font-weight:600">${S.break.title}</p>`;
-  if (!piece) return `<div class="stack" style="gap:2px">${title}<p class="small muted">${S.break.complete}</p></div>`;
-  const name = castName(piece.kind);
-  return `<div class="stack arrival">
-    <button class="arrived" data-action="collection" aria-label="${S.collection.open}: ${name}">${dropPiece(piece.kind, { falls: at > seenUpTo(BREAK_PLACE) })}</button>
-    <div>${title}<p class="small muted">${S.break.piece(name, piece.count)}</p>${openedNote(s)}</div>
-  </div>`;
+  if (!piece) return '';
+  return `<button class="arrived" data-action="collection" aria-label="${S.collection.open}: ${castName(piece.kind)}">${dropPiece(piece.kind, { falls: at > seenUpTo(BREAK_PLACE) })}</button>`;
+}
+
+/** Who arrived, and what it opened if it opened something. */
+export function arrivalText(s: Snapshot, at: number): string {
+  const piece = arrivedAt(s.data.pieces, at);
+  const title = piece ? S.break.piece(castName(piece.kind), piece.count) : S.break.title;
+  return `<p class="title">${title}</p>${piece ? openedNote(s) : `<p class="small muted">${S.break.complete}</p>`}`;
+}
+
+export function arrival(s: Snapshot, at: number): string {
+  return `<div class="stack arrival">${arrivalPiece(s, at)}<div>${arrivalText(s, at)}</div></div>`;
 }
 
 /** Right after the character that opened a new background or track: say so, once, in the break. */

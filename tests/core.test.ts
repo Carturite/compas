@@ -14,7 +14,7 @@ import {
 } from '../src/core/machine.js';
 import { adviceForLeaving } from '../src/core/advice.js';
 import { normalizeSite, parseSiteList } from '../src/core/sites.js';
-import { dayKey, formatClock, MINUTE } from '../src/core/time.js';
+import { dayKey, MINUTE, needleAngle } from '../src/core/time.js';
 import type { AppData, SessionRecord } from '../src/core/types.js';
 
 const T0 = new Date(2026, 10, 17, 10, 0, 0).getTime();
@@ -134,11 +134,13 @@ test('sites are normalized', () => {
   assert.deepEqual(parseSiteList('tiktok.com\nwww.tiktok.com, x.com\n\nbad'), ['tiktok.com', 'x.com']);
 });
 
-test('clock formatting', () => {
-  assert.equal(formatClock(25 * MINUTE), '25:00');
-  assert.equal(formatClock(61_000), '1:01');
-  assert.equal(formatClock(90 * MINUTE), '1:30:00');
-  assert.equal(formatClock(-5), '0:00');
+test('the compass needle reaches its opening when the time is over', () => {
+  const end = T0 + 25 * MINUTE;
+  assert.equal(needleAngle(T0, end, T0), -300);
+  assert.equal(needleAngle(T0, end, T0 + 12.5 * MINUTE), -150);
+  assert.equal(Math.abs(needleAngle(T0, end, end)), 0);
+  assert.equal(Math.abs(needleAngle(T0, end, end + MINUTE)), 0);
+  assert.equal(needleAngle(T0, end, T0 - MINUTE), -300);
 });
 
 // ---- Toolbar badge ----

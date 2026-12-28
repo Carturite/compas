@@ -1,8 +1,7 @@
 import { send } from '../platform/messaging.js';
-import { mountScene } from '../shared/board.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { bindActions, brand, clockText, isTimed, leavingPanel, ring, startLoop, tickTimers } from '../shared/ui.js';
+import { bindActions, brand, compass, leavingPanel, leftLine, startLoop, tickTimers } from '../shared/ui.js';
 
 const app = document.getElementById('app')!;
 let snap: Snapshot | null = null;
@@ -21,28 +20,23 @@ function view(s: Snapshot): string {
     // Session is over: nothing to block. Go back to where the person came from.
     return `<section class="stack center fade"><p class="muted">${S.state[state.kind]}</p></section>`;
   }
-  const body = state.kind === 'focus' ? S.blocked.focusBody : S.blocked.waitingBody;
   const extra =
     state.kind === 'focus'
       ? leaving
         ? leavingPanel(s)
-        : `<button class="ghost" data-action="leave">${S.focus.leave}</button>`
-      : `<p class="small muted">${S.waiting.escape}</p><button class="ghost small" data-action="options">${S.settings}</button>`;
-  return `<section class="stack center fade">
-    <h1>${S.blocked.title}</h1>
-    <p class="muted">${body}</p>
-    <div class="timer">
-      ${isTimed(state) ? ring(state, 180) : ''}
-      <p class="clock" data-clock>${isTimed(state) ? clockText(state) : ''}</p>
+        : `<div><button class="solid" data-action="leave">${S.focus.leave}</button></div>`
+      : `<p class="small muted">${S.waiting.escape}</p><div><button class="solid" data-action="options">${S.settings}</button></div>`;
+  return `<section class="pause fade">
+    ${compass(state, 200)}
+    <div class="stack">
+      <div><h1>${S.blocked.title}</h1><p data-left>${leftLine(state)}</p></div>
+      ${extra}
     </div>
-    <p class="small muted">${S.blocked.remaining}</p>
-    ${extra}
   </section>`;
 }
 
 function render(): void {
   if (!snap) return;
-  mountScene(snap.data);
   const key = JSON.stringify([snap.data.state, snap.data.settings.strictMode, leaving]);
   if (key !== viewKey) {
     viewKey = key;

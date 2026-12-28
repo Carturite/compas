@@ -62,6 +62,11 @@ compaz/
 - Accesibilidad: contraste AA, foco visible, todo usable con teclado, respeta `prefers-reduced-motion`.
 - Animaciones cortas (≤ 200 ms) y suaves. Única excepción: una pieza que llega (`.drop`, 640 ms), nunca durante una sesión.
 - Modo claro/oscuro según el sistema.
+- **Una sola paleta**, en variables de `shared/base.css`: crema para leer, azul noche para escribir, y coral (`--paper`) y azul
+  (`--ink`) para la sesión; en modo oscuro esos dos cambian de lugar. Ninguna página inventa un color propio.
+- **Botones** de esquinas suaves (`--radius`): `primary` para la acción principal, `solid` para la salida (nunca solo texto),
+  `chip` para elegir y `ghost` para lo secundario.
+- **Íconos** en `shared/icons.ts`, todos del mismo trazo. Nada de emojis ni símbolos de texto como ícono.
 
 ## Privacidad
 

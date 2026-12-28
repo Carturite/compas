@@ -13,9 +13,10 @@ import { setMusic } from '../platform/player.js';
 import { loadDesign, loadItems, savePoster } from '../platform/poster.js';
 import { markSeen } from '../platform/seen.js';
 import { arrival, BREAK_PLACE } from '../shared/arrival.js';
+import { BANDS, BOOK, icon, NOTE } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { bindActions, clockText, focusMinutes, isTimed, leavingPanel, remaining, tickTimers } from '../shared/ui.js';
+import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
 
 /**
  * The full screen of two colours. Figures are painted with "xor": where two cross, the paper shows again. Every
@@ -50,16 +51,13 @@ let selected: string | null = null;
 let touched: Point = [0, 0];
 let locked = false;
 
-const icon = (d: string) => `<svg viewBox="0 0 20 20" aria-hidden="true">${d}</svg>`;
 const ICONS: Record<DesignId, string> = {
-  franjas: icon('<path d="M2 6l16 3M2 11l16 3"/>'),
+  franjas: BANDS,
   circulos: icon('<circle cx="7.5" cy="11.5" r="4.5"/><circle cx="14" cy="7" r="3"/>'),
   arcos: icon('<path d="M3 15a7 7 0 0 1 14 0M7 15a3 3 0 0 1 6 0"/>'),
   rayos: icon('<path d="M3 10L17 4M3 10l14 6"/>'),
 };
 const BACK = icon('<path d="M4 9a6.5 6.5 0 1 1 1.6 5.4M4 4v5h5"/>');
-const BOOK = icon('<path d="M10 5c-2-1.500-4.500-1.500-7-1v11c2.500-.5 5-.5 7 1 2-1.500 4.500-1.500 7-1V4c-2.500-.5-5-.5-7 1zM10 5v11"/>');
-const NOTE = icon('<path d="M8 15V4.500l8-1.500v10.500"/><circle cx="5.800" cy="15" r="2.200"/><circle cx="13.800" cy="13.500" r="2.200"/>');
 const GROW = icon('<path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/>');
 const SHRINK = icon('<path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5"/>');
 const figureIcon = (shape: Shape): string =>
@@ -489,7 +487,7 @@ function sessionView(s: Snapshot): [string, string] {
       return leaving ? [leavingPanel(s), ''] : ['', pill('leave', S.focus.leave)];
     case 'waiting':
       return [
-        `<div class="card stack fade"><p style="font-weight:600">${S.waiting.title}</p><p class="small">${S.waiting.body}</p>
+        `<div class="card stack fade"><p style="font-weight:600">${S.waiting.title}</p><p class="small" data-left>${leftLine(state)}</p>
           <p class="small muted">${S.waiting.escape}</p></div>`,
         pill('options', S.settings),
       ];
@@ -497,7 +495,7 @@ function sessionView(s: Snapshot): [string, string] {
       if (greeted) return ['', pill('refocus', S.break.back)];
       return [
         `<div class="card stack fade">${arrival(s, state.startedAt)}
-          <p class="small muted"><span data-clock>${clockText(state)}</span> ${S.break.left}</p></div>`,
+          <p class="small muted"><span data-left>${leftLine(state)}</span></p></div>`,
         pill('refocus', S.break.back),
       ];
   }

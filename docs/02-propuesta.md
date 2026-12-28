@@ -20,15 +20,17 @@ las redes se les comen el día. No hace falta saber nada técnico.
 
 1. **Primera vez:** "¿Cuánto tiempo quieres dedicar hoy?" → elige (p. ej. 2 h). Listo.
 2. **Cada día:** un botón para empezar. El ícono muestra si está activa o no.
-3. **Durante la sesión:** si abre un sitio bloqueado, ve una pantalla calmada con el tiempo restante.
+3. **Durante la sesión:** si abre un sitio bloqueado, ve una pantalla calmada, de dos colores, con los minutos que faltan.
 4. **Al terminar:** se desbloquea el tiempo recreativo ganado y una pieza cae en su colección.
 5. **Al acabar el recreo:** un aviso del sistema; al tocarlo se abre Compaz listo para otra sesión.
 6. **Si quiere posponer o cancelar:** puede, y recibe una sugerencia breve y amable.
 
 ## Escenas con personajes
 
-Detrás de cada pantalla hay una escena ilustrada (un jardín, un circo…), suave y difuminada:
-acompaña, pero lo importante es la información de adelante.
+**Al enfocarte, el mundo queda en dos colores; al descansar, vuelven los personajes.** Fuera de una sesión, el popup es una
+ventana nítida a tu escena (un jardín, un circo…), y en su borde se asoma uno de tus personajes, otro cada día; en el recreo,
+quien acaba de llegar. En ajustes y en la colección la escena va detrás, suave y difuminada, porque lo importante es lo que se lee.
+Durante la sesión no hay escena: solo la brújula, que es el reloj. Su aguja gira hasta llegar a la abertura, la salida.
 Cada sesión completa regala una pieza al azar: un objeto, un personaje o un personaje que parpadea (gatitos con ropa
 de época, pájaros de circo, músicos del teatro y su utilería). Desde el primer día puede salir cualquiera, de cualquier
 escena. A veces se repite, pero nunca dos veces seguidas mientras falte alguna: la colección siempre se puede completar. Se acomoda sola, en perspectiva: los de adelante se ven más grandes y tapan a los

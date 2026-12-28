@@ -15,7 +15,7 @@ export const S = {
   },
 
   state: {
-    idle: 'En pausa',
+    idle: 'Cuando quieras',
     focus: 'Enfocado',
     break: 'Recreo',
     waiting: 'Un momento',
@@ -23,13 +23,15 @@ export const S = {
 
   idle: {
     start: (min: number) => `Empezar ${min} min`,
-    progress: (done: number, goal: number) => `Hoy: ${done} de ${goal} min`,
+    progress: (done: number) => (done > 0 ? `Hoy llevas ${done} min, a tu ritmo.` : 'Un ratito ya cuenta.'),
     goalReached: 'Meta de hoy cumplida. Lo que sigue es extra.',
     reminder: '¿Retomamos cuando quieras?',
   },
 
   focus: {
-    left: 'para tu recreo',
+    minutes: (min: number) => `${min} min`,
+    until: 'para tu recreo',
+    left: (min: number) => `Tu recreo llega en ${min} min.`,
     leave: 'Necesito salir',
   },
 
@@ -50,25 +52,23 @@ export const S = {
 
   break: {
     title: 'Te lo ganaste',
-    /** The piece that arrived: new, or one more of a kind you already had. */
+    /** Who arrived: new, or one more of a kind you already had. */
     piece: (name: string, count: number) =>
-      count > 1 ? `${name} volvió a visitarte. Ya tienes ${count}.` : `${name} llegó a tu colección.`,
+      count > 1 ? `${name} volvió a visitarte` : `Llegó ${name}`,
     complete: 'Tu colección está completa. Gracias por el camino.',
-    left: 'de recreo',
+    left: (min: number) => `Te ${min === 1 ? 'queda' : 'quedan'} ${min} min de recreo.`,
     back: 'Volver a enfocarme',
   },
 
   waiting: {
     title: 'Respira un momento',
-    body: 'Los sitios se liberan cuando termine el reloj.',
+    until: 'y los sitios se liberan',
+    left: (min: number) => `Los sitios se liberan en ${min} min.`,
     escape: 'Puedes apagar el modo estricto en ajustes cuando quieras.',
   },
 
   blocked: {
     title: 'Esto puede esperar',
-    focusBody: 'Estás en una sesión de concentración. Vuelve a lo tuyo, ya casi.',
-    waitingBody: 'Estás en la espera del modo estricto.',
-    remaining: 'restantes',
   },
 
   suggestion: {
