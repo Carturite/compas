@@ -233,10 +233,11 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
 - En las pantallas va pequeño junto al nombre (`brand()` en `shared/ui.ts`) y toma el color del texto.
 - **Es también el reloj** (`compass()` en `shared/ui.ts`): la aguja parte casi una vuelta antes y llega a la abertura justo al
   terminar (`needleAngle` en `core/time.ts`). Al lado van solo los minutos, sin segundos.
-- `marca-*.png` (brújula sobre su cuadro) es el ícono de la tienda, de la página de extensiones y de las pestañas.
+- `marca-*.png` (brújula azul sobre su cuadro coral) es el ícono de la tienda, de la página de extensiones y de las pestañas.
   En la barra va la brújula sola, con el color de cada estado:
 
-- Gris: inactivo. Color: enfoque. Otro tono suave: recreo. Badge con minutos restantes y una "m" (p. ej. `12m`), que baja cada minuto.
+- Gris: inactivo. Azul: enfoque. Coral: recreo. Azul suave: espera. Son un poco distintos de los de las páginas para leerse
+  igual en barras claras y oscuras. Badge con minutos restantes y una "m" (p. ej. `12m`), que baja cada minuto.
 
 ## Avisos
 

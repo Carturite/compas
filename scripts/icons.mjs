@@ -11,11 +11,13 @@ const shapes = logo.replace(/<\/?svg[^>]*>/g, '');
 const wrap = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">${inner}</svg>`;
 const inColor = (color) => shapes.replaceAll('#000', color);
 
-const states = { idle: '#8a8f98', focus: '#2f8f83', break: '#d9a441', waiting: '#7b74c9' };
+// Blue and coral a bit apart from the ones of the pages, so they read on light and dark toolbars alike.
+// The badge uses the same ones (BADGE_COLORS in src/background/service-worker.ts).
+const states = { idle: '#8a8f98', focus: '#4a7fee', break: '#e36b64', waiting: '#7d92d4' };
 const icons = Object.fromEntries(Object.entries(states).map(([name, color]) => [name, wrap(inColor(color))]));
 icons.marca = wrap(
-  `<rect x="6" y="6" width="116" height="116" rx="28" fill="#1f6b62"/>
-  <g transform="translate(64 64) scale(0.86) translate(-65 -63)">${inColor('#d6f3ec')}</g>`,
+  `<rect x="6" y="6" width="116" height="116" rx="28" fill="#ffb0ab"/>
+  <g transform="translate(64 64) scale(0.86) translate(-65 -63)">${inColor('#2563d9')}</g>`,
 );
 
 mkdirSync('public/icons', { recursive: true });

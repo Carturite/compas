@@ -24,11 +24,12 @@ import { S } from '../shared/strings.js';
 const ALARM_TRANSITION = 'transition';
 const ALARM_TICK = 'tick';
 
+/** Same colors as the toolbar icons (scripts/icons.mjs). */
 const BADGE_COLORS: Record<StateKind, string> = {
   idle: '#8a8f98',
-  focus: '#2f8f83',
-  break: '#d9a441',
-  waiting: '#7b74c9',
+  focus: '#4a7fee',
+  break: '#e36b64',
+  waiting: '#7d92d4',
 };
 
 // Serialize all work: events can arrive while a previous one is still writing storage.
