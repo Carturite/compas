@@ -27,6 +27,29 @@ test('designs open with earned pieces; development opens them all', () => {
   assert.equal(openDesigns(0, true).length, DESIGNS.length);
 });
 
+test('every design starts with the clock left, the compass right, and only one or two figures touching', () => {
+  for (const { id } of DESIGNS) {
+    const items = homeOf(id);
+    const clock = get(items, 'hora');
+    assert.ok(clock.x < pivotOf(clusterOf(items, 'aro'))[0], id);
+    const touching = new Set<string>();
+    for (let x = -700; x <= 700; x += 5) {
+      for (let y = -500; y <= 500; y += 5) {
+        const here = [...new Set(items.filter((i) => contains(i, [x, y])).map((i) => i.figure))];
+        if (here.length > 1) touching.add(here.sort().join('+'));
+      }
+    }
+    assert.ok(touching.size >= 1 && touching.size <= 2, `${id}: ${[...touching].join(', ')}`);
+    assert.ok(![...touching].some((t) => t.includes('hora')), `${id}: nothing covers the clock`);
+    assert.ok([...touching].every((t) => t.includes('brujula')), `${id}: figures do not touch each other`);
+  }
+});
+
+test('touching a band without moving it leaves it at home', () => {
+  const home = homeOf('franjas');
+  assert.ok(isHome(holdAt(home, 'franja1', [90, 300]), 'franja1', home));
+});
+
 test('a band crosses the screen from side to side however it is moved, turned or resized', () => {
   let items = homeOf('franjas');
   for (const [dx, dy, k, a] of [[900, 40, 0.1, 0.7], [-2000, 0, 3, 1.2], [0, -90, 0.5, -2]] as const) {
@@ -99,7 +122,7 @@ test('what leaves the screen is noticed and comes back to the centre', () => {
   const [x, y] = pivotOf(clusterOf(toCentre(far, 'aro'), 'aro'));
   close(x, 0);
   close(y, 0);
-  assert.ok(!isSeen(clusterOf(move(far, 'franja1', 0, 3000), 'franja1'), VIEW, 20), 'bands too');
+  assert.ok(!isSeen(clusterOf(move(far, 'franja1', 3000, 0), 'franja1'), VIEW, 20), 'bands too');
   assert.ok(isSeen(clusterOf(far, 'franja1'), VIEW, 20));
 });
 

@@ -50,6 +50,8 @@ donde dos figuras se cruzan se ve el negativo. Las figuras son grandes y pueden 
 
 - **Diseños:** franjas (cruzan siempre de lado a lado, como si no tuvieran fin), círculos, arcos y rayos. El primero está
   abierto; los demás se abren con 5, 25 y 60 piezas ganadas.
+- **Composición inicial:** la hora a la izquierda, las figuras al medio y la brújula a la derecha. Se tocan solo en uno o dos
+  lugares, para mostrar el negativo sin mezclarlo todo. En los arcos, la brújula va entre el grupo grande y el chico.
 - **La hora con la fecha y la brújula** también se mueven, giran y cambian de tamaño, la hora con un mínimo y un máximo.
 - **Se desarma de a una pieza:** al mantener presionada la brújula o un grupo de arcos sale la pieza tocada; las demás
   siguen juntas. Al acercarse se abre un poquito, para invitar a hacerlo.

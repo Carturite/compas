@@ -145,15 +145,34 @@ function compass(x: number, y: number, r: number, s: number): Item[] {
 const arcs = (n: number, x: number, y: number, s: number): Item[] =>
   (['ring150', 'ring100', 'ring50'] as const).map((shape) => item(`arco${n}-${shape}`, `arco${n}`, shape, x, y, 0, s, true));
 
-/** How its creator thought each design: where everything starts and where it goes back to. */
+/**
+ * How its creator thought each design: where everything starts and where it goes back to. Always the clock on the
+ * left, the figures in the middle and the compass on the right, touching in one or two places, only to show the negative.
+ */
 export function homeOf(design: DesignId): Item[] {
-  const figures: Record<DesignId, Item[]> = {
-    franjas: [item('franja1', 'franja1', 'band', 0, 60, 0.13, 2.1), item('franja2', 'franja2', 'band', 0, 330, 0.13, 1.6)],
-    circulos: [item('circulo1', 'circulo1', 'disc', -480, 300, 0, 3.3), item('circulo2', 'circulo2', 'disc', 400, 215, 0, 2.2)],
-    arcos: [...arcs(1, 420, 480, 3.4), ...arcs(2, -640, -380, 1.8)],
-    rayos: [item('rayo1', 'rayo1', 'ray', 620, -420, 2.5, 1.3), item('rayo2', 'rayo2', 'ray', -700, 460, -0.45, 0.8)],
-  };
-  return [...figures[design], item('hora', 'hora', 'clock', 430, -190, 0, 2.1), ...compass(-300, -150, 0.35, 5.4)];
+  const clock = (y: number) => item('hora', 'hora', 'clock', -440, y, 0, 2.1);
+  const up = -Math.PI / 2;
+  const down = Math.PI / 2;
+  switch (design) {
+    case 'franjas': // Almost upright, one wide and one thin.
+      return [
+        item('franja1', 'franja1', 'band', 110, 0, down + 0.14, 2.2),
+        item('franja2', 'franja2', 'band', -95, 0, down + 0.14, 0.7),
+        clock(-120),
+        ...compass(390, -40, 0.35, 5),
+      ];
+    case 'circulos': // The compass is already a circle: one more is enough.
+      return [item('circulo1', 'circulo1', 'disc', 60, 270, 0, 2.2), clock(-120), ...compass(390, -40, 0.35, 5)];
+    case 'arcos': // The compass between a big group and a small one.
+      return [...arcs(1, 660, 450, 2.6), ...arcs(2, -20, -350, 1.5), clock(80), ...compass(230, 20, 0.35, 5)];
+    case 'rayos': // One opens downwards and the other upwards, without touching.
+      return [
+        item('rayo1', 'rayo1', 'ray', -60, -330, down + 0.08, 0.6),
+        item('rayo2', 'rayo2', 'ray', 130, 400, up + 0.08, 0.68),
+        clock(-120),
+        ...compass(390, -40, 0.35, 5),
+      ];
+  }
 }
 
 // ---- What moves together ----
@@ -215,8 +234,13 @@ export function lean(i: Item, amount: number): Point {
   return turn(x * amount, y * amount, i.r);
 }
 
+/** How far apart two places are; along a band there is no difference. */
+const apart = (a: Item, b: Item) =>
+  a.shape === 'band'
+    ? Math.abs((a.x - b.x) * Math.sin(b.r) - (a.y - b.y) * Math.cos(b.r))
+    : Math.hypot(a.x - b.x, a.y - b.y);
 const near = (a: Item, b: Item) =>
-  Math.hypot(a.x - b.x, a.y - b.y) < 0.5 && Math.abs(a.s - b.s) < 0.001 && Math.abs(a.r - b.r) < 0.001;
+  apart(a, b) < 0.5 && Math.abs(a.s - b.s) < 0.001 && Math.abs(a.r - b.r) < 0.001;
 export const isHome = (items: readonly Item[], id: string, home: readonly Item[]): boolean =>
   clusterOf(items, id).every((i) => near(i, home.find((h) => h.id === i.id)!));
 
