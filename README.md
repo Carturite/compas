@@ -58,3 +58,8 @@ await chrome.alarms.create('transition', { when: Date.now() + 5000 });
 ```
 
 La fase actual (enfoque, recreo o espera) termina en 5 segundos.
+
+## Licencia
+
+El código es libre bajo [GPL-3.0](LICENSE). Los dibujos, el nombre y el logo tienen todos los derechos reservados:
+ver [LICENCIA-ARTE.md](LICENCIA-ARTE.md).

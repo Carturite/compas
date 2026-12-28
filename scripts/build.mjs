@@ -23,6 +23,9 @@ copyStatic('src');
 const isJunk = (path) => basename(path) === '.DS_Store' || path.endsWith('~');
 cpSync('public', 'dist', { recursive: true, filter: (path) => !isJunk(path) });
 
+// The terms travel with the extension.
+for (const name of ['LICENSE', 'LICENCIA-ARTE.md']) cpSync(name, join('dist', name));
+
 // Firefox runs the same code; only the manifest differs.
 rmSync('dist-firefox', { recursive: true, force: true });
 cpSync('dist', 'dist-firefox', { recursive: true });
