@@ -8,3 +8,7 @@ dist-firefox/
 img/**/_*.png
 img/**/_recortes/
 .venv/
+
+# Archivos del sistema y copias de editores
+.DS_Store
+*~
