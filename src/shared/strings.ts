@@ -78,9 +78,9 @@ export const S = {
   },
 
   profiles: {
-    gentle: { name: 'Suave', detail: '25 min + 5 de recreo', adjective: 'suaves' },
-    medium: { name: 'Media', detail: '50 min + 10 de recreo', adjective: 'medias' },
-    deep: { name: 'Profunda', detail: '90 min + 20 de recreo', adjective: 'profundas' },
+    gentle: { name: 'Suave', detail: '25 min y 5 de recreo', adjective: 'suaves' },
+    medium: { name: 'Media', detail: '50 min y 10 de recreo', adjective: 'medias' },
+    deep: { name: 'Profunda', detail: '90 min y 20 de recreo', adjective: 'profundas' },
   } satisfies Record<ProfileId, { name: string; detail: string; adjective: string }>,
 
   options: {
@@ -106,6 +106,7 @@ export const S = {
     open: 'Colección',
     have: (have: number, total: number) => `${have} de ${total}`,
     toCome: 'Por descubrir',
+    empty: 'Aquí todavía no llega nadie. Cada sesión completa trae una pieza.',
     /** One line per chapter, by scene id. */
     story: {
       jardin: 'Una fiesta en el jardín, con gatitos vestidos de gala.',
@@ -177,7 +178,8 @@ export const S = {
     /** Small corner note in the popup. */
     nextShort: (left: number) => `Fondo nuevo en ${left}`,
     opened: (scene: string) => `¡Se abrió un fondo nuevo: ${scene}! Elígelo en ajustes.`,
-    background: 'Fondo:',
+    background: 'Fondo',
+    opensWith: (n: number) => `Se abre con ${n}`,
     none: 'Cada sesión completa te regala una pieza de cualquiera de las escenas.',
     edit: 'Acomodar personajes',
     hint: 'Elige un personaje de la bandeja o de la escena.',

@@ -46,6 +46,13 @@ function selectTab(): void {
   });
 }
 
+/** What is still to come: only silhouettes, named once for all of them. */
+function toCome(drawings: readonly string[], cls = ''): string {
+  if (!drawings.length) return '';
+  const items = drawings.map((d) => `<li class="slot hidden-piece"><span class="art">${d}</span></li>`).join('');
+  return `<h3 class="to-come">${S.collection.toCome}</h3><ul class="slots waiting ${cls}" aria-hidden="true">${items}</ul>`;
+}
+
 function renderMusic(s: Snapshot): void {
   const slots = trackSlots(s.data.pieces, isDevBuild());
   const chosen = chosenTrack(s.data, isDevBuild());
@@ -61,10 +68,7 @@ function renderMusic(s: Snapshot): void {
   selectTab();
   page.setAttribute('aria-labelledby', 'chapter-musica');
   const seen = seenUpTo('coleccion:musica');
-  const items = slots.map(({ id, open, since }) => {
-    if (!open) {
-      return `<li class="slot track hidden-piece"><span class="art">${dropArt(`${ICONS}${id}.svg`)}</span><span class="name muted">${S.collection.toCome}</span></li>`;
-    }
+  const items = slots.filter((t) => t.open).map(({ id, since }) => {
     const { name, about } = S.music.tracks[id];
     const on = hearing === id;
     const listen = quiet
@@ -79,7 +83,8 @@ function renderMusic(s: Snapshot): void {
       <p class="small muted">${S.collection.have(slots.filter((t) => t.open).length, slots.length)}</p>
     </div>
     <label class="use-music"><input type="checkbox" id="music-on" ${s.data.settings.musicOn ? 'checked' : ''}> ${S.music.switch}</label>
-    <ul class="slots tracks">${items.join('')}</ul>`;
+    <ul class="slots tracks">${items.join('')}</ul>
+    ${toCome(slots.filter((t) => !t.open).map((t) => dropArt(`${ICONS}${t.id}.svg`)), 'records')}`;
   if (again) page.querySelector<HTMLElement>(again)?.focus();
   markSeen('coleccion:musica', Math.max(...slots.map((t) => t.since)));
 }
@@ -121,20 +126,19 @@ function render(): void {
 
   const seen = seenUpTo(placeOf(chapter));
   let order = 0;
-  const items = slots.map(({ kind, count, since }) => {
-    if (!count) {
-      return `<li class="slot hidden-piece"><span class="art">${dropPiece(kind)}</span><span class="name muted">${S.collection.toCome}</span></li>`;
-    }
+  // Who already arrived goes first, the last one ahead.
+  const here = slots.filter((s) => s.count > 0).sort((a, b) => b.since - a.since);
+  const items = here.map(({ kind, count, since }) => {
     const falls = since > seen;
     const times = count > 1 ? `<span class="count">×${count}</span>` : '';
     return `<li class="slot"><span class="art">${dropPiece(kind, { falls, order: falls ? order++ : 0 })}${times}</span><span class="name">${castName(kind)}</span></li>`;
   });
-  const have = slots.filter((s) => s.count > 0).length;
   page.innerHTML = `<div class="chapter">
       <div><h2>${name}</h2><p class="muted">${S.collection.story[id] ?? ''}</p></div>
-      <p class="small muted">${S.collection.have(have, slots.length)}</p>
+      <p class="small muted">${S.collection.have(here.length, slots.length)}</p>
     </div>
-    <ul class="slots">${items.join('')}</ul>`;
+    ${here.length ? `<ul class="slots">${items.join('')}</ul>` : `<p>${S.collection.empty}</p>`}
+    ${toCome(slots.filter((s) => !s.count).map((s) => dropPiece(s.kind)))}`;
   markSeen(placeOf(chapter), Math.max(...slots.map((s) => s.since)));
 }
 

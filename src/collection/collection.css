@@ -14,7 +14,11 @@ h1 { font-size: 22px; font-weight: 600; }
 .slot .name { font-size: 12px; line-height: 1.3; }
 .slot .count { position: absolute; right: -10px; top: -4px; font-size: 11px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; }
 
-/* Still to come: only its silhouette, very soft. */
+/* Still to come: only its silhouette, smaller and very soft, under one single title. */
+.to-come { margin: 30px 0 16px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--muted); }
+.slots.waiting { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 16px 10px; }
+.slots.waiting .art { width: 50px; height: 50px; }
+.slots.waiting.records .art { width: 64px; height: 64px; }
 .slot.hidden-piece .drop img { filter: brightness(0); opacity: 0.16; }
 .slot.hidden-piece .drop::before { display: none; }
 @media (prefers-color-scheme: dark) { .slot.hidden-piece .drop img { filter: brightness(0) invert(1); opacity: 0.13; } }
@@ -22,7 +26,7 @@ h1 { font-size: 22px; font-weight: 600; }
 /* Music: records to hear and choose. */
 .tracks { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 28px 16px; }
 .track .art { width: 92px; height: 92px; }
-.track .drop img { image-rendering: auto; }
+.track .drop img, .records .drop img { image-rendering: auto; }
 .track .chip { font-size: 12px; padding: 6px 12px; }
 .track .chip[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .use-music { display: flex; align-items: center; gap: 8px; margin: -8px 0 24px; cursor: pointer; }

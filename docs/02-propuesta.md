@@ -36,10 +36,10 @@ de época, pájaros de circo, músicos del teatro y su utilería). Desde el prim
 escena. A veces se repite, pero nunca dos veces seguidas mientras falte alguna: la colección siempre se puede completar. Se acomoda sola, en perspectiva: los de adelante se ven más grandes y tapan a los
 de atrás; los personajes también pueden subirse a bancos, tarimas o trapecios, y a una mesa, un tambor o una caja (un objeto nunca va sobre otro). Cada pieza se puede poner una vez en cada escena.
 Los fondos se van abriendo con los personajes que ganas (el circo, con 15; el teatro, con 40); una esquina del popup avisa cuántos faltan.
-En ajustes eliges el fondo y, en "Acomodar personajes", los mueves y volteas, con pestañas para cada escena.
+En ajustes eliges el fondo por su imagen (los cerrados dicen con cuántos personajes se abren) y, en "Acomodar personajes", los mueves y volteas, con pestañas para cada escena.
 
-**Tu colección** es un libro con un capítulo por escena. Lo que ya llegó se ve a color, lo que falta como una silueta
-suave, y lo nuevo cae en su lugar la primera vez que abres su capítulo. Se abre desde el popup (nunca durante una sesión)
+**Tu colección** es un libro con un capítulo por escena. Lo que ya llegó va primero y a color; lo que falta, debajo,
+como siluetas suaves bajo un solo título; y lo nuevo cae en su lugar la primera vez que abres su capítulo. Se abre desde el popup (nunca durante una sesión)
 o desde ajustes.
 
 - Los personajes nunca se pierden: nada se borra ni hay castigo por cancelar.
