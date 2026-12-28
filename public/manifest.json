@@ -7,10 +7,10 @@
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAunVMjxVisNwW5UyiPVyEpX5ePl0eMj9zC5/1rLcwoYO/XFqhVQwIwTfSnsVGjWijPgQ8YREN/uAwUPBNvgXcT1VnpfBxvAfRJAev2NIvhMw9TMHCKLMhwUgqlFkvTJx2QNT36mEDgj/rVJlc10Maaa3D265HhxRQnJiYhJuHiRVHd7reQXnjtLzuwLUUEA8GVEp8CQDAbnDfUcmNzbn4voifcKc4lciMp9NORamhGJ+1Uh/rX4OmWddOtmnN0KkIUKUfJwg9OvjTHqZJ4qGQAPc8mYFuvNdEhMKRavFjUd1dNVVGVTubLCFe5YdwEEcrCvdwIpW8GLYm/wkqYRcd8wIDAQAB",
   "minimum_chrome_version": "116",
   "icons": {
-    "16": "icons/idle-16.png",
-    "32": "icons/idle-32.png",
-    "48": "icons/idle-48.png",
-    "128": "icons/idle-128.png"
+    "16": "icons/marca-16.png",
+    "32": "icons/marca-32.png",
+    "48": "icons/marca-48.png",
+    "128": "icons/marca-128.png"
   },
   "action": {
     "default_title": "compaz",

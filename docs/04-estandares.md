@@ -30,7 +30,7 @@ compaz/
     types/       # tipos mínimos de chrome.*
   public/
     manifest.json
-    icons/       # generados con scripts/icons.mjs
+    icons/       # el logo, y los íconos generados con scripts/icons.mjs
   scripts/       # build e íconos
   tests/
 ```

@@ -123,6 +123,18 @@ a.chip { border-radius: 999px; text-decoration: none; }
 .ring .track { stroke: var(--line); }
 .ring .fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
 
+/* The compass (public/icons/brujula.svg) as a mask: its two tones come from the current text color. */
+.logo {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.45em;
+  vertical-align: -0.4em;
+  background: currentColor;
+  -webkit-mask: url(../icons/brujula.svg) center / contain no-repeat;
+  mask: url(../icons/brujula.svg) center / contain no-repeat;
+}
+
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .center { text-align: center; }

@@ -2,7 +2,7 @@ import { send } from '../platform/messaging.js';
 import { mountScene } from '../shared/board.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { bindActions, clockText, isTimed, leavingPanel, ring, startLoop, tickTimers } from '../shared/ui.js';
+import { bindActions, brand, clockText, isTimed, leavingPanel, ring, startLoop, tickTimers } from '../shared/ui.js';
 
 const app = document.getElementById('app')!;
 let snap: Snapshot | null = null;
@@ -47,7 +47,7 @@ function render(): void {
   if (key !== viewKey) {
     viewKey = key;
     document.body.dataset.state = snap.data.state.kind;
-    app.innerHTML = view(snap) + `<span class="brand">${S.appName}</span>`;
+    app.innerHTML = view(snap) + brand();
   } else {
     tickTimers(app, snap.data.state);
   }

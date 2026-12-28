@@ -66,7 +66,7 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
   de las que faltan (`nextReward`). Se guardan hasta 400; con ese tope lleno solo llegan las que faltan.
   Llega a la escena elegida como fondo en ajustes (`Settings.scene`, sincronizado); si no hay lugar, espera en su bandeja.
 - **Fondos desbloqueables:** cada escena dice con cuántos personajes ganados se abre (`desbloqueo` en su `escena.json`;
-  el jardín 0, el circo 15, el teatro 40). Se cuentan los ganados en total, que nunca bajan, así un fondo abierto no se cierra.
+  el jardín y el azul 0, el circo 15, el teatro 40). Se cuentan los ganados en total, que nunca bajan, así un fondo abierto no se cierra.
   El popup avisa en una esquina cuántos faltan ("Fondo nuevo en 7") y, en el recreo en que se abre, lo anuncia una vez.
   Ajustes muestra lo mismo. En la versión de desarrollo todas las escenas están abiertas para probarlas.
 - **Una carpeta por escena** en `img/escenas/<id>/`: `fondo.png`, una o más hojas de personajes y `escena.json`:
@@ -187,7 +187,13 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
   página la incruste para engañar a alguien y que cancele su sesión.
 - Al terminar la sesión, la pantalla de bloqueo vuelve sola a la URL original.
 
-## Ícono
+## Logo e ícono
+
+- El logo es una brújula: un anillo abierto (la C de compaz) y una aguja de dos tonos que sale por la abertura, porque
+  siempre hay una salida. Su único dibujo es `public/icons/brujula.svg`; `scripts/icons.mjs` saca de ahí todos los íconos.
+- En las pantallas va pequeño junto al nombre (`brand()` en `shared/ui.ts`) y toma el color del texto.
+- `marca-*.png` (brújula sobre su cuadro) es el ícono de la tienda, de la página de extensiones y de las pestañas.
+  En la barra va la brújula sola, con el color de cada estado:
 
 - Gris: inactivo. Color: enfoque. Otro tono suave: recreo. Badge con minutos restantes y una "m" (p. ej. `12m`), que baja cada minuto.
 

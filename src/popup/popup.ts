@@ -8,6 +8,7 @@ import { dropPiece } from '../shared/drop.js';
 import { markSeen, seenUpTo } from '../platform/seen.js';
 import {
   bindActions,
+  brand,
   clockText,
   DONATE_URL,
   focusMinutes,
@@ -121,7 +122,7 @@ function shell(s: Snapshot): string {
   return `<header><span class="status"><span class="dot"></span>${S.state[state.kind]}</span>${unlockNote(s)}</header>
     <main>${viewFor(s)}</main>
     <footer>
-      <span class="brand">${S.appName}</span>
+      ${brand()}
       <span>${donate}${book}<button class="ghost small" data-action="options" aria-label="${S.settings}">⚙</button></span>
     </footer>`;
 }
