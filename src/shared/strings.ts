@@ -48,7 +48,10 @@ export const S = {
 
   break: {
     title: 'Te lo ganaste',
-    piece: 'Y un personaje nuevo para tu escena.',
+    /** The piece that arrived: new, or one more of a kind you already had. */
+    piece: (name: string, count: number) =>
+      count > 1 ? `${name} volvió a visitarte. Ya tienes ${count}.` : `${name} llegó a tu colección.`,
+    complete: 'Tu colección está completa. Gracias por el camino.',
     left: 'de recreo',
     back: 'Volver a enfocarme',
   },
@@ -96,6 +99,19 @@ export const S = {
     permissionDenied: 'Sin permiso para algunos sitios; no se bloquearán.',
   },
 
+  collection: {
+    title: 'Tu colección',
+    open: 'Colección',
+    have: (have: number, total: number) => `${have} de ${total}`,
+    toCome: 'Por descubrir',
+    /** One line per chapter, by scene id. */
+    story: {
+      jardin: 'Una fiesta en el jardín, con gatitos vestidos de gala.',
+      circo: 'Los pájaros ensayan su número bajo la carpa.',
+      teatro: 'Músicos y caballeros preparan la próxima función.',
+    } as Record<string, string>,
+  },
+
   pieces: {
     title: 'Tus escenas',
     /** How many different characters of all casts you have. */
@@ -106,7 +122,7 @@ export const S = {
     nextShort: (left: number) => `Fondo nuevo en ${left}`,
     opened: (scene: string) => `¡Se abrió un fondo nuevo: ${scene}! Elígelo en ajustes.`,
     background: 'Fondo:',
-    none: 'Cada sesión completa te regala un personaje para la escena de fondo.',
+    none: 'Cada sesión completa te regala una pieza de cualquiera de las escenas.',
     edit: 'Acomodar personajes',
     hint: 'Elige un personaje de la bandeja o de la escena.',
     hintSelected: 'Toca dónde ponerlo (también sobre una mesa, un tambor o un sombrero). R para voltearlo, Esc para soltar.',

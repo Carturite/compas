@@ -21,7 +21,7 @@ las redes se les comen el día. No hace falta saber nada técnico.
 1. **Primera vez:** "¿Cuánto tiempo quieres dedicar hoy?" → elige (p. ej. 2 h). Listo.
 2. **Cada día:** un botón para empezar. El ícono muestra si está activa o no.
 3. **Durante la sesión:** si abre un sitio bloqueado, ve una pantalla calmada con el tiempo restante.
-4. **Al terminar:** se desbloquea el tiempo recreativo ganado y recibe un personaje para su escena.
+4. **Al terminar:** se desbloquea el tiempo recreativo ganado y una pieza cae en su colección.
 5. **Al acabar el recreo:** un aviso del sistema; al tocarlo se abre Compaz listo para otra sesión.
 6. **Si quiere posponer o cancelar:** puede, y recibe una sugerencia breve y amable.
 
@@ -30,13 +30,25 @@ las redes se les comen el día. No hace falta saber nada técnico.
 Detrás de cada pantalla hay una escena ilustrada (un jardín, un circo…), suave y difuminada:
 acompaña, pero lo importante es la información de adelante.
 Cada sesión completa regala una pieza al azar: un objeto, un personaje o un personaje que parpadea (gatitos con ropa
-de época, pájaros de circo, músicos del teatro y su utilería), y puede repetirse. Se acomoda sola, en perspectiva: los de adelante se ven más grandes y tapan a los
+de época, pájaros de circo, músicos del teatro y su utilería). Desde el primer día puede salir cualquiera, de cualquier
+escena. A veces se repite, pero nunca dos veces seguidas mientras falte alguna: la colección siempre se puede completar. Se acomoda sola, en perspectiva: los de adelante se ven más grandes y tapan a los
 de atrás; los personajes también pueden subirse a bancos, tarimas o trapecios, y a una mesa, un tambor o una caja (un objeto nunca va sobre otro). Cada pieza se puede poner una vez en cada escena.
-Los fondos se van abriendo con los personajes que ganas (el circo, con 15); una esquina del popup avisa cuántos faltan.
+Los fondos se van abriendo con los personajes que ganas (el circo, con 15; el teatro, con 40); una esquina del popup avisa cuántos faltan.
 En ajustes eliges el fondo y, en "Acomodar personajes", los mueves y volteas, con pestañas para cada escena.
+
+**Tu colección** es un libro con un capítulo por escena. Lo que ya llegó se ve a color, lo que falta como una silueta
+suave, y lo nuevo cae en su lugar la primera vez que abres su capítulo. Se abre desde el popup (nunca durante una sesión)
+o desde ajustes.
 
 - Los personajes nunca se pierden: nada se borra ni hay castigo por cancelar.
 - Si no queda lugar, los nuevos esperan en una bandeja.
+
+### Lo que viene: fondos de dos colores
+
+Un grupo de fondos muy simples, cada uno en dos tonos de un mismo color (azul, terracota…), con la brújula de Compaz y
+capas de siluetas, como los paisajes de fondo de los juegos de plataformas de consolas portátiles. Dibujos propios, nunca
+copiados de un juego. Uno se mueve, muy lento. Sus figuras son pocas y simples, se coleccionan igual que las demás y se
+acomodan con el mismo editor. Después, sonidos suaves en bucle, apagados por defecto.
 
 ## Bloqueo inicial
 

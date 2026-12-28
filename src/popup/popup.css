@@ -44,3 +44,7 @@ header { display: flex; justify-content: space-between; align-items: center; gap
   background: var(--surface);
 }
 .opened { color: var(--accent); font-weight: 600; }
+
+/* The piece that just arrived: the only big thing in the break. */
+.arrival { gap: 10px; align-items: center; }
+.arrived { width: 104px; height: 104px; padding: 4px; background: transparent; border-radius: var(--radius); }

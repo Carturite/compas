@@ -82,6 +82,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   border: 1px solid var(--line);
   padding: 8px 14px;
 }
+a.chip { border-radius: 999px; text-decoration: none; }
 .chip:hover { border-color: var(--accent); }
 
 .muted { color: var(--muted); }
@@ -168,4 +169,41 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---- A piece arriving: falls, settles on its shadow and stays still (shared/drop.ts) ---- */
+.drop { position: relative; display: grid; place-items: end center; width: 100%; height: 100%; }
+.drop img {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+}
+.drop::before {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -4%;
+  height: 12%;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.22);
+}
+.drop.falls img { animation: drop 640ms var(--delay, 0ms) both; }
+.drop.falls::before { animation: drop-shadow 640ms var(--delay, 0ms) both; }
+@keyframes drop {
+  0% { opacity: 0; transform: translateY(-56px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  30% { opacity: 1; }
+  58% { transform: none; animation-timing-function: ease-out; }
+  72% { transform: scale(1.06, 0.93); animation-timing-function: ease-in-out; }
+  87% { transform: scale(0.985, 1.02); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes drop-shadow {
+  0% { opacity: 0; transform: scaleX(0.3); }
+  58%, 100% { opacity: 1; transform: none; }
 }

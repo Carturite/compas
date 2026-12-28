@@ -70,6 +70,7 @@ function setText(): void {
   $('save').textContent = o.save;
   $('pieces-title').textContent = S.pieces.title;
   editBoard.textContent = S.pieces.edit;
+  $('open-collection').textContent = S.collection.title;
   $('profiles').innerHTML = PROFILE_ORDER.map(
     (id) => `<label class="radio"><input type="radio" name="profile" value="${id}" />
       <span><strong>${S.profiles[id].name}</strong> <span class="muted">· ${S.profiles[id].detail}</span></span></label>`,

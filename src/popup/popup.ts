@@ -1,9 +1,11 @@
 import { send } from '../platform/messaging.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { justOpened, nextUnlock } from '../core/board.js';
-import { sceneData } from '../core/scenes.js';
+import { arrivedAt, justOpened, nextUnlock } from '../core/board.js';
+import { castName, sceneData } from '../core/scenes.js';
 import { mountScene } from '../shared/board.js';
+import { dropPiece } from '../shared/drop.js';
+import { markSeen, seenUpTo } from '../platform/seen.js';
 import {
   bindActions,
   clockText,
@@ -64,7 +66,7 @@ function viewFor(s: Snapshot): string {
       </section>`;
     case 'break':
       return `<section class="stack center fade">
-        <div class="stack" style="gap:2px"><p style="font-weight:600">${S.break.title}</p><p class="small muted">${S.break.piece}</p>${openedNote(s)}</div>
+        ${arrival(s, state.startedAt)}
         <div><p class="clock" data-clock>${clockText(state)}</p><p class="small muted">${S.break.left}</p></div>
         <button class="primary" data-action="refocus">${S.break.back}</button>
       </section>`;
@@ -80,6 +82,18 @@ function viewFor(s: Snapshot): string {
         <button class="ghost small" data-action="options">${S.settings}</button>
       </section>`;
   }
+}
+
+/** The piece this session brought, falling into place the first time it is seen. Touching it opens the book. */
+function arrival(s: Snapshot, at: number): string {
+  const piece = arrivedAt(s.data.pieces, at);
+  const title = `<p style="font-weight:600">${S.break.title}</p>`;
+  if (!piece) return `<div class="stack" style="gap:2px">${title}<p class="small muted">${S.break.complete}</p></div>`;
+  const name = castName(piece.kind);
+  return `<div class="stack arrival">
+    <button class="arrived" data-action="collection" aria-label="${S.collection.open}: ${name}">${dropPiece(piece.kind, { falls: at > seenUpTo('recreo') })}</button>
+    <div>${title}<p class="small muted">${S.break.piece(name, piece.count)}</p>${openedNote(s)}</div>
+  </div>`;
 }
 
 /** Right after the character that opened a new background: say so, once, in the break. */
@@ -99,17 +113,24 @@ function shell(s: Snapshot): string {
   const donate = DONATE_URL
     ? `<a class="ghost small" href="${DONATE_URL}" target="_blank" rel="noopener">♥ ${S.donate}</a>`
     : '';
+  // While focusing nothing invites to look around.
+  const book =
+    state.kind === 'focus' || state.kind === 'waiting'
+      ? ''
+      : `<button class="ghost small" data-action="collection">${S.collection.open}</button>`;
   return `<header><span class="status"><span class="dot"></span>${S.state[state.kind]}</span>${unlockNote(s)}</header>
     <main>${viewFor(s)}</main>
     <footer>
       <span class="brand">${S.appName}</span>
-      <span>${donate}<button class="ghost small" data-action="options" aria-label="${S.settings}">⚙</button></span>
+      <span>${donate}${book}<button class="ghost small" data-action="options" aria-label="${S.settings}">⚙</button></span>
     </footer>`;
 }
 
 function keyFor(s: Snapshot): string {
   const { state, settings } = s.data;
-  return JSON.stringify([state, settings, s.todayMinutes, s.suggestion, leaving, s.data.pieces.length]);
+  // Stored objects come back with their keys in another order: sort them, or the same view would be drawn twice.
+  const flat = (o: object) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
+  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.suggestion, leaving, s.data.pieces.length]);
 }
 
 function render(force = false): void {
@@ -120,6 +141,7 @@ function render(force = false): void {
     viewKey = key;
     document.body.dataset.state = snap.data.state.kind;
     app.innerHTML = shell(snap);
+    if (snap.data.state.kind === 'break') markSeen('recreo', snap.data.state.startedAt);
     app.querySelector<HTMLElement>('.primary')?.focus();
   } else {
     tickTimers(app, snap.data.state);

@@ -95,6 +95,9 @@ export function bindActions(
           settings: { profile: el.dataset.value as Snapshot['data']['settings']['profile'] },
         });
         break;
+      case 'collection':
+        await chrome.tabs.create({ url: chrome.runtime.getURL('collection/collection.html') });
+        break;
       case 'options':
         await chrome.runtime.openOptionsPage();
         break;

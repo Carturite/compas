@@ -17,6 +17,7 @@
 | `background/` | Service worker: alarmas (`chrome.alarms`), reglas de bloqueo (`declarativeNetRequest`), ícono. |
 | `popup/` | La pantalla principal: estado + un botón. |
 | `blocked/` | Pantalla que se ve al entrar a un sitio bloqueado. |
+| `collection/` | El libro de la colección: un capítulo por escena. |
 | `options/` | Ajustes: tiempo diario, lista de sitios, modo estricto. |
 | `platform/` | Adaptadores a APIs del navegador (storage, alarms, reglas). Permite testear `core/` y reutilizarlo en la etapa 2. |
 
@@ -60,10 +61,12 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
   **Cada pieza se pone una vez en cada escena:** guarda un lugar por escena (`Piece.spots`), y la bandeja de cada escena
   muestra las piezas que aún no están en ella. Ponerla en el teatro no la saca del jardín.
 - **Premios:** cada sesión completa sortea primero el tipo, con la misma probabilidad (objeto, personaje o personaje que
-  parpadea; `tipo` en `escena.json`) y luego una pieza de ese tipo. Pueden repetirse: cada repetida es una pieza más.
+  parpadea; `tipo` en `escena.json`) y luego una pieza de ese tipo, de cualquier escena aunque su fondo siga cerrado.
+  Pueden repetirse (cada repetida es una pieza más), pero si la última fue repetida y falta alguna, la siguiente es una
+  de las que faltan (`nextReward`). Se guardan hasta 400; con ese tope lleno solo llegan las que faltan.
   Llega a la escena elegida como fondo en ajustes (`Settings.scene`, sincronizado); si no hay lugar, espera en su bandeja.
 - **Fondos desbloqueables:** cada escena dice con cuántos personajes ganados se abre (`desbloqueo` en su `escena.json`;
-  el jardín 0, el circo 15). Se cuentan los ganados en total, que nunca bajan, así un fondo abierto no se cierra.
+  el jardín 0, el circo 15, el teatro 40). Se cuentan los ganados en total, que nunca bajan, así un fondo abierto no se cierra.
   El popup avisa en una esquina cuántos faltan ("Fondo nuevo en 7") y, en el recreo en que se abre, lo anuncia una vez.
   Ajustes muestra lo mismo. En la versión de desarrollo todas las escenas están abiertas para probarlas.
 - **Una carpeta por escena** en `img/escenas/<id>/`: `fondo.png`, una o más hojas de personajes y `escena.json`:
@@ -133,6 +136,11 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
   Los movimientos son un borrador de todas las escenas; "Guardar" manda la disposición de cada escena abierta al
   background (`saveBoard`, por id de escena), que lo valida entero con `core/` (o no aplica nada) y lo guarda y
   sincroniza. "Cancelar" descarta.
+- **Libro de la colección** (`collection/`): lee `chapterOf` (cada pieza de una escena, cuántas hay y desde cuándo). Solo se mira;
+  acomodar sigue en ajustes.
+- **Una pieza que llega** (`shared/drop.ts` + `.drop` en `base.css`): cae y se asienta sobre su sombra, solo con CSS. Es la
+  única celebración y se reutiliza donde haga falta; hoy, en el recreo y en el libro. `platform/seen.ts` recuerda en
+  `localStorage` (por equipo, solo estético) qué se mostró ya en cada lugar, para que caiga una sola vez.
 - Sin borrado ni pérdidas: cancelar o posponer no quita personajes. Las piezas de cuatro bloques de antes se convierten
   en gatitos del jardín al cargar o al sincronizar (mismo id, mismo gatito en todos los equipos).
 
@@ -175,6 +183,8 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
 - `declarativeNetRequest` con reglas dinámicas que redirigen a `blocked/`, guardando la URL original tras `#`.
 - Se activan al entrar en `enfoque` (también en `espera`) y se quitan en `recreo`/`inactivo`.
 - Las pestañas ya abiertas en un sitio bloqueado se mandan a la pantalla de bloqueo al empezar.
+- Solo `blocked/blocked.html` es accesible desde la web (lo exige la redirección), y `frame-ancestors 'none'` impide que otra
+  página la incruste para engañar a alguien y que cancele su sesión.
 - Al terminar la sesión, la pantalla de bloqueo vuelve sola a la URL original.
 
 ## Ícono

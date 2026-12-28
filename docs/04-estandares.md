@@ -24,6 +24,7 @@ compaz/
     background/
     popup/
     blocked/
+    collection/
     options/
     shared/      # estilos, textos, snapshot y helpers de UI
     types/       # tipos mínimos de chrome.*
@@ -57,7 +58,7 @@ compaz/
 
 - Ancho del popup ≤ 320 px. Una acción principal por pantalla.
 - Accesibilidad: contraste AA, foco visible, todo usable con teclado, respeta `prefers-reduced-motion`.
-- Animaciones cortas (≤ 200 ms) y suaves.
+- Animaciones cortas (≤ 200 ms) y suaves. Única excepción: una pieza que llega (`.drop`, 640 ms), nunca durante una sesión.
 - Modo claro/oscuro según el sistema.
 
 ## Privacidad
