@@ -155,8 +155,10 @@ test('badge shows whole minutes left with an m', () => {
 
 import {
   applyBoards,
+  arrivedAt,
   awardPiece,
   cellsAt,
+  chapterOf,
   firstFit,
   fits,
   kindFor,
@@ -164,6 +166,7 @@ import {
   piecesFromHistory,
   placePiece,
   PIECE_KINDS,
+  PIECES_LIMIT,
   shapeSize,
   unplacePiece,
   viewOf,
@@ -562,6 +565,51 @@ test('backgrounds open with pieces earned; development opens them all', () => {
   assert.equal(justOpened(pieces), 1, 'and says so once');
   pieces = awardPiece(pieces, T0 + 21 * MINUTE);
   assert.equal(justOpened(pieces), -1);
+});
+
+test('every background can be reached', () => {
+  let pieces: Piece[] = [];
+  for (let i = 0; i < 40; i++) pieces = awardPiece(pieces, T0 + i * MINUTE);
+  assert.deepEqual(openScenes(pieces), SCENES.map((_, i) => i));
+  assert.equal(nextUnlock(pieces), null);
+});
+
+test('the whole collection can always be completed, never with two repeats in a row before that', () => {
+  for (const start of [T0, T0 + 12_345_678, T0 + 987_654_321]) {
+    let pieces: Piece[] = [];
+    const have = new Set<string>();
+    let repeats = 0;
+    while (have.size < PIECE_KINDS.length) {
+      pieces = awardPiece(pieces, start + pieces.length * 30 * MINUTE);
+      const { kind } = pieces[pieces.length - 1]!;
+      repeats = have.has(kind) ? repeats + 1 : 0;
+      assert.ok(repeats < 2, 'two repeats in a row');
+      have.add(kind);
+    }
+    assert.ok(pieces.length < PIECE_KINDS.length * 2, `complete after ${pieces.length} sessions`);
+  }
+});
+
+test('with storage full of repeats, missing pieces still arrive and survive loading', () => {
+  const stored = (id: string, kind: Piece['kind']): Piece => ({ id, kind, earnedAt: 1, spots: [] });
+  const full = Array.from({ length: PIECES_LIMIT }, (_, i) => stored(`r${i}`, 'circo-tambor'));
+  const more = awardPiece(full, T0);
+  assert.equal(more.length, PIECES_LIMIT + 1);
+  assert.notEqual(more[PIECES_LIMIT]!.kind, 'circo-tambor');
+  assert.equal(normalizePieces(more).length, PIECES_LIMIT + 1);
+  const all = [...full, ...PIECE_KINDS.map((k) => stored(`k-${k}`, k))];
+  assert.equal(awardPiece(all, T0).length, all.length, 'nothing missing and no room: nothing arrives');
+  assert.equal(arrivedAt(awardPiece(all, T0), T0), null, 'and nothing is announced');
+});
+
+test('the collection book shows what arrived, what repeats and what is still to come', () => {
+  const pieces = awardPiece([], T0);
+  const { kind } = pieces[0]!;
+  assert.deepEqual(arrivedAt(pieces, T0), { kind, count: 1 });
+  assert.equal(arrivedAt(pieces, T0 + 1), null);
+  const slots = SCENES.flatMap((_, i) => chapterOf(pieces, i));
+  assert.equal(slots.length, PIECE_KINDS.length);
+  assert.deepEqual(slots.filter((s) => s.count > 0), [{ kind, count: 1, since: T0 }]);
 });
 
 test('any character can stand in any scene', () => {

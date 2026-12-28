@@ -29,7 +29,7 @@ import type { AppData, Piece, PieceKind, Placed, Placement, SessionRecord } from
 export type Cell = readonly [x: number, y: number];
 
 export const PIECE_KINDS: readonly PieceKind[] = SCENES.flatMap((_, i) => castOf(i));
-/** Safety cap for storage; far beyond what fits on the boards. */
+/** Safety cap for storage, for repeats: a piece still missing from the collection can always arrive. */
 export const PIECES_LIMIT = 400;
 /** Ids of the pieces development builds add so every kind is at hand; they never travel to other devices. */
 export const DEV_PREFIX = 'dev-';
@@ -241,7 +241,8 @@ export function openScenes(pieces: readonly Piece[], all = false): number[] {
 }
 
 /** Pieces really earned (not the ones development builds add). */
-const earned = (pieces: readonly Piece[]) => pieces.filter((p) => !p.id.startsWith(DEV_PREFIX)).length;
+const really = (pieces: readonly Piece[]) => pieces.filter((p) => !p.id.startsWith(DEV_PREFIX));
+const earned = (pieces: readonly Piece[]) => really(pieces).length;
 
 /** The next scene to open and how many pieces are still missing for it, or null when all are open. */
 export function nextUnlock(pieces: readonly Piece[]): { scene: number; left: number } | null {
@@ -281,11 +282,53 @@ const REWARD_GROUPS: readonly (readonly PieceKind[])[] = [
   PIECE_KINDS.filter((k) => !isObject(k) && blinkOf(k) !== undefined),
 ].filter((g) => g.length > 0);
 
-/** Picks the next reward by the seed: first the kind of reward, then one of them. Repeats can happen. */
-export function kindFor(seed: number): PieceKind {
+/** Picks a reward by the seed: first the kind of reward, then one of them. `only` narrows it to those pieces. */
+export function kindFor(seed: number, only?: ReadonlySet<PieceKind>): PieceKind {
   const h = hash(seed);
-  const group = REWARD_GROUPS[h % REWARD_GROUPS.length]!;
+  const groups = only
+    ? REWARD_GROUPS.map((g) => g.filter((k) => only.has(k))).filter((g) => g.length > 0)
+    : REWARD_GROUPS;
+  const group = groups[h % groups.length]!;
   return group[hash(h ^ 0x9e3779b9) % group.length]!;
+}
+
+/**
+ * What a session brings. Every piece of every scene can come from the first day, whether or not its background
+ * is open. Repeats happen, but never twice in a row while something is missing, so the collection can always be
+ * completed. Null only when nothing is missing and there is no room for more repeats.
+ */
+function nextReward(pieces: readonly Piece[], seed: number): PieceKind | null {
+  const mine = really(pieces);
+  const have = new Set(mine.map((p) => p.kind));
+  const missing = new Set(PIECE_KINDS.filter((k) => !have.has(k)));
+  const full = mine.length >= PIECES_LIMIT;
+  if (missing.size === 0) return full ? null : kindFor(seed);
+  const last = mine[mine.length - 1];
+  const lastRepeated = last !== undefined && mine.slice(0, -1).some((p) => p.kind === last.kind);
+  return full || lastRepeated ? kindFor(seed, missing) : kindFor(seed);
+}
+
+/** The piece that arrived with the session completed at `at`, and how many of its kind there are now. */
+export function arrivedAt(pieces: readonly Piece[], at: number): { kind: PieceKind; count: number } | null {
+  const mine = really(pieces);
+  const piece = mine.find((p) => p.earnedAt === at);
+  return piece ? { kind: piece.kind, count: mine.filter((p) => p.kind === piece.kind).length } : null;
+}
+
+export interface Slot {
+  kind: PieceKind;
+  /** How many of them; 0 = still to be discovered. */
+  count: number;
+  /** When the first one arrived (0 if none). */
+  since: number;
+}
+
+/** One chapter of the collection book: every piece drawn for a scene, earned or not, in its usual order. */
+export function chapterOf(pieces: readonly Piece[], scene: number): Slot[] {
+  return castOf(scene).map((kind) => {
+    const same = pieces.filter((p) => p.kind === kind);
+    return { kind, count: same.length, since: same.length ? Math.min(...same.map((p) => p.earnedAt)) : 0 };
+  });
 }
 
 /**
@@ -293,9 +336,9 @@ export function kindFor(seed: number): PieceKind {
  * scene; if there is no room it waits in that scene's tray.
  */
 export function awardPiece(pieces: readonly Piece[], at: number, scene = GARDEN): Piece[] {
-  if (pieces.length >= PIECES_LIMIT) return [...pieces];
   const n = pieces.length;
-  const kind = kindFor(at + n * 7919);
+  const kind = nextReward(pieces, at + n * 7919);
+  if (!kind) return [...pieces];
   const view = viewOf(pieces, scene);
   const placed = firstFit(view, kind, scene);
   if (placed) placed.z = nextZ(view);
@@ -360,7 +403,7 @@ type RawSpot = Partial<Placement> & Record<string, unknown>;
  */
 export function normalizePieces(raw: readonly unknown[]): Piece[] {
   const parsed: { piece: Piece; spots: RawSpot[] }[] = [];
-  for (const item of raw.slice(0, PIECES_LIMIT)) {
+  for (const item of raw.slice(0, PIECES_LIMIT + PIECE_KINDS.length)) {
     if (typeof item !== 'object' || item === null) continue;
     const p = item as Partial<Piece> & { placed?: unknown };
     if (typeof p.id !== 'string' || parsed.some((q) => q.piece.id === p.id)) continue;

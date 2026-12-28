@@ -1,7 +1,7 @@
 {
   "nombre": "Teatro",
   "orden": 3,
-  "desbloqueo": 999,
+  "desbloqueo": 40,
   "fondo": "fondo.png",
   "hojas": [
     {"archivo": "abiertos.png", "celda": 135, "papel": true, "cerrados": "cerrados.png"},
