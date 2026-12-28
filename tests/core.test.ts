@@ -182,6 +182,7 @@ const BOARD_COLS = 10;
 const BOARD_ROWS = 5;
 const CIRCUS = 1;
 const THEATRE = 2;
+const BLUE = 3;
 import type { Piece, Placed } from '../src/core/types.js';
 
 /** Every taken cell of one scene's view, as layer|scene/floor:x,y, to check for overlaps. */
@@ -553,15 +554,15 @@ test('floor and scene travel between devices', () => {
 // ---- Scenes ----
 
 test('backgrounds open with pieces earned; development opens them all', () => {
-  assert.deepEqual(openScenes([]), [0]);
-  assert.deepEqual(openScenes([], true), [0, 1, 2]);
+  assert.deepEqual(openScenes([]), [0, BLUE], 'the garden and the blue one, from the first day');
+  assert.deepEqual(openScenes([], true), [0, 1, 2, BLUE]);
   let pieces: Piece[] = [];
   for (let i = 0; i < 14; i++) pieces = awardPiece(pieces, T0 + i * MINUTE);
-  assert.deepEqual(openScenes(pieces), [0]);
+  assert.deepEqual(openScenes(pieces), [0, BLUE]);
   assert.deepEqual(nextUnlock(pieces), { scene: 1, left: 1 });
   assert.equal(justOpened(pieces), -1);
   pieces = awardPiece(pieces, T0 + 20 * MINUTE);
-  assert.deepEqual(openScenes(pieces), [0, 1], 'the 15th piece opens the circus');
+  assert.deepEqual(openScenes(pieces), [0, 1, BLUE], 'the 15th piece opens the circus');
   assert.equal(justOpened(pieces), 1, 'and says so once');
   pieces = awardPiece(pieces, T0 + 21 * MINUTE);
   assert.equal(justOpened(pieces), -1);

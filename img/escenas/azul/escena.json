@@ -1,0 +1,23 @@
+{
+  "nombre": "Azul",
+  "orden": 4,
+  "desbloqueo": 0,
+  "fondo": "fondo.png",
+  "hojas": [
+    {"archivo": "figuras.png", "celda": 180}
+  ],
+  "pisos": [
+    {"id": "suelo", "cols": 10, "rows": 3, "esquinas": [[170, 545], [1110, 545], [1230, 704], [50, 704]]},
+    {"id": "isla-izq", "cols": 3, "rows": 1, "esquinas": [[124, 316], [356, 316], [368, 337], [112, 337]]},
+    {"id": "isla-der", "cols": 3, "rows": 1, "esquinas": [[916, 228], [1108, 228], [1120, 249], [904, 249]]}
+  ],
+  "objetos": {},
+  "personajes": {
+    "azul-faro": {"recorte": "figuras.png#0", "ancho": 1, "nombre": "Faro", "tipo": "objeto"},
+    "azul-velero": {"recorte": "figuras.png#1", "ancho": 1, "nombre": "Velero", "tipo": "objeto"},
+    "azul-globo": {"recorte": "figuras.png#2", "ancho": 1, "nombre": "Globo aerostático", "tipo": "objeto"},
+    "azul-cipres": {"recorte": "figuras.png#3", "ancho": 1, "nombre": "Ciprés", "tipo": "objeto"},
+    "azul-rosa": {"recorte": "figuras.png#4", "ancho": 1, "nombre": "Rosa de los vientos", "tipo": "objeto"},
+    "azul-zorro": {"recorte": "figuras.png#5", "ancho": 1, "nombre": "Zorro viajero"}
+  }
+}
