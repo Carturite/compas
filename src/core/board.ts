@@ -180,7 +180,7 @@ export function nextZ(pieces: readonly Placed[]): number {
 }
 
 /**
- * Whether `kind` can stand on the piece `on`: it is placed, has room on top, nobody else is there,
+ * Whether something can stand on the piece `on`: it is placed, has room on top, nobody else is there,
  * and it is not the moving piece itself or something standing on it (no loops).
  */
 function fitsOnTop(pieces: readonly Placed[], placement: Placement, exceptId?: string): boolean {
@@ -203,7 +203,10 @@ export function fits(
   placement: Placement,
   exceptId?: string,
 ): boolean {
-  if (placement.on !== undefined) return layerOf(kind) === undefined && fitsOnTop(pieces, placement, exceptId);
+  // Only characters stand on top of others: never a thing (a hat on a drum), nor something that takes no room.
+  if (placement.on !== undefined) {
+    return !isObject(kind) && layerOf(kind) === undefined && fitsOnTop(pieces, placement, exceptId);
+  }
   return fitsIn(occupied(pieces, layerKey(kind), exceptId), kind, placement);
 }
 

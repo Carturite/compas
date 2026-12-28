@@ -15,7 +15,7 @@ import {
   viewOf,
   withView,
 } from '../core/board.js';
-import { castName, sceneData } from '../core/scenes.js';
+import { castName, isObject, layerOf, sceneData } from '../core/scenes.js';
 import { isDevBuild } from '../platform/env.js';
 import type { Piece, Placed, Placement } from '../core/types.js';
 import { send } from '../platform/messaging.js';
@@ -121,7 +121,16 @@ function draw(): void {
   const onTop = sel && hoverBase ? { x: 0, y: 0, flip, on: hoverBase.id } : null;
   const showGhost = sel && (pointerInside || keyboard || onTop);
   const placement = sel ? (onTop ?? placementAt(cursor, sel)) : null;
+  // While holding a piece: outline every piece in this scene it could stand on, and the one under the pointer.
+  const bases = sel
+    ? pieces
+        .filter((p) => p.id !== sel.id && holds(p.kind) && inScene(p))
+        .filter((p) => fits(pieces, sel.kind, { x: 0, y: 0, flip, on: p.id }, sel.id))
+        .map((p) => p.id)
+    : [];
   mountBackground(pieces, {
+    bases,
+    base: sel && hoverBase ? { id: hoverBase.id, ok: bases.includes(hoverBase.id) } : null,
     scene,
     liftedId: sel?.placed ? sel.id : null,
     ghost:
@@ -221,15 +230,44 @@ async function save(): Promise<void> {
   close();
 }
 
+/** Whether the piece in hand can stand on others at all: characters can, things and rugs cannot. */
+const climbs = (p: Placed) => !isObject(p.kind) && layerOf(p.kind) === undefined;
+
+/**
+ * Around the highlighted piece, how far the pointer can drift and still mean "on top of it": a little to the
+ * sides and below, and above it as high as it is tall, where the piece in hand is shown standing.
+ */
+function nearBase(event: MouseEvent, base: Placed): boolean {
+  const box = host.querySelector(`[data-piece="${base.id}"]`)?.getBoundingClientRect();
+  if (!box) return false;
+  const side = Math.max(12, box.width * 0.25);
+  return (
+    event.clientX >= box.left - side &&
+    event.clientX <= box.right + side &&
+    event.clientY >= box.top - Math.max(24, box.height) &&
+    event.clientY <= box.bottom + Math.max(8, box.height * 0.1)
+  );
+}
+
+/**
+ * The piece the one in hand would stand on: the one drawn under the pointer if it has room on top, or the one
+ * already highlighted while the pointer stays near it, so a click there never falls through to a cell behind it.
+ */
+function baseFromEvent(event: MouseEvent, sel: Placed | null): Placed | null {
+  if (!sel || !climbs(sel)) return null;
+  const drawn = pieceFromEvent(event);
+  if (drawn && drawn.id !== sel.id && holds(drawn.kind)) return drawn;
+  const still = hoverBase && pieces.find((p) => p.id === hoverBase!.id && inScene(p));
+  return still && nearBase(event, still) ? still : null;
+}
+
 host.addEventListener('pointermove', (event) => {
   if (!editing) return;
   const cell = cellFromEvent(event);
   pointerInside = cell !== null;
   keyboard = false;
   if (cell) cursor = cell;
-  const sel = selected();
-  const drawn = pieceFromEvent(event);
-  hoverBase = sel && drawn && drawn.id !== sel.id && holds(drawn.kind) ? drawn : null;
+  hoverBase = baseFromEvent(event, selected());
   draw();
 });
 
@@ -244,7 +282,8 @@ host.addEventListener('click', (event) => {
   const drawn = pieceFromEvent(event);
   const cell = cellFromEvent(event);
   const sel = selected();
-  if (sel && drawn && drawn.id !== sel.id && holds(drawn.kind)) putOnTop(sel, drawn);
+  const base = baseFromEvent(event, sel);
+  if (sel && base) putOnTop(sel, base);
   else if (!sel && drawn) select(drawn);
   else if (cell) void act(cell);
 });

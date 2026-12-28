@@ -171,7 +171,7 @@ import {
   withView,
 } from '../src/core/board.js';
 import { completeNow } from '../src/core/machine.js';
-import { blinkOf, isObject, layerOf, lookSize, SCENES } from '../src/core/scenes.js';
+import { blinkOf, castOf, hangs, isObject, layerOf, lookSize, SCENES } from '../src/core/scenes.js';
 import { sceneAt } from '../src/core/board.js';
 
 // The garden's lawn.
@@ -213,7 +213,7 @@ test('every piece takes 1 to 3 cells, one row deep, and keeps its drawing propor
   assert.deepEqual(shapeSize('circo-tambor'), { w: 2, h: 1 }, 'the drum is wide');
   assert.deepEqual(shapeSize('teatro-trono'), { w: 2, h: 1 }, 'so is the throne');
   assert.deepEqual(shapeSize('teatro-arco'), { w: 3, h: 1 }, 'the arch spans three');
-  assert.deepEqual(cellsAt('circo-canon', { x: 3, y: 1, flip: true }), [[3, 1], [4, 1]]);
+  assert.deepEqual(cellsAt('circo-tambor', { x: 3, y: 1, flip: true }), [[3, 1], [4, 1]]);
 });
 
 test('fits respects the board edges and other pieces', () => {
@@ -221,17 +221,17 @@ test('fits respects the board edges and other pieces', () => {
   assert.ok(!fits([], 'circo-tambor', { x: BOARD_COLS - 1, y: 0, flip: false }));
   assert.ok(fits([], '1-06', { x: 3, y: BOARD_ROWS - 1, flip: false }));
   assert.ok(!fits([], '1-06', { x: 3, y: BOARD_ROWS, flip: false }));
-  assert.ok(!fits([], 'circo-canon', { x: -1, y: 0, flip: false }));
-  const board = [piece('a', 'circo-canon', { x: 0, y: 0, flip: false })];
-  assert.ok(!fits(board, 'circo-canon', { x: 1, y: 0, flip: false }));
-  assert.ok(fits(board, 'circo-canon', { x: 2, y: 0, flip: false }));
+  assert.ok(!fits([], 'circo-tambor', { x: -1, y: 0, flip: false }));
+  const board = [piece('a', 'circo-tambor', { x: 0, y: 0, flip: false })];
+  assert.ok(!fits(board, 'circo-tambor', { x: 1, y: 0, flip: false }));
+  assert.ok(fits(board, 'circo-tambor', { x: 2, y: 0, flip: false }));
   // A piece never collides with itself while being moved.
-  assert.ok(fits(board, 'circo-canon', { x: 1, y: 0, flip: false }, 'a'));
+  assert.ok(fits(board, 'circo-tambor', { x: 1, y: 0, flip: false }, 'a'));
 });
 
 test('first fit fills from the left edge and the front backwards', () => {
   // The front-left lawn cells hold a bench, so the first spot is one row back.
-  assert.deepEqual(firstFit([], 'circo-canon'), { x: 0, y: BOARD_ROWS - 2, flip: false });
+  assert.deepEqual(firstFit([], 'circo-tambor'), { x: 0, y: BOARD_ROWS - 2, flip: false });
 });
 
 test('earned pieces land on the boards, and go to the tray when everything is full', () => {
@@ -245,7 +245,7 @@ test('earned pieces land on the boards, and go to the tray when everything is fu
 });
 
 test('placing moves a piece only when it fits', () => {
-  const pieces = [piece('a', 'circo-canon', { x: 0, y: 0, flip: false }), piece('b', '1-12', null)];
+  const pieces = [piece('a', 'circo-tambor', { x: 0, y: 0, flip: false }), piece('b', '1-12', null)];
   assert.equal(placePiece(pieces, 'b', { x: 1, y: 0, flip: false }), pieces);
   const moved = placePiece(pieces, 'b', { x: 5, y: 2, flip: true });
   assert.deepEqual(moved[1]!.placed, { x: 5, y: 2, flip: true, z: 1 }, 'z: placed last, in front at its depth');
@@ -311,8 +311,8 @@ test('old data gets one piece per completed session; bad stored pieces are clean
   // Data from before every scene had its own spots: one `placed` each.
   const cleaned = inGarden(
     normalizePieces([
-      piece('a', 'circo-canon', { x: 0, y: 0, flip: false }),
-      piece('b', 'circo-canon', { x: 1, y: 0, flip: false }), // overlaps a
+      piece('a', 'circo-tambor', { x: 0, y: 0, flip: false }),
+      piece('b', 'circo-tambor', { x: 1, y: 0, flip: false }), // overlaps a
       { id: 'c', kind: 'X' },
       null,
     ]),
@@ -320,12 +320,12 @@ test('old data gets one piece per completed session; bad stored pieces are clean
   assert.equal(cleaned.length, 2);
   // The overlapping piece finds a free spot instead of being lost.
   assert.deepEqual(cleaned[0]!.placed, { x: 0, y: 0, flip: false });
-  assert.ok(cleaned[1]!.placed && fits([cleaned[0]!], 'circo-canon', cleaned[1]!.placed));
+  assert.ok(cleaned[1]!.placed && fits([cleaned[0]!], 'circo-tambor', cleaned[1]!.placed));
 });
 
 test('pieces whose spot no longer works move to free spots of their scene, or the tray', () => {
-  const outside = Array.from({ length: 60 }, (_, i) => piece(`o${i}`, 'circo-canon', { x: 12 + i, y: 7, flip: false }));
-  const kept = piece('k', 'circo-canon', { x: 0, y: 0, flip: false });
+  const outside = Array.from({ length: 60 }, (_, i) => piece(`o${i}`, 'circo-tambor', { x: 12 + i, y: 7, flip: false }));
+  const kept = piece('k', 'circo-tambor', { x: 0, y: 0, flip: false });
   const stored = normalizePieces([...outside, kept]);
   const result = inGarden(stored);
   assert.deepEqual(result.at(-1)!.placed, kept.placed, 'valid spots win over moved pieces');
@@ -455,7 +455,7 @@ test('development builds have every piece at hand, and those pieces never travel
 import { applyBoard, layoutOf } from '../src/core/board.js';
 
 test('saving the board applies every position at once, or none', () => {
-  const pieces = [piece('a', 'circo-canon', { x: 0, y: 0, flip: false }), piece('b', '1-12', null)];
+  const pieces = [piece('a', 'circo-tambor', { x: 0, y: 0, flip: false }), piece('b', '1-12', null)];
   const ok = applyBoard(pieces, { a: { x: 4, y: 3, flip: false }, b: { x: 0, y: 0, flip: false } });
   assert.deepEqual(layoutOf(ok), { a: { x: 4, y: 3, flip: false }, b: { x: 0, y: 0, flip: false } });
   const clash = applyBoard(pieces, { b: { x: 0, y: 0, flip: false } }); // a is still there
@@ -568,7 +568,7 @@ test('any character can stand in any scene', () => {
   assert.ok(fits([], 'circo-ninfa', { x: 0, y: 0, flip: false }), 'a bird in the garden');
   assert.ok(fits([], '1-06', { x: 0, y: 0, flip: false, floor: 4, scene: 'circo' }), 'a kitten on a trapeze');
   assert.ok(!fits([], '1-06', { x: 0, y: 0, flip: false, scene: 'luna' }), 'not in a scene that does not exist');
-  const kitten = piece('k', 'circo-canon', { x: 0, y: 0, flip: false });
+  const kitten = piece('k', 'circo-tambor', { x: 0, y: 0, flip: false });
   assert.ok(fits([kitten], 'circo-tucan', { x: 0, y: 0, flip: false, scene: 'circo' }), 'garden cells do not block the circus');
 });
 
@@ -618,9 +618,9 @@ test('a table, a drum and a hat hold one more character; it moves and leaves wit
 
 test('stacks never loop, survive saving and travel between devices', () => {
   const drum = piece('d', 'circo-tambor', { x: 2, y: 3, flip: false });
-  const hat = piece('h', 'circo-sombrero', { x: 0, y: 0, flip: false, on: 'd' });
+  const hat = piece('h', 'circo-tucan', { x: 0, y: 0, flip: false, on: 'd' });
   const pieces = [drum, hat];
-  assert.ok(!fits(pieces, 'circo-tambor', { x: 0, y: 0, flip: false, on: 'h' }, 'd'), 'the drum cannot go on its own hat');
+  assert.ok(!fits(pieces, 'circo-tambor', { x: 0, y: 0, flip: false, on: 'h' }, 'd'), 'the drum cannot go on the one standing on it');
   const saved = applyBoard(pieces, layoutOf(pieces));
   assert.deepEqual(saved, pieces);
   assert.equal(applyBoard(pieces, { h: { x: 0, y: 0, flip: false, on: 'nadie' } }), pieces);
@@ -632,13 +632,51 @@ test('stacks never loop, survive saving and travel between devices', () => {
 test('a stack in another scene keeps its scene', () => {
   const view = [
     piece('d', 'circo-tambor', { x: 1, y: 0, flip: false, scene: 'circo' }),
-    piece('h', 'circo-sombrero', { x: 0, y: 0, flip: false, on: 'd' }),
+    piece('h', 'circo-tucan', { x: 0, y: 0, flip: false, on: 'd' }),
   ];
-  const stored = withView(owned(piece('d', 'circo-tambor', null), piece('h', 'circo-sombrero', null)), CIRCUS, view);
+  const stored = withView(owned(piece('d', 'circo-tambor', null), piece('h', 'circo-tucan', null)), CIRCUS, view);
   assert.deepEqual(stored[1]!.spots, [{ x: 0, y: 0, flip: false, on: 'd', scene: 'circo' }]);
   const back = decode(encode(toSynced({ ...deviceWith([T0]), pieces: stored })))!.pieces;
   assert.deepEqual(viewOf(back, CIRCUS), view);
   assert.equal(inGarden(back)[1]!.placed, null);
+});
+
+test('only characters stand on top: never a thing on another thing', () => {
+  const at = { x: 2, y: 1, flip: false, scene: 'teatro' };
+  const box = [piece('c', 'teatro-caja', at)];
+  const onBox = { x: 0, y: 0, flip: false, on: 'c' };
+  assert.ok(fits(box, 'teatro-zorro-laud', onBox), 'a character that blinks can');
+  assert.ok(fits(box, '1-09', onBox), 'a kitten can');
+  assert.ok(!fits(box, 'teatro-barril', onBox), 'a barrel on a box cannot');
+  assert.ok(!fits(box, 'teatro-trono', onBox), 'a throne on a box cannot');
+  assert.ok(!fits(box, '1-02', onBox), 'a ball cannot either');
+  // Stacks of things saved before this rule are not lost: the one on top waits in the tray.
+  const old = normalizePieces(
+    owned(piece('c', 'teatro-caja', null), piece('b', 'teatro-barril', null)).map((p, i) => ({
+      ...p,
+      spots: [i === 0 ? at : { ...onBox, scene: 'teatro' }],
+    })),
+  );
+  assert.equal(old.length, 2);
+  assert.deepEqual(old[1]!.spots, [], 'the barrel waits in the theatre tray');
+});
+
+test('the circus: every bird takes one cell, things stand behind, in front or hold one more', () => {
+  const circus = castOf(CIRCUS);
+  assert.equal(circus.length, 33);
+  const birds = circus.filter((k) => !isObject(k));
+  assert.equal(birds.length, 20);
+  assert.ok(birds.every((k) => shapeSize(k).w === 1), 'every bird takes one cell');
+  assert.deepEqual(birds.filter((k) => hangs(k)), ['circo-perico'], 'only the green parakeet hangs from its feet');
+  assert.equal(shapeSize('circo-canon').w, 2);
+  for (const k of ['circo-canon', 'circo-diana'] as const) assert.equal(layerOf(k), 'back', k);
+  for (const k of ['circo-varita', 'circo-clavas', 'circo-pelotitas', 'circo-carro-palomitas', 'circo-carro-algodon'] as const) {
+    assert.equal(layerOf(k), 'front', k);
+  }
+  for (const k of ['circo-mesa', 'circo-pelota', 'circo-monociclo', 'circo-sombrero'] as const) {
+    assert.ok(holds(k) && shapeSize(k).w === 1, k);
+  }
+  for (const k of ['circo-tambor', 'circo-plataforma'] as const) assert.ok(holds(k) && shapeSize(k).w === 2, k);
 });
 
 // ---- Who is in front ----

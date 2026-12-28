@@ -149,6 +149,39 @@ export interface BoardExtras {
   cursor?: { floor: number; x: number; y: number } | null;
   /** 'cover' fills the screen as a backdrop; 'contain' shows the whole scene (editing). */
   fit?: 'cover' | 'contain';
+  /** While holding a piece: the pieces it could stand on, softly outlined (editing). */
+  bases?: readonly string[];
+  /** The piece under the pointer that the one in hand would stand on; `ok` when there is room for it. */
+  base?: { id: string; ok: boolean } | null;
+}
+
+/**
+ * Outlines for the pieces something can stand on: the alpha of the drawing grown a little, filled with white
+ * and put behind it. Pixel art keeps its crisp edge; no blur, no animation.
+ */
+const BASE_FILTERS =
+  '<defs>' +
+  [
+    ['base-hint', 3, 0.6],
+    ['base-ok', 6, 1],
+    ['base-no', 6, 0.3],
+  ]
+    .map(
+      ([id, r, a]) =>
+        `<filter id="${id}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">` +
+        `<feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="grown"></feMorphology>` +
+        `<feFlood flood-color="#fff" flood-opacity="${a}"></feFlood>` +
+        `<feComposite in2="grown" operator="in" result="edge"></feComposite>` +
+        `<feMerge><feMergeNode in="edge"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>` +
+        `</filter>`,
+    )
+    .join('') +
+  '</defs>';
+
+/** Which outline a piece gets while editing, if any. */
+function baseFilter(id: string, extras: BoardExtras): string {
+  if (extras.base?.id === id) return ` filter="url(#${extras.base.ok ? 'base-ok' : 'base-no'})"`;
+  return extras.bases?.includes(id) ? ' filter="url(#base-hint)"' : '';
 }
 
 /** Pieces of one scene (`viewOf`), drawn in it. */
@@ -157,6 +190,7 @@ export function boardSvg(pieces: readonly Placed[], extras: BoardExtras = {}): s
   const view = projection(index);
   const { scene, art } = view;
   const out: string[] = [
+    extras.bases?.length || extras.base ? BASE_FILTERS : '',
     `<image class="scene" href="${art}fondo.webp" x="0" y="0" width="${scene.width}" height="${scene.height}"></image>`,
   ];
   floorsOf(index).forEach(({ cols, rows, blocked }, f) => {
@@ -193,7 +227,14 @@ export function boardSvg(pieces: readonly Placed[], extras: BoardExtras = {}): s
     items.push({
       depth: spot.depth,
       z: orderOf(pieces, p) + LAYER_ORDER[layerOf(p.kind) ?? 'room'],
-      svg: sprite(p.kind, p.placed.flip, spot, `piece${lifted}`, ` data-piece="${p.id}"`, lifted ? '' : p.id),
+      svg: sprite(
+        p.kind,
+        p.placed.flip,
+        spot,
+        `piece${lifted}`,
+        ` data-piece="${p.id}"${baseFilter(p.id, extras)}`,
+        lifted ? '' : p.id,
+      ),
     });
   }
   const ghostSpot = g ? spotOf(view, pieces, g.kind, g.placement) : null;

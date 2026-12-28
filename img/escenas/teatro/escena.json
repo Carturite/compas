@@ -99,9 +99,9 @@
     "teatro-puente": {"recorte": "objetos.png#19", "ancho": 1, "nombre": "Puente", "tipo": "objeto", "encima": 0.3},
     "teatro-tarima-redonda": {"recorte": "objetos.png#20", "ancho": 1, "nombre": "Tarima redonda", "tipo": "objeto", "encima": 0.22},
     "teatro-trono": {"recorte": "objetos.png#21", "ancho": 2, "nombre": "Trono", "tipo": "objeto", "encima": 0.6, "escala": 1.5},
-    "teatro-podio": {"escala": 0.5, "recorte": "objetos.png#22", "ancho": 1, "nombre": "Atril para hablar", "tipo": "objeto", "capa": "delante"},
-    "teatro-atril": {"escala": 0.5, "recorte": "objetos.png#23", "ancho": 1, "nombre": "Atril con libro", "tipo": "objeto", "capa": "detras"},
-    "teatro-farol": {"recorte": "objetos.png#24", "ancho": 1, "nombre": "Farol", "tipo": "objeto", "capa": "detras"},
+    "teatro-podio": {"escala": 0.7, "recorte": "objetos.png#22", "ancho": 1, "nombre": "Atril para hablar", "tipo": "objeto", "capa": "delante"},
+    "teatro-atril": {"escala": 0.7, "recorte": "objetos.png#23", "ancho": 1, "nombre": "Atril con libro", "tipo": "objeto", "capa": "detras"},
+    "teatro-farol": {"escala": 1.25, "recorte": "objetos.png#24", "ancho": 1, "nombre": "Farol", "tipo": "objeto", "capa": "detras"},
     "teatro-arco": {"recorte": "objetos.png#25", "ancho": 3, "nombre": "Arco de flores", "tipo": "objeto", "capa": "detras", "escala": 2}
   }
 }

@@ -22,7 +22,8 @@ Luego `python scripts/escenas.py --calibrar` abre el calibrador y el resto se ha
 
 ## Hojas de personajes
 
-- Fondo transparente real (PNG con alfa), no un cuadriculado gris dibujado.
+- Fondo transparente real (PNG con alfa), no un cuadriculado gris dibujado. Si llega sobre un color liso (las hojas
+  del circo venían sobre verde), se deja transparente antes de usarla y se usa solo la versión transparente.
 - Cuadrícula de 4 × 4 casillas iguales, un personaje por casilla, con espacio de sobra entre ellos: nunca se tocan.
 - Todos a la misma escala dentro de la hoja, de cuerpo entero, sin cortar.
 - Apoyados en el borde de abajo de su casilla, como parados en el suelo.
@@ -67,6 +68,6 @@ parche termina siendo el personaje completo: pesa más y en cada parpadeo se not
    Un piso que está encima de un objeto se marca con "objeto" para que quien se sube se dibuje sobre él.
 4. **Personajes:** marca "usar", ponle nombre y ancho (1 a 3 cuadritos). "objeto" si es una cosa (cuenta así en el
    sorteo de premios); "capa" detrás o delante si no ocupa lugar (alfombra, arco; macetero). "encima" (0 = borde de arriba de su dibujo)
-   si otro puede pararse sobre él; "cuelga" si cuelga de sus patitas en los lugares para colgar; "escala" si en la hoja
+   si un personaje puede pararse sobre él (los objetos nunca se suben a otro); "cuelga" si cuelga de sus patitas en los lugares para colgar; "escala" si en la hoja
    quedó más grande o más chico que los demás (con "Probar" lo comparas). "Probar" lo muestra sobre los pisos con su tamaño real.
 5. **Guardar y regenerar:** escribe `escena.json`, recorta y achica todo y regenera los datos. Recarga la extensión para verlo.

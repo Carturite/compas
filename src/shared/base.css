@@ -152,6 +152,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 /* The grid only shows while arranging kittens. */
 .board .cell { fill: none; stroke: none; }
 .board .scene, .board .prop { pointer-events: none; }
+/* The piece in hand and its old spot never catch the pointer: clicks go to what is under them. */
+.board .lifted, .board .ghost { pointer-events: none; }
 .board .lifted { opacity: 0.3; }
 .board .ghost { opacity: 0.8; }
 .board .ghost.no-fit { opacity: 0.35; }

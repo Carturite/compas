@@ -100,13 +100,16 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
   sincronización). Casi todo trabaja sobre una escena a la vez: `viewOf` muestra las piezas como están en esa escena
   (`Placed`, con su lugar o `null` = bandeja) y `withView` guarda la vista de vuelta. Una pieza ocupa 1 a 3 cuadritos a lo
   ancho y una fila de fondo; su alto sale del dibujo (`sw`, `sh` en anchos de cuadrito), así un gatito que se estira ocupa
-  una celda pero se ve alto. No se gira, se voltea (`flip`). Hoy casi todas ocupan 1 cuadrito; el tambor, el cañón y el
-  trono 2, el arco del teatro 3.
-- **No ocupa lugar** (`capa`): alfombras, arco, farol y atril con libro (`detras`), macetero y atril para hablar (`delante`).
+  una celda pero se ve alto. No se gira, se voltea (`flip`). Hoy casi todas ocupan 1 cuadrito; el cañón, las dos plataformas
+  del circo y el trono 2, el arco del teatro 3. Todos los pájaros del circo ocupan 1.
+- **No ocupa lugar** (`capa`): en el teatro, alfombras, arco, farol y atril con libro (`detras`), macetero y atril para
+  hablar (`delante`); en el circo, cañón y diana (`detras`), varita, clavas, pelotitas y los dos carros (`delante`).
   Otros pueden ponerse en sus celdas; solo chocan con piezas de su misma capa. A la misma profundidad, las de `detras`
   se dibujan antes que todos y las de `delante` después; entre filas distintas sigue mandando la perspectiva, así el arco
   tapa solo a quienes están más atrás. Nadie se sube a ellas.
-- **Uno encima de otro:** `Placement.on` = id de la pieza que lo sostiene (una sola por pieza, sin bucles). No ocupa celdas:
+- **Uno encima de otro:** `Placement.on` = id de la pieza que lo sostiene (una sola por pieza, sin bucles). Solo suben
+  personajes (parpadeen o no): nunca un objeto sobre otro ni algo con `capa`. Una pila de objetos guardada antes de esta
+  regla deja al de arriba en la bandeja de esa escena. No ocupa celdas:
   se dibuja parado a la altura `encima` de la base, a su escala, y se mueve con ella; si la base va a la bandeja, también él.
 - **Perspectiva:** cada piso se proyecta sobre el fondo con una homografía desde sus 4 esquinas (`core/perspective.ts`),
   así sirve igual para uno o dos puntos de fuga. Cada personaje se para cerca del borde delantero de sus celdas, con el
@@ -123,7 +126,10 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
   y su desfase sacados de su id, y uno de cada tres parpadea dos veces seguidas. Sin temporizadores en JavaScript; con
   "reducir movimiento" no se anima. En la bandeja no parpadean.
 - **Editor (álbum):** solo en ajustes, con selector de fondo. Pestañas por cada escena abierta y la bandeja de esa escena; mouse (clic en el dibujo para tomar, clic para
-  dejar, clic derecho o R para voltear) y teclado (flechas, F para cambiar de piso, Enter, R, Supr para la bandeja, Esc).
+  dejar, clic derecho o R para voltear; con una pieza en la mano, las piezas de la escena donde puede subirse llevan un
+  contorno blanco fino y la que está bajo el puntero uno grueso, tenue si no cabe; es un filtro SVG, sin animación.
+  Mientras una base está resaltada, el clic la usa aunque el puntero se haya corrido un poco a los lados o hacia arriba
+  (hasta su propia altura, donde se ve al que se sube), así no se cae a la casilla de atrás) y teclado (flechas, F para cambiar de piso, Enter, R, Supr para la bandeja, Esc).
   Los movimientos son un borrador de todas las escenas; "Guardar" manda la disposición de cada escena abierta al
   background (`saveBoard`, por id de escena), que lo valida entero con `core/` (o no aplica nada) y lo guarda y
   sincroniza. "Cancelar" descarta.
