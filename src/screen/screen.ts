@@ -5,16 +5,20 @@ import {
 import { minutesLeft } from '../core/time.js';
 import { earnedCount } from '../core/board.js';
 import { isDevBuild } from '../platform/env.js';
+import { canFill, enterFull, isFull, leaveFull } from '../platform/fullscreen.js';
 import { send } from '../platform/messaging.js';
 import { loadDesign, loadItems, savePoster } from '../platform/poster.js';
+import { markSeen } from '../platform/seen.js';
+import { arrival, BREAK_PLACE } from '../shared/arrival.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { isTimed, remaining } from '../shared/ui.js';
+import { bindActions, clockText, focusMinutes, isTimed, leavingPanel, remaining, tickTimers } from '../shared/ui.js';
 
 /**
  * The full screen of two colours. Figures are painted with "xor": where two cross, the paper shows again. Every
  * control is a white point: one beside the figure in hand (turns and resizes it) with its two companions (back home,
- * put away), and two piles at the bottom. While a session is on nothing can be moved: it only accompanies.
+ * put away), and two piles at the bottom. While a session is on nothing can be moved: it only accompanies, with its
+ * edges faded and the way out always in sight. When it ends, the piece it brought arrives right here.
  */
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -52,6 +56,8 @@ const ICONS: Record<DesignId, string> = {
 };
 const BACK = icon('<path d="M4 9a6.5 6.5 0 1 1 1.6 5.4M4 4v5h5"/>');
 const BOOK = icon('<path d="M10 5c-2-1.500-4.500-1.500-7-1v11c2.500-.5 5-.5 7 1 2-1.500 4.500-1.500 7-1V4c-2.500-.5-5-.5-7 1zM10 5v11"/>');
+const GROW = icon('<path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/>');
+const SHRINK = icon('<path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5"/>');
 const figureIcon = (shape: Shape): string =>
   shape === 'band' ? ICONS.franjas
   : shape === 'disc' ? icon('<circle cx="10" cy="10" r="6"/>')
@@ -177,7 +183,7 @@ function drawLost(): void {
       if (isSeen(cluster, view(), 24 / scale())) continue;
       const [px, py] = toPixels(pivotOf(cluster));
       const x = Math.min(innerWidth - 24, Math.max(24, px));
-      const y = Math.min(innerHeight - 24, Math.max(24, py));
+      const y = Math.min(innerHeight - PILE - 24, Math.max(24, py));
       const angle = Math.round((Math.atan2(py - y, px - x) * 180) / Math.PI);
       html.push(
         `<button type="button" class="dot" data-lost="${i.id}" aria-label="${S.screen.bring(S.screen.names[i.shape])}" style="left:${x}px;top:${y}px"><svg viewBox="0 0 20 20" aria-hidden="true" style="transform:rotate(${angle}deg)"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>`,
@@ -267,6 +273,11 @@ function turnTo(a: Point, b: Point): void {
 canvas.addEventListener('pointerdown', (event) => {
   wake();
   if (locked) return;
+  if (!greeted) {
+    // Back to playing: the card of the break steps aside.
+    greeted = true;
+    session();
+  }
   const p = toUnits(event.clientX, event.clientY);
   canvas.setPointerCapture(event.pointerId);
   fingers.set(event.pointerId, p);
@@ -455,6 +466,113 @@ canvas.addEventListener('keydown', (event) => {
   settle();
 });
 
+// ---- The session ----
+
+let leaving = false;
+/** Whether the card of this break was already put aside. */
+let greeted = true;
+let sessionKey = '';
+
+const pill = (action: string, text: string) => `<button type="button" class="pill" data-action="${action}">${text}</button>`;
+
+/** The card, when there is something to say, and the one button. */
+function sessionView(s: Snapshot): [string, string] {
+  const { state } = s.data;
+  switch (state.kind) {
+    case 'idle':
+      return ['', pill('start', S.idle.start(focusMinutes(s)))];
+    case 'focus':
+      return leaving ? [leavingPanel(s), ''] : ['', pill('leave', S.focus.leave)];
+    case 'waiting':
+      return [
+        `<div class="card stack fade"><p style="font-weight:600">${S.waiting.title}</p><p class="small">${S.waiting.body}</p>
+          <p class="small muted">${S.waiting.escape}</p></div>`,
+        pill('options', S.settings),
+      ];
+    case 'break':
+      if (greeted) return ['', pill('refocus', S.break.back)];
+      return [
+        `<div class="card stack fade">${arrival(s, state.startedAt)}
+          <p class="small muted"><span data-clock>${clockText(state)}</span> ${S.break.left}</p></div>`,
+        pill('refocus', S.break.back),
+      ];
+  }
+}
+
+/** Draws the session only when it changes. A hidden page waits, so nobody misses the piece arriving. */
+function session(): void {
+  if (!snap || document.hidden) return;
+  const { state } = snap.data;
+  const key = [state.kind, isTimed(state) ? state.startedAt : 0, leaving, greeted, focusMinutes(snap)].join();
+  if (key === sessionKey) return;
+  sessionKey = key;
+  const box = $('session');
+  const hadFocus = box.contains(document.activeElement) && document.activeElement !== $('full');
+  box.dataset.state = state.kind;
+  [$('panel').innerHTML, $('main').innerHTML] = sessionView(snap);
+  if (state.kind === 'break') markSeen(BREAK_PLACE, state.startedAt);
+  if (hadFocus || leaving) box.querySelector<HTMLElement>('.primary, .pill')?.focus();
+}
+
+function accept(next: Snapshot | null): void {
+  if (!next) return;
+  const before = snap?.data.state;
+  const { state } = next.data;
+  snap = next;
+  if (state.kind !== 'focus') leaving = false;
+  if (state.kind !== 'break') greeted = true;
+  else if (before?.kind !== 'break' || before.startedAt !== state.startedAt) greeted = false;
+  const lock = state.kind === 'focus' || state.kind === 'waiting';
+  if (lock && !locked) {
+    // Whatever was in hand stays where it was.
+    clearTimeout(holdTimer);
+    fingers.clear();
+    dragging = false;
+    turning = turn = null;
+    selected = null;
+    opened = goal = 0;
+    hint = null;
+    canvas.style.cursor = '';
+    $('say').textContent = '';
+    savePoster(design, items);
+  }
+  locked = lock;
+  document.body.classList.toggle('locked', locked);
+  draw();
+  piles();
+  points();
+  session();
+}
+
+bindActions($('session'), {
+  onSnapshot: accept,
+  onLocal: (action) => {
+    if (action === 'leave') leaving = true;
+    if (action === 'stay') leaving = false;
+    session();
+  },
+});
+// Starting from here is the focus mode: it fills the screen. It must be asked within the click itself.
+$('session').addEventListener('click', (event) => {
+  if ((event.target as HTMLElement).closest('[data-action="start"], [data-action="refocus"]')) void enterFull();
+});
+
+const full = $<HTMLButtonElement>('full');
+const toggleFull = () => void (isFull() ? leaveFull() : enterFull());
+function fullDot(): void {
+  const text = isFull() ? S.screen.window : S.screen.full;
+  full.innerHTML = isFull() ? SHRINK : GROW;
+  full.title = text;
+  full.setAttribute('aria-label', text);
+}
+full.hidden = !canFill();
+full.addEventListener('click', toggleFull);
+document.addEventListener('fullscreenchange', fullDot);
+document.addEventListener('visibilitychange', session);
+document.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() === 'f' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat) toggleFull();
+});
+
 // ---- Life of the page ----
 
 let quietTimer = 0;
@@ -486,20 +604,13 @@ function tick(): void {
     draw();
   }
   const state = snap?.data.state;
-  if (state && isTimed(state) && remaining(state) <= 0) void refresh();
+  if (!state) return;
+  tickTimers($('session'), state);
+  if (isTimed(state) && remaining(state) <= 0) void refresh();
 }
 
 async function refresh(): Promise<void> {
-  const next = await send({ type: 'getSnapshot' });
-  if (!next) return;
-  snap = next;
-  const { kind } = next.data.state;
-  locked = kind === 'focus' || kind === 'waiting';
-  document.body.classList.toggle('locked', locked);
-  if (locked) selected = null;
-  draw();
-  piles();
-  points();
+  accept(await send({ type: 'getSnapshot' }));
 }
 
 canvas.setAttribute('aria-label', S.screen.label);
@@ -518,8 +629,9 @@ addEventListener('resize', () => {
 });
 chrome.storage.onChanged.addListener(() => void refresh());
 setInterval(tick, 1000);
+fullDot();
 show(design);
 wake();
 void refresh().then(() => {
-  if (!locked) say(S.screen.invite);
+  if (snap?.data.state.kind === 'idle') say(S.screen.invite);
 });

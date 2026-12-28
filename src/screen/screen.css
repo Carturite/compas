@@ -45,7 +45,7 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 #say {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 72px;
   z-index: 1;
   transform: translateX(-50%);
   padding: 6px 14px;
@@ -57,11 +57,67 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
   pointer-events: none;
 }
 #say:empty { visibility: hidden; }
-@media (max-width: 640px) { #say { bottom: 116px; width: max-content; max-width: 90vw; } }
+
+
+/* The session: one button, full screen beside it, and above them a card only when there is something to say. */
+#session {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  z-index: 3;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+/* Paper white, day or night: this screen has its own two colours. */
+#panel {
+  --surface: #fff;
+  --text: #17346f;
+  --muted: #51618a;
+  --line: transparent;
+  --accent: var(--ink);
+  color: var(--text);
+  color-scheme: light;
+}
+#panel .primary { color: #fff; }
+#panel .card { width: min(320px, 90vw); text-align: center; }
+#panel:empty { display: none; }
+#row { display: flex; align-items: center; gap: 6px; transition: opacity 200ms var(--ease); }
+.pill { background: #fff; color: #17346f; padding: 10px 20px; font-weight: 600; white-space: nowrap; }
+.pill:focus-visible { outline-color: #17346f; }
+#full { position: relative; width: 44px; height: 44px; background: transparent; }
+#full::before { inset: 3px; }
+#full svg { width: 18px; height: 18px; }
+
+@media (max-width: 760px) {
+  #session { bottom: 112px; }
+  #say { bottom: 168px; width: max-content; max-width: 90vw; }
+}
+
+/* The edges fade while a session is on, so what is around the screen stops calling. It never moves. */
+#edges {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: rgb(23 52 111 / 0.42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask: radial-gradient(ellipse 72% 72% at 50% 50%, transparent 62%, #000 100%);
+  mask: radial-gradient(ellipse 72% 72% at 50% 50%, transparent 62%, #000 100%);
+  transition: opacity 200ms var(--ease);
+}
+.locked #edges { opacity: 1; }
 
 /* Nobody is touching it, or a session is on: only the picture stays. */
 .side, #around, #lost, #say { transition: opacity 200ms var(--ease); }
 .quiet .side, .quiet #around, .quiet #lost, .quiet #say, .locked .side, .locked #around, .locked #lost, .locked #say { opacity: 0; }
 .quiet .side:focus-within, .quiet #around:focus-within, .quiet #lost:focus-within { opacity: 1; }
 .locked .side, .locked #around, .locked #lost { visibility: hidden; }
+/* The way out never disappears, it only gets softer. */
+.quiet #row:not(:has(:focus-visible)) { opacity: 0.85; }
+.locked.quiet, .locked.quiet #canvas { cursor: none; }
 .locked #canvas { filter: saturate(0.65); }

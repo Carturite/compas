@@ -219,3 +219,9 @@ a.chip { border-radius: 999px; text-decoration: none; }
   0% { opacity: 0; transform: scaleX(0.3); }
   58%, 100% { opacity: 1; transform: none; }
 }
+
+.opened { color: var(--accent); font-weight: 600; }
+
+/* The piece that just arrived: the only big thing in the break. */
+.arrival { gap: 10px; align-items: center; }
+.arrived { width: 104px; height: 104px; padding: 4px; background: transparent; border-radius: var(--radius); }

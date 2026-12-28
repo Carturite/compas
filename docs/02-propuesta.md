@@ -58,7 +58,12 @@ donde dos figuras se cruzan se ve el negativo. Las figuras son grandes y pueden 
 - **Puntos blancos:** uno pegado a la figura para girar y agrandar, y a su lado volver a su lugar y guardar. Abajo se apilan
   hacia el lado los diseños y lo guardado.
 - **Nada se pierde:** lo que queda fuera de la vista deja una flecha en el borde que lo trae al centro.
-- **En una sesión no se toca:** queda quieta, más suave y sin controles, con los minutos que faltan.
+- **En una sesión no se toca:** queda quieta y más suave, con los minutos que faltan.
+
+**Modo enfoque.** Desde esa misma pantalla, "Empezar" inicia la sesión y llena la pantalla con un solo toque. Los bordes se
+oscurecen y difuminan, sin moverse, y el mouse se esconde cuando nadie lo usa. "Necesito salir" y el botón de pantalla
+completa están siempre a la vista (también F y Esc); salir de pantalla completa no termina la sesión. Al terminar, la pieza
+ganada cae ahí mismo y se puede volver a enfocar o jugar con las figuras durante el recreo.
 
 Después, sonidos suaves en bucle, apagados por defecto.
 

@@ -67,7 +67,7 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
   de las que faltan (`nextReward`). Se guardan hasta 400; con ese tope lleno solo llegan las que faltan.
   Llega a la escena elegida como fondo en ajustes (`Settings.scene`, sincronizado); si no hay lugar, espera en su bandeja.
 - **Fondos desbloqueables:** cada escena dice con cuántos personajes ganados se abre (`desbloqueo` en su `escena.json`;
-  el jardín y el azul 0, el circo 15, el teatro 40). Se cuentan los ganados en total, que nunca bajan, así un fondo abierto no se cierra.
+  el jardín 0, el circo 15, el teatro 40). Se cuentan los ganados en total, que nunca bajan, así un fondo abierto no se cierra.
   El popup avisa en una esquina cuántos faltan ("Fondo nuevo en 7") y, en el recreo en que se abre, lo anuncia una vez.
   Ajustes muestra lo mismo. En la versión de desarrollo todas las escenas están abiertas para probarlas.
 - **Una carpeta por escena** en `img/escenas/<id>/`: `fondo.png`, una o más hojas de personajes y `escena.json`:
@@ -155,6 +155,12 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
 - **Punto blanco** (`gripAt`): al lado del borde más cercano a donde se tomó la figura, siempre dentro de la pantalla.
 - **Guardado:** `localStorage`, por equipo y por diseño (`platform/poster.ts`); no se sincroniza, cada pantalla es distinta.
 - Sin animación continua: solo se redibuja al tocar algo o cuando cambia el minuto.
+- **Modo enfoque:** la página usa los mismos mensajes que el popup (`bindActions`, `leavingPanel`). La pantalla completa
+  (`platform/fullscreen.ts`) se pide dentro del mismo clic, como exige el navegador; por eso no se puede abrir ya completa
+  desde el popup. Si el navegador la niega, todo funciona igual en la ventana.
+- **Bordes:** una capa CSS fija (`#edges`) con máscara radial; no recibe clics ni se anima.
+- **Fin de sesión** (`shared/arrival.ts`, compartido con el popup): la pieza cae una vez, donde se vea primero. Si la pestaña
+  está oculta, espera a que la persona vuelva.
 
 ## Sincronización entre equipos
 

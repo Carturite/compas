@@ -124,6 +124,8 @@ export const S = {
     allHome: 'Todo a su lugar',
     keep: 'Guardar',
     kept: 'Guardada. Te espera abajo, a la derecha.',
+    full: 'Pantalla completa (F)',
+    window: 'Salir de pantalla completa (F o Esc)',
     left: (state: string, min: number) => `${state} · ${min} min`,
     bring: (name: string) => `Traer de vuelta: ${name}`,
     takeOut: (name: string) => `Sacar: ${name}`,
