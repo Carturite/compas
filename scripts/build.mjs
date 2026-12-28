@@ -29,6 +29,7 @@ cpSync('dist', 'dist-firefox', { recursive: true });
 const manifest = JSON.parse(readFileSync('dist/manifest.json', 'utf8'));
 delete manifest.key; // Chrome's fixed ID; Firefox uses gecko.id instead
 delete manifest.minimum_chrome_version;
+manifest.permissions = manifest.permissions.filter((p) => p !== 'offscreen'); // Chrome only
 manifest.background = { scripts: [manifest.background.service_worker], type: 'module' };
 manifest.browser_specific_settings = {
   gecko: {

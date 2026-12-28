@@ -65,7 +65,14 @@ oscurecen y difuminan, sin moverse, y el mouse se esconde cuando nadie lo usa. "
 completa están siempre a la vista (también F y Esc); salir de pantalla completa no termina la sesión. Al terminar, la pieza
 ganada cae ahí mismo y se puede volver a enfocar o jugar con las figuras durante el recreo.
 
-Después, sonidos suaves en bucle, apagados por defecto.
+### Música
+
+Pistas suaves en bucle, hechas para compaz y sin derechos de terceros. **Apagadas por defecto:** suenan solo durante una sesión
+y solo si la persona las enciende (popup, pantalla o ajustes). Entran y salen de a poco.
+
+- Son cinco y se abren con 0, 10, 20, 35 y 50 piezas ganadas. Una vez abierta, una pista no se cierra.
+- Viven en el capítulo "Música" de la colección, como discos: ahí se escuchan y se elige cuál acompaña.
+- La pista elegida viaja entre equipos; que suene y su volumen no, para que otro equipo nunca suene solo.
 
 ## Bloqueo inicial
 

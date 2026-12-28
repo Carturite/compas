@@ -18,3 +18,12 @@ h1 { font-size: 22px; font-weight: 600; }
 .slot.hidden-piece .drop img { filter: brightness(0); opacity: 0.16; }
 .slot.hidden-piece .drop::before { display: none; }
 @media (prefers-color-scheme: dark) { .slot.hidden-piece .drop img { filter: brightness(0) invert(1); opacity: 0.13; } }
+
+/* Music: records to hear and choose. */
+.tracks { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 28px 16px; }
+.track .art { width: 92px; height: 92px; }
+.track .drop img { image-rendering: auto; }
+.track .chip { font-size: 12px; padding: 6px 12px; }
+.track .chip[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.use-music { display: flex; align-items: center; gap: 8px; margin: -8px 0 24px; cursor: pointer; }
+.use-music input { accent-color: var(--accent); width: 16px; height: 16px; }

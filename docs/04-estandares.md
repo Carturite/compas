@@ -26,6 +26,7 @@ compaz/
     blocked/
     collection/
     screen/
+    offscreen/
     options/
     shared/      # estilos, textos, snapshot y helpers de UI
     types/       # tipos mínimos de chrome.*

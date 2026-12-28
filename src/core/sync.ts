@@ -9,7 +9,8 @@ import type { AppData, Outcome, Piece, Placement, ProfileId, SessionRecord, Sett
  * The running timer stays on each device. Pure: storage I/O lives in platform/sync.ts.
  */
 
-export type SyncedSettings = Omit<Settings, 'syncEnabled'>;
+/** Whether this device syncs and whether it sounds are its own business. */
+export type SyncedSettings = Omit<Settings, 'syncEnabled' | 'musicOn' | 'musicVolume'>;
 
 export interface Synced {
   settings: SyncedSettings;
@@ -20,7 +21,7 @@ export interface Synced {
 }
 
 function syncedSettings(s: Settings): SyncedSettings {
-  const { syncEnabled: _local, ...rest } = s;
+  const { syncEnabled: _sync, musicOn: _on, musicVolume: _volume, ...rest } = s;
   return rest;
 }
 
@@ -80,7 +81,8 @@ export function merge(local: AppData, remote: Synced): AppData {
   let data = local;
 
   if (remote.settingsAt > local.stamps.settings) {
-    data = saveSettings(data, { ...remote.settings, syncEnabled: local.settings.syncEnabled });
+    const { syncEnabled, musicOn, musicVolume } = local.settings;
+    data = saveSettings(data, { ...remote.settings, syncEnabled, musicOn, musicVolume });
   }
 
   const seen = new Map<string, SessionRecord>();

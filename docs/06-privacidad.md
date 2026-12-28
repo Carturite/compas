@@ -8,7 +8,7 @@ Vigente desde el 28 de diciembre de 2026.
 
 Para funcionar, compaz guarda en el almacenamiento de tu navegador:
 
-- tus ajustes: tiempo diario, tipo de sesión, sitios que se bloquean, modo estricto y fondo elegido;
+- tus ajustes: tiempo diario, tipo de sesión, sitios que se bloquean, modo estricto, fondo y música;
 - la sesión en curso y un historial breve (fecha, minutos y si la sesión se completó, se canceló o se pospuso);
 - las piezas de tu colección y dónde las pusiste;
 - cómo acomodaste la pantalla de dos colores.
@@ -31,7 +31,7 @@ solo en esa pestaña, para llevarte de vuelta al terminar. Si agregas otro sitio
 
 - No vende ni comparte datos.
 - No usa publicidad, analítica ni rastreadores.
-- No carga código ni contenido de internet.
+- No carga código ni contenido de internet. La música se genera en tu equipo.
 
 El uso de la información cumple la Política de datos de usuario de Chrome Web Store, incluidos los requisitos de uso limitado.
 

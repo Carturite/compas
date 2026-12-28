@@ -12,6 +12,7 @@ import {
   DONATE_URL,
   focusMinutes,
   leavingPanel,
+  musicToggle,
   ring,
   startLoop,
   tickTimers,
@@ -62,7 +63,7 @@ function viewFor(s: Snapshot): string {
     case 'focus':
       return `<section class="stack center fade">
         <div><p class="clock" data-clock>${clockText(state)}</p><p class="small muted">${S.focus.left}</p></div>
-        ${leaving ? leavingPanel(s) : `<button class="ghost" data-action="leave">${S.focus.leave}</button>`}
+        ${leaving ? leavingPanel(s) : `<button class="ghost" data-action="leave">${S.focus.leave}</button>${musicToggle(settings.musicOn)}`}
       </section>`;
     case 'break':
       return `<section class="stack center fade">

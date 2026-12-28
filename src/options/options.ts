@@ -20,6 +20,9 @@ const strict = $<HTMLInputElement>('strict');
 const wait = $<HTMLInputElement>('wait');
 const waitRow = $<HTMLDivElement>('wait-row');
 const sync = $<HTMLInputElement>('sync');
+const music = $<HTMLInputElement>('music');
+const volume = $<HTMLInputElement>('volume');
+const musicRow = $<HTMLDivElement>('music-row');
 const status = $<HTMLSpanElement>('status');
 const editBoard = $<HTMLButtonElement>('edit-board');
 
@@ -67,6 +70,9 @@ function setText(): void {
   $('wait-label').textContent = o.wait;
   $('sync-label').textContent = o.sync;
   $('sync-hint').textContent = o.syncHint;
+  $('music-label').textContent = S.music.switch;
+  $('music-hint').textContent = S.music.hint;
+  $('volume-label').textContent = S.music.volume;
   $('save').textContent = o.save;
   $('pieces-title').textContent = S.pieces.title;
   editBoard.textContent = S.pieces.edit;
@@ -85,6 +91,9 @@ function fill(snap: Snapshot): void {
   wait.value = String(s.strictWaitMinutes);
   waitRow.hidden = !s.strictMode;
   sync.checked = s.syncEnabled;
+  music.checked = s.musicOn;
+  volume.value = String(s.musicVolume);
+  musicRow.hidden = !s.musicOn;
   form.querySelector<HTMLInputElement>(`input[name="profile"][value="${s.profile}"]`)!.checked = true;
 }
 
@@ -97,6 +106,15 @@ strict.addEventListener('change', async () => {
 sync.addEventListener('change', async () => {
   // Applied at once; turning it on brings in what other devices already shared.
   showPieces(await send({ type: 'saveSettings', settings: { syncEnabled: sync.checked } }));
+});
+
+// Both at once: during a session they are heard right away.
+music.addEventListener('change', async () => {
+  musicRow.hidden = !music.checked;
+  await send({ type: 'saveSettings', settings: { musicOn: music.checked } });
+});
+volume.addEventListener('change', async () => {
+  await send({ type: 'saveSettings', settings: { musicVolume: Number(volume.value) } });
 });
 
 form.addEventListener('submit', async (event) => {

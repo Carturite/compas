@@ -18,11 +18,19 @@ declare namespace chrome {
     function getURL(path: string): string;
     function openOptionsPage(): Promise<void>;
     function getManifest(): Record<string, unknown>;
+    /** Chrome 116+. */
+    function getContexts(filter: { contextTypes: 'OFFSCREEN_DOCUMENT'[] }): Promise<unknown[]>;
     const onMessage: Event<
       (message: unknown, sender: MessageSender, sendResponse: (r: unknown) => void) => boolean | void
     >;
     const onInstalled: Event<(details: { reason: string }) => void>;
     const onStartup: Event<() => void>;
+  }
+
+  /** Chrome only. */
+  namespace offscreen {
+    function createDocument(options: { url: string; reasons: 'AUDIO_PLAYBACK'[]; justification: string }): Promise<void>;
+    function closeDocument(): Promise<void>;
   }
 
   namespace storage {

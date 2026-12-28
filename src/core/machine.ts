@@ -1,4 +1,5 @@
 import { awardPiece } from './board.js';
+import { isTrack } from './music.js';
 import { sceneIndex } from './scenes.js';
 import { DEFAULT_SETTINGS, HISTORY_LIMIT, PROFILES, PROFILE_ORDER } from './config.js';
 import { dayKey, MINUTE } from './time.js';
@@ -123,6 +124,9 @@ export function saveSettings(data: AppData, patch: Partial<Settings>): AppData {
     strictWaitMinutes: clamp(Math.round(merged.strictWaitMinutes), 1, 120),
     syncEnabled: merged.syncEnabled !== false,
     scene: sceneIndex(merged.scene) >= 0 ? merged.scene : DEFAULT_SETTINGS.scene,
+    music: isTrack(merged.music) ? merged.music : DEFAULT_SETTINGS.music,
+    musicOn: merged.musicOn === true,
+    musicVolume: clamp(Math.round(merged.musicVolume), 0, 100),
   };
   // Never trapped: turning strict mode off releases any pending wait.
   const state: State =

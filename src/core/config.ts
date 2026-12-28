@@ -18,6 +18,9 @@ export const DEFAULT_SETTINGS: Settings = {
   strictWaitMinutes: 20,
   syncEnabled: true,
   scene: 'jardin',
+  music: 'jardin',
+  musicOn: false,
+  musicVolume: 40,
 };
 
 export const HISTORY_LIMIT = 200;

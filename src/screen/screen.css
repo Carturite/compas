@@ -87,9 +87,11 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 #row { display: flex; align-items: center; gap: 6px; transition: opacity 200ms var(--ease); }
 .pill { background: #fff; color: #17346f; padding: 10px 20px; font-weight: 600; white-space: nowrap; }
 .pill:focus-visible { outline-color: #17346f; }
-#full { position: relative; width: 44px; height: 44px; background: transparent; }
-#full::before { inset: 3px; }
-#full svg { width: 18px; height: 18px; }
+#sound, #full { position: relative; width: 44px; height: 44px; background: transparent; }
+#sound::before, #full::before { inset: 3px; }
+#sound[aria-pressed='true']::before { background: var(--ink); box-shadow: 0 0 0 2px #fff; }
+#sound[aria-pressed='true'] { color: #fff; }
+#sound svg, #full svg { width: 18px; height: 18px; }
 
 @media (max-width: 760px) {
   #session { bottom: 112px; }

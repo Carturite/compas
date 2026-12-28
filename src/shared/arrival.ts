@@ -1,4 +1,5 @@
 import { arrivedAt, justOpened } from '../core/board.js';
+import { trackJustOpened } from '../core/music.js';
 import { castName, sceneData } from '../core/scenes.js';
 import { seenUpTo } from '../platform/seen.js';
 import { dropPiece } from './drop.js';
@@ -20,8 +21,13 @@ export function arrival(s: Snapshot, at: number): string {
   </div>`;
 }
 
-/** Right after the character that opened a new background: say so, once, in the break. */
+/** Right after the character that opened a new background or track: say so, once, in the break. */
 function openedNote(s: Snapshot): string {
   const scene = justOpened(s.data.pieces);
-  return scene >= 0 ? `<p class="small opened">${S.pieces.opened(sceneData(scene).name)}</p>` : '';
+  const track = trackJustOpened(s.data.pieces);
+  const notes = [
+    scene >= 0 ? S.pieces.opened(sceneData(scene).name) : '',
+    track ? S.music.opened(S.music.tracks[track].name) : '',
+  ];
+  return notes.map((n) => (n ? `<p class="small opened">${n}</p>` : '')).join('');
 }

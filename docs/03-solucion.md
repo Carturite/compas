@@ -19,6 +19,7 @@
 | `blocked/` | Pantalla que se ve al entrar a un sitio bloqueado. |
 | `collection/` | El libro de la colección: un capítulo por escena. |
 | `screen/` | La pantalla de dos colores: figuras que se mueven, la hora y la brújula. |
+| `offscreen/` | Página oculta que hace sonar la música en Chrome. |
 | `options/` | Ajustes: tiempo diario, lista de sitios, modo estricto. |
 | `platform/` | Adaptadores a APIs del navegador (storage, alarms, reglas). Permite testear `core/` y reutilizarlo en la etapa 2. |
 
@@ -162,6 +163,18 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
 - **Fin de sesión** (`shared/arrival.ts`, compartido con el popup): la pieza cae una vez, donde se vea primero. Si la pestaña
   está oculta, espera a que la persona vuelva.
 
+## Música
+
+- **Partituras** (`core/music.ts`): cada pista son notas escritas en código, siempre iguales (azar con semilla). También decide
+  qué pistas están abiertas (`trackSlots`) y qué debe sonar (`musicFor`: solo en enfoque y encendida).
+- **Sonido** (`platform/synth.ts`): Web Audio convierte las notas en un bucle de cerca de un minuto, en el propio equipo y una
+  sola vez; después solo se repite. Empieza unos segundos antes del bucle para que los ecos del final ya suenen sobre el
+  comienzo: la unión no se nota. Todas quedan con el mismo volumen. No hay archivos de audio.
+- **Quién suena** (`platform/music.ts`): en Chrome, una página oculta (`chrome.offscreen`, permiso `offscreen`) que existe
+  solo mientras hay música; el service worker le da las órdenes. Firefox no tiene esa API: ahí suena la pantalla de dos
+  colores mientras está abierta, y el manifiesto no lleva el permiso.
+- `musicOn` y `musicVolume` son de cada equipo y no se sincronizan; `music` (la pista) sí.
+
 ## Sincronización entre equipos
 
 - Usa `chrome.storage.sync`: gratis, viaja con la cuenta de Chrome de la persona y no pasa por servidores nuestros.
@@ -237,6 +250,7 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
 ## Permisos mínimos
 
 - `storage`, `alarms`, `notifications` (avisos de fin de sesión, fin de recreo y recordatorio al posponer).
+- `offscreen` (solo Chrome): hacer sonar la música de la sesión.
 - `declarativeNetRequestWithHostAccess`: redirigir requiere acceso al sitio.
 - `host_permissions` solo para los cuatro sitios iniciales. Para sitios nuevos se pide permiso
   (`optional_host_permissions`) al guardar en ajustes; si la persona lo niega, ese sitio no se bloquea.

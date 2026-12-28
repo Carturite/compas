@@ -58,6 +58,11 @@ export function leavingPanel(snap: Snapshot): string {
   </div>`;
 }
 
+/** Turns the music of the sessions on or off. */
+export function musicToggle(on: boolean): string {
+  return `<button type="button" class="ghost small" data-action="music" aria-pressed="${on}">♪ ${on ? S.music.off : S.music.on}</button>`;
+}
+
 export function focusMinutes(snap: Snapshot): number {
   return PROFILES[snap.data.settings.profile].focusMinutes;
 }
@@ -97,6 +102,9 @@ export function bindActions(
           type: 'saveSettings',
           settings: { profile: el.dataset.value as Snapshot['data']['settings']['profile'] },
         });
+        break;
+      case 'music':
+        snap = await send({ type: 'saveSettings', settings: { musicOn: el.getAttribute('aria-pressed') !== 'true' } });
         break;
       case 'collection':
         await chrome.tabs.create({ url: chrome.runtime.getURL('collection/collection.html') });

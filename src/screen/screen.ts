@@ -2,11 +2,14 @@ import {
   clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, openDesigns, pivotOf,
   reshape, toCentre, toFront, type DesignId, type Item, type Point, type Shape,
 } from '../core/poster.js';
+import { musicFor } from '../core/music.js';
 import { minutesLeft } from '../core/time.js';
 import { earnedCount } from '../core/board.js';
 import { isDevBuild } from '../platform/env.js';
 import { canFill, enterFull, isFull, leaveFull } from '../platform/fullscreen.js';
 import { send } from '../platform/messaging.js';
+import { hasHiddenPage } from '../platform/music.js';
+import { setMusic } from '../platform/player.js';
 import { loadDesign, loadItems, savePoster } from '../platform/poster.js';
 import { markSeen } from '../platform/seen.js';
 import { arrival, BREAK_PLACE } from '../shared/arrival.js';
@@ -56,6 +59,7 @@ const ICONS: Record<DesignId, string> = {
 };
 const BACK = icon('<path d="M4 9a6.5 6.5 0 1 1 1.6 5.4M4 4v5h5"/>');
 const BOOK = icon('<path d="M10 5c-2-1.500-4.500-1.500-7-1v11c2.500-.5 5-.5 7 1 2-1.500 4.500-1.500 7-1V4c-2.500-.5-5-.5-7 1zM10 5v11"/>');
+const NOTE = icon('<path d="M8 15V4.500l8-1.500v10.500"/><circle cx="5.800" cy="15" r="2.200"/><circle cx="13.800" cy="13.500" r="2.200"/>');
 const GROW = icon('<path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/>');
 const SHRINK = icon('<path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5"/>');
 const figureIcon = (shape: Shape): string =>
@@ -507,7 +511,7 @@ function session(): void {
   if (key === sessionKey) return;
   sessionKey = key;
   const box = $('session');
-  const hadFocus = box.contains(document.activeElement) && document.activeElement !== $('full');
+  const hadFocus = box.contains(document.activeElement) && !(document.activeElement as HTMLElement).closest('#sound, #full');
   box.dataset.state = state.kind;
   [$('panel').innerHTML, $('main').innerHTML] = sessionView(snap);
   if (state.kind === 'break') markSeen(BREAK_PLACE, state.startedAt);
@@ -542,6 +546,7 @@ function accept(next: Snapshot | null): void {
   piles();
   points();
   session();
+  sound(next);
 }
 
 bindActions($('session'), {
@@ -556,6 +561,16 @@ bindActions($('session'), {
 $('session').addEventListener('click', (event) => {
   if ((event.target as HTMLElement).closest('[data-action="start"], [data-action="refocus"]')) void enterFull();
 });
+
+const soundDot = $<HTMLButtonElement>('sound');
+soundDot.innerHTML = NOTE;
+function sound(s: Snapshot): void {
+  const text = S.music.switch;
+  soundDot.setAttribute('aria-pressed', String(s.data.settings.musicOn));
+  soundDot.setAttribute('aria-label', text);
+  soundDot.title = text;
+  if (!hasHiddenPage()) void setMusic(musicFor(s.data, isDevBuild()));
+}
 
 const full = $<HTMLButtonElement>('full');
 const toggleFull = () => void (isFull() ? leaveFull() : enterFull());

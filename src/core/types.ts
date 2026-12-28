@@ -19,6 +19,12 @@ export interface Settings {
   syncEnabled: boolean;
   /** Scene id shown behind the pages, where new characters arrive. */
   scene: string;
+  /** Track that accompanies the sessions (core/music.ts). */
+  music: string;
+  /** Off until the person asks for it. Per device, never synced: another computer must not start to sound by itself. */
+  musicOn: boolean;
+  /** 0 to 100. Per device too. */
+  musicVolume: number;
 }
 
 export type State =

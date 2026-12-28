@@ -1,5 +1,6 @@
 import type { AdviceKey } from '../core/advice.js';
 import type { DesignId, Shape } from '../core/poster.js';
+import type { TrackId } from '../core/music.js';
 import type { ProfileId, StateKind } from '../core/types.js';
 
 /** All interface text lives here: short, calm, kind. */
@@ -111,6 +112,28 @@ export const S = {
       circo: 'Los pájaros ensayan su número bajo la carpa.',
       teatro: 'Músicos y caballeros preparan la próxima función.',
     } as Record<string, string>,
+  },
+
+  music: {
+    title: 'Música',
+    story: 'Pistas suaves en bucle, hechas para compaz. Suenan solo durante tus sesiones, si tú quieres.',
+    switch: 'Música suave en tus sesiones',
+    hint: 'Empieza y termina con cada sesión. La eliges y la escuchas antes en tu colección.',
+    volume: 'Volumen',
+    on: 'Poner música',
+    off: 'Quitar música',
+    listen: 'Escuchar',
+    stop: 'Parar',
+    use: 'Usar',
+    using: 'Elegida',
+    opened: (name: string) => `Llegó música nueva: ${name}. Está en tu colección.`,
+    tracks: {
+      jardin: { name: 'Lluvia en el jardín', about: 'Acordes tibios y gotas de melodía.' },
+      caja: { name: 'Caja de música', about: 'Un vals chiquito, medio dormido.' },
+      telon: { name: 'Antes del telón', about: 'Un laúd sin apuro.' },
+      norte: { name: 'Norte', about: 'Piano eléctrico para una tarde larga.' },
+      marea: { name: 'Marea', about: 'Casi solo aire y olas.' },
+    } satisfies Record<TrackId, { name: string; about: string }>,
   },
 
   screen: {
