@@ -250,6 +250,16 @@ export const earnedDates = (pieces: readonly Piece[]): number[] =>
     .map((p) => p.earnedAt)
     .sort((a, b) => a - b);
 
+/**
+ * The character that looks out in the popup: one of yours, another each day, the same all day long.
+ * Things (a drum, a rug) stay in the scene. Null until the first character arrives.
+ */
+export function companionOf(pieces: readonly Piece[], day: string): PieceKind | null {
+  const kinds = [...new Set(pieces.map((p) => p.kind))].filter((k) => !isObject(k)).sort();
+  if (!kinds.length) return null;
+  return kinds[Math.floor(Date.parse(day) / 86_400_000) % kinds.length]!;
+}
+
 /** The next scene to open and how many pieces are still missing for it, or null when all are open. */
 export function nextUnlock(pieces: readonly Piece[]): { scene: number; left: number } | null {
   const open = new Set(openScenes(pieces));

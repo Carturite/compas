@@ -159,6 +159,7 @@ import {
   awardPiece,
   cellsAt,
   chapterOf,
+  companionOf,
   firstFit,
   fits,
   kindFor,
@@ -443,6 +444,18 @@ test('two devices converge after one round trip', () => {
   // B adopts it and has nothing new to add.
   const b2 = merge(b, toSynced(a2));
   assert.equal(encode(toSynced(b2)), encode(toSynced(a2)));
+});
+
+test('the companion is a character you have, the same all day', () => {
+  const piece = (kind: (typeof PIECE_KINDS)[number], n: number) => ({ id: `c${n}`, kind, earnedAt: T0 + n, spots: [] });
+  const [a, b] = PIECE_KINDS.filter((k) => !isObject(k));
+  const thing = PIECE_KINDS.find((k) => isObject(k))!;
+  assert.equal(companionOf([], '2026-11-17'), null);
+  assert.equal(companionOf([piece(thing, 0)], '2026-11-17'), null, 'things do not look out');
+  const mine = [piece(a!, 0), piece(b!, 1), piece(b!, 2), piece(thing, 3)];
+  const today = companionOf(mine, '2026-11-17');
+  assert.equal(companionOf([...mine].reverse(), '2026-11-17'), today);
+  assert.notEqual(companionOf(mine, '2026-11-18'), today, 'another one the next day');
 });
 
 test('development builds have every piece at hand, and those pieces never travel', () => {
