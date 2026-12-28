@@ -2,6 +2,7 @@ node_modules/
 dist/
 .test-build/
 *.zip
+paquetes/
 dist-firefox/
 
 # Previews from scripts/escenas.py --check

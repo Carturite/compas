@@ -184,9 +184,15 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
 
 ## Herramientas de desarrollo
 
-- Con la extensión cargada descomprimida (sin `update_url` en el manifiesto) están abiertas todas las escenas y la
+- En las compilaciones locales (`npm run build`, marca `DEV` en `platform/build.ts`) están abiertas todas las escenas y la
   bandeja tiene una pieza de cada tipo (`withCatalog`, ids `dev-…`). Esas piezas no se sincronizan ni cuentan para
   abrir fondos. Ya no hay botón para completar sesiones.
+
+## Publicación
+
+- `npm run package` crea en `paquetes/` un zip para Chrome (y Chromium) y otro para Firefox: el mismo código, sin herramientas
+  de desarrollo y sin `key` (el ID lo da la tienda). Falla si la versión de `manifest.json` y `package.json` no coincide.
+- Los textos y las imágenes de la tienda viven en `tienda/`, y la política de privacidad en `docs/06-privacidad.md`.
 
 ## Datos
 

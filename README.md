@@ -38,6 +38,7 @@ npm install
 npm run build      # compila a dist/ (Chrome) y dist-firefox/
 npm test           # tests del núcleo
 npm run typecheck
+npm run package    # paquetes para las tiendas, en paquetes/
 ```
 
 Escenas: cada una vive en `img/escenas/<id>/` (fondo, hojas de personajes y `escena.json`).
