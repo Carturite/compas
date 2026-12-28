@@ -1,6 +1,6 @@
 # Ficha para las tiendas
 
-Al publicar la 1.0, quitar lo marcado "desde la 1.1".
+Versión para publicar: **1.1.0**.
 
 Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están en `tienda/imagenes/`.
 
@@ -34,7 +34,7 @@ Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están 
 > • Cada sesión completa trae una pieza: gatitos de gala, pájaros de circo, músicos de teatro.
 > • Las acomodas en sus escenas. Nada se pierde y no hay rachas, puntos ni comparaciones.
 >
-> MÚSICA SUAVE, SI QUIERES (desde la versión 1.1)
+> MÚSICA SUAVE, SI QUIERES
 > • Pistas tranquilas en bucle, hechas para compaz. Vienen apagadas y suenan solo durante tus sesiones.
 >
 > NUNCA ATRAPADO
@@ -58,7 +58,7 @@ Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están 
 | `storage` | Guarda en el navegador los ajustes, la sesión en curso, el historial breve de sesiones y la colección. |
 | `alarms` | Termina la sesión y el recreo a la hora correcta y actualiza los minutos que faltan en el ícono. |
 | `notifications` | Avisa cuando termina la sesión o el recreo, y cuando la persona pidió retomar más tarde. |
-| `offscreen` (desde la 1.1) | Reproduce la música suave durante la sesión, solo si la persona la encendió. Se cierra al terminar. |
+| `offscreen` | Reproduce la música suave durante la sesión, solo si la persona la encendió. Se cierra al terminar. |
 | `declarativeNetRequestWithHostAccess` | Durante una sesión, reemplaza los sitios elegidos por la pantalla de calma de la extensión. No lee ni modifica el contenido de las páginas. |
 | Acceso a sitios (TikTok, Instagram, YouTube, Twitch) | Son los sitios que se bloquean por defecto; redirigirlos durante una sesión necesita acceso a ellos. La lista se puede editar. |
 | Acceso opcional a otros sitios | Solo se pide si la persona agrega otro sitio a su lista, y solo para ese sitio. |
@@ -81,7 +81,7 @@ Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están 
 1. Crear la cuenta de desarrollador (tiene un pago único) y verificar el correo de contacto.
 2. Comprobar que la política abre sin iniciar sesión:
    `https://github.com/Carturite/compas/blob/main/docs/06-privacidad.md` (cuando esta rama llegue a `main`).
-3. `npm run package` y subir `paquetes/compaz-<versión>-chrome.zip`.
+3. `npm run package` y subir `paquetes/compaz-1.1.0-chrome.zip`.
 4. Copiar los textos de esta ficha y subir las imágenes.
 5. Al aprobarse, instalar desde la tienda y hacer una sesión corta de prueba. El ID cambia: la colección de la versión
    de desarrollo no pasa a la de la tienda.
