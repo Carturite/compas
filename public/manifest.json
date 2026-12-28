@@ -46,15 +46,13 @@
   "optional_host_permissions": [
     "*://*/*"
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; frame-ancestors 'none'"
+  },
   "web_accessible_resources": [
     {
       "resources": [
-        "blocked/*",
-        "shared/*",
-        "core/*",
-        "platform/*",
-        "icons/*",
-        "escenas/*"
+        "blocked/blocked.html"
       ],
       "matches": [
         "<all_urls>"
