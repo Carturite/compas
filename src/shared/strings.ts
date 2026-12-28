@@ -109,7 +109,6 @@ export const S = {
       jardin: 'Una fiesta en el jardín, con gatitos vestidos de gala.',
       circo: 'Los pájaros ensayan su número bajo la carpa.',
       teatro: 'Músicos y caballeros preparan la próxima función.',
-      azul: 'Un viaje tranquilo, en dos tonos.',
     } as Record<string, string>,
   },
 

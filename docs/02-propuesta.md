@@ -43,9 +43,9 @@ o desde ajustes.
 - Los personajes nunca se pierden: nada se borra ni hay castigo por cancelar.
 - Si no queda lugar, los nuevos esperan en una bandeja.
 
-### Fondos de dos colores
+### Lo que viene: fondos de dos colores
 
-El primero es el azul, abierto desde el primer día; los demás vienen después. Un grupo de fondos muy simples, cada uno en dos tonos de un mismo color (azul, terracota…), con la brújula de Compaz y
+Un grupo de fondos muy simples, cada uno en dos tonos de un mismo color (azul, terracota…), con la brújula de Compaz y
 capas de siluetas, como los paisajes de fondo de los juegos de plataformas de consolas portátiles. Dibujos propios, nunca
 copiados de un juego. Uno se mueve, muy lento. Sus figuras son pocas y simples, se coleccionan igual que las demás y se
 acomodan con el mismo editor. Después, sonidos suaves en bucle, apagados por defecto.

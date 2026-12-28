@@ -37,13 +37,6 @@ Luego `python scripts/escenas.py --calibrar` abre el calibrador y el resto se ha
 > apoyados en el borde inferior de su casilla, mirando a la derecha, sin sombra en el suelo.
 > Estilo y luz iguales a [describe el fondo]. Personajes: [lista].
 
-### Fondos de dos colores
-
-No se piden: los dibuja `python scripts/fondos.py`, en un lienzo de 320 × 180 (como una consola portátil) agrandado sin
-suavizar. Solo hay un tono claro, una tinta y los pasos entre ambos: cada capa es más oscura cuanto más cerca está, y las
-figuras son siluetas de tinta con un detalle claro. La brújula hace de sol. Un tono nuevo es una línea en `TONES`.
-Después se corre `escenas.py` como siempre.
-
 ### Hojas sobre pergamino
 
 Si la hoja viene con fondo de pergamino, marco y figuras juntas, en `escena.json` se marca con `"papel": true` y el
