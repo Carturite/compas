@@ -4,8 +4,10 @@
  * Units: the centre of the screen is (0, 0) and at least 1400 x 1000 are always seen, so a composition fits any screen.
  */
 
+import { CLOCK, holderOf, isPart } from './clock.js';
+
 export type DesignId = 'franjas' | 'circulos' | 'arcos' | 'rayos';
-export type Shape = 'band' | 'disc' | 'ring150' | 'ring100' | 'ring50' | 'ray' | 'clock' | 'aro' | 'norte' | 'sur';
+export type Shape = 'band' | 'disc' | 'ring150' | 'ring100' | 'ring50' | 'ray' | 'clock' | 'letra' | 'aro' | 'norte' | 'sur';
 export type Point = readonly [number, number];
 
 export interface Item {
@@ -23,7 +25,11 @@ export interface Item {
   tied: boolean;
   /** Put away: waits as a small circle at the side. */
   kept: boolean;
+  /** Of the clock taken apart: the boxes of what it holds now, around its centre. Measured when drawn, never stored. */
+  boxes?: readonly Box[];
 }
+/** Left, top, right, bottom. */
+export type Box = readonly [number, number, number, number];
 
 /** All of them come with Compaz, open from the first day. */
 export const DESIGNS: readonly DesignId[] = ['franjas', 'circulos', 'arcos', 'rayos'];
@@ -39,6 +45,7 @@ const LIMITS: Record<Shape, readonly [number, number]> = {
   ring50: [0.6, 9],
   ray: [0.2, 6],
   clock: [1, 5.5],
+  letra: [1, 14],
   aro: [0.8, 12],
   norte: [0.8, 12],
   sur: [0.8, 12],
@@ -79,6 +86,7 @@ const OUTLINES: Record<Exclude<Shape, 'band' | 'ray'>, Point[][]> = {
   ring150: [circle(150), circle(124)],
   ring100: [circle(100), circle(74)],
   ring50: [circle(50), circle(24)],
+  letra: [],
   clock: [[[-108, -52], [108, -52], [108, 52], [-108, 52]]],
   aro: [[...arc(52.5, GAP_FROM, GAP_TO), ...arc(39.5, GAP_TO, GAP_FROM)]],
   // A thin gap between the two halves of the needle tells that they are two pieces.
@@ -97,7 +105,8 @@ function localLoops(item: Item): Point[][] {
     const h = FAR * 0.22 * item.s;
     return [[[0, 0], [FAR, -h], [FAR, h]]];
   }
-  return OUTLINES[item.shape].map((loop) => loop.map(([x, y]) => [x * item.s, y * item.s] as const));
+  const outline = item.boxes?.map(([l, t, r, b]): Point[] => [[l, t], [r, t], [r, b], [l, b]]) ?? OUTLINES[item.shape];
+  return outline.map((loop) => loop.map(([x, y]) => [x * item.s, y * item.s] as const));
 }
 
 /** The outline of a figure on the screen. */
@@ -243,10 +252,36 @@ const apart = (a: Item, b: Item) =>
 const near = (a: Item, b: Item) =>
   apart(a, b) < 0.5 && Math.abs(a.s - b.s) < 0.001 && Math.abs(a.r - b.r) < 0.001;
 export const isHome = (items: readonly Item[], id: string, home: readonly Item[]): boolean =>
-  clusterOf(items, id).every((i) => near(i, home.find((h) => h.id === i.id)!));
+  clusterOf(items, id).every((i) => {
+    const start = home.find((h) => h.id === i.id);
+    return start !== undefined && near(i, start);
+  });
+
+// ---- The clock, taken apart (core/clock.ts) ----
+
+const looseOf = (items: readonly Item[]) => new Set(items.map((i) => i.id));
+
+/** Takes a piece of the clock off the part that holds it. `centre` is where its centre is, seen from that part's. */
+export function takeOff(items: readonly Item[], from: string, piece: string, [cx, cy]: Point): Item[] {
+  const one = items.find((i) => i.id === from);
+  if (!one || !isPart(piece) || items.some((i) => i.id === piece)) return [...items];
+  const [dx, dy] = turn(cx * one.s, cy * one.s, one.r);
+  return [...items, item(piece, piece, 'letra', one.x + dx, one.y + dy, one.r, one.s)];
+}
+
+/** A loose piece goes back into the part it came from, wherever that is now, even if it was put away. */
+function joinBack(items: readonly Item[], id: string): Item[] {
+  const rest = items.filter((i) => i.id !== id);
+  const holder = holderOf(id, looseOf(rest));
+  return update(rest, new Set([holder]), (i) => ({ ...i, kept: false }));
+}
+/** Who carries it now: itself, or the part it went back into. */
+export const carrierOf = (items: readonly Item[], id: string): string =>
+  id === CLOCK || isPart(id) ? holderOf(id, looseOf(items)) : id;
 
 /** Sends a piece (with what is attached to it) back to where it started; pieces of a figure that meet there join again. */
 export function goHome(items: readonly Item[], id: string, home: readonly Item[]): Item[] {
+  if (isPart(id)) return joinBack(items, id);
   const back = idsOf(clusterOf(items, id));
   const figure = items.find((i) => i.id === id)?.figure;
   const start = (i: Item) => home.find((h) => h.id === i.id)!;
@@ -332,6 +367,8 @@ export function holdAt(items: readonly Item[], id: string, [px, py]: Point): Ite
 
 /** Whether enough of it is seen to take it back; `margin` is what does not count at the edges. */
 export function isSeen(cluster: readonly Item[], v: View, margin: number): boolean {
+  // A letter that today's date does not have is not lost: it will be back.
+  if (!cluster.some((i) => loopsOf(i).length)) return true;
   if (edge(cluster, v).some(({ at }) => inView(at, v, margin))) return true;
   return cluster.some((i) => contains(i, [0, 0]));
 }
@@ -350,6 +387,7 @@ export function refit(items: readonly Item[], home: readonly Item[], from: View,
     cluster.forEach((i) => done.add(i.id));
     if (cluster.some((i) => i.shape === 'band' || i.shape === 'ray') || isHome(items, id, home)) continue;
     const points = cluster.flatMap(loopsOf).flat();
+    if (!points.length) continue;
     const span = (n: 0 | 1) => {
       const all = points.map((p) => p[n]);
       const [low, high] = [Math.min(...all), Math.max(...all)];
@@ -390,5 +428,13 @@ export function fromSaved(raw: unknown, home: readonly Item[]): Item[] {
     const s = Math.min(high, Math.max(low, v.s));
     return { ...h, x: v.x, y: v.y, r: v.r, s, tied: h.tied && v.tied === true, kept: v.kept === true };
   });
+  if (home.some((h) => h.id === CLOCK)) {
+    rows.forEach((v, at) => {
+      if (!isPart(v.id) || order.has(v.id) || !ok(v.x) || !ok(v.y) || !ok(v.r) || !ok(v.s)) return;
+      order.set(v.id, at);
+      const [low, high] = LIMITS.letra;
+      items.push({ ...item(v.id, v.id, 'letra', v.x, v.y, v.r, Math.min(high, Math.max(low, v.s))), kept: v.kept === true });
+    });
+  }
   return items.sort((a, b) => (order.get(a.id) ?? -1) - (order.get(b.id) ?? -1));
 }

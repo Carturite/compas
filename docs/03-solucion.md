@@ -91,7 +91,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   - **Datos de antes:** la barra parte en cero (`progressFrom`) y quien ya tenía un fondo abierto lo conserva; para eso queda `desbloqueo`. Lo
     mismo con la música (`tracksFrom`: las que se abrían con 0, 10 y 20 piezas).
   - **Dibujo** (`shared/gift.ts`, `gift.css`, `pixels.ts`): la barra avanza desde lo último que se vio en ese equipo
-    (`platform/seen.ts`) y el regalo es un `<dialog>`: llega cerrado, se toca y se abre, una sola vez. Con "Después" espera en la
+    (`platform/seen.ts`) y el regalo es un `<dialog>`: llega cerrado, se toca y se abre, una sola vez. Cuenta como visto recién al
+    mostrar lo que trae: si se corta antes, vuelve. Los fondos nuevos llevan un punto hasta tocarlos (`shared/fresh.ts`). Con "Después" espera en la
     barra llena, sin volver a insistir, y se abre tocándola ahí. Los colores son los de la bandera LGBT, en pastel (`BRIGHT`).
     El popup y Pantalla pueden estar abiertos a la vez: es un solo regalo, y abrirlo o dejarlo en uno lo cierra en el otro (`onSeen`).
     Mientras siga cerrado, no se cuentan las medallas que trae. Con "reducir movimiento" no hay chispitas ni caídas.
@@ -204,6 +205,11 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Negativo:** un `<canvas>` pintado con `xor`: donde dos figuras se cruzan queda transparente y se ve el papel. El orden no
   cambia el dibujo; la última tocada queda adelante solo para tomarla primero.
 - **Punto blanco** (`gripAt`): al lado del borde más cercano a donde se tomó la figura, siempre dentro de la pantalla.
+- **La hora por partes** (`core/clock.ts`): cada letra es un lugar, no un dibujo: `hora/t/0` es el primer dígito y `hora/f/3/2` la
+  tercera letra del mes. Una parte suelta es otra figura con ese camino como `id`, y lleva las letras que no estén en otra más
+  suelta (`holderOf`). Así, cambien la hora, el día o la tipografía, cada una dice lo que le toca, centrada donde quedó. Si el día
+  no tiene esa letra, no se dibuja y vuelve cuando la haya. `pieceAt` decide qué sale al tomarla, y al volver se junta con quien la
+  tenía. `screen.ts` mide las letras; sus cajas (`Item.boxes`) no se guardan.
 - **Guardado:** `localStorage`, por equipo y por fondo (`platform/poster.ts`); no se sincroniza, cada pantalla es distinta.
   Se recuerda también la forma de la pantalla donde se acomodó: en otra (la completa), `refit` lo muestra adaptado sin cambiar lo
   guardado. Sobre una escena, cada cosa sigue en su esquina; en un diseño solo entra lo que quedaría cortado.

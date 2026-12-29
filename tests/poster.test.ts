@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  clusterOf, contains, detach, DESIGNS, fromSaved, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, loopsOf, move,
-  pivotOf, refit, reshape, toCentre, toFront, toSaved, type Item, type Point,
+  carrierOf, clusterOf, contains, detach, DESIGNS, fromSaved, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, loopsOf, move,
+  pivotOf, refit, reshape, takeOff, toCentre, toFront, toSaved, type Item, type Point,
 } from '../src/core/poster.js';
+import { holderOf, lettersOf, pieceAt } from '../src/core/clock.js';
 
 const VIEW = { w: 800, h: 500 };
 const close = (a: number, b: number, by = 0.01) => assert.ok(Math.abs(a - b) < by, `${a} ≈ ${b}`);
@@ -160,4 +161,64 @@ test('on a screen of another shape nothing that was in sight gets cut, and comin
   assert.ok(reach(refit(move(start, 'hora', -340, 0), start, wide, full, false)) >= -full.w);
   const bands = move(homeOf('franjas'), 'franja1', 300, 0);
   assert.deepEqual(refit(bands, homeOf('franjas'), wide, full, false), bands);
+});
+
+// ---- The clock, taken apart ----
+
+const DAY = lettersOf('19:30', 'martes, 29 de diciembre');
+const ids = (items: Item[]) => new Set(items.map((i) => i.id));
+/** Takes by a letter whatever comes off whoever holds it now. */
+const takeBy = (items: Item[], path: string): Item[] => {
+  const from = holderOf(path, ids(items));
+  return takeOff(items, from, pieceAt(from, path, DAY, ids(items))!, [10, 0]);
+};
+
+test('the clock comes apart in lines, then words, then letters', () => {
+  let items = homeOf('jardin');
+  const steps = ['hora/f', 'hora/f/3', 'hora/f/3/2'];
+  for (const step of steps) {
+    items = takeBy(items, 'hora/f/3/2');
+    assert.equal(holderOf('hora/f/3/2', ids(items)), step);
+  }
+  assert.equal(pieceAt('hora/f/3/2', 'hora/f/3/2', DAY, ids(items)), null, 'a letter is the end');
+  // With the date gone, the time goes digit by digit, and the last one stays as the clock itself.
+  for (const n of [0, 1, 2, 3]) items = takeBy(items, `hora/t/${n}`);
+  assert.equal(holderOf('hora/t/4', ids(items)), 'hora');
+  assert.equal(pieceAt('hora', 'hora/t/4', DAY, ids(items)), null);
+});
+
+test('every letter always has someone who carries it, also another day', () => {
+  let items = homeOf('jardin');
+  for (const { path } of DAY) while (pieceAt(holderOf(path, ids(items)), path, DAY, ids(items))) items = takeBy(items, path);
+  const have = ids(items);
+  for (const day of ['miércoles, 30 de septiembre', 'lunes, 1 de mayo']) {
+    for (const { path } of lettersOf('08:05', day)) assert.ok(have.has(holderOf(path, have)), path);
+  }
+  assert.equal(isSeen([get(items, 'hora/f/3/2')], VIEW, 20), true, 'a letter that is not in the date is not lost');
+});
+
+test('a piece starts right where it was, and goes back into whoever holds it', () => {
+  const turned = reshape(homeOf('jardin'), 'hora', 1.4, 0.6);
+  const clock = get(turned, 'hora');
+  let items = takeOff(turned, 'hora', 'hora/f', [0, 38]);
+  const line = get(items, 'hora/f');
+  close(line.x, clock.x - Math.sin(clock.r) * 38 * clock.s);
+  close(line.y, clock.y + Math.cos(clock.r) * 38 * clock.s);
+  assert.deepEqual([line.r, line.s, line.tied], [clock.r, clock.s, false]);
+  items = move(takeOff(items, 'hora/f', 'hora/f/1', [0, 0]), 'hora/f/1', 80, 9);
+  assert.ok(!isHome(items, 'hora/f/1', homeOf('jardin')));
+  assert.equal(carrierOf(items, 'hora/f/1'), 'hora/f/1');
+  items = goHome(keep(items, 'hora/f', true), 'hora/f/1', homeOf('jardin'));
+  assert.equal(carrierOf(items, 'hora/f/1'), 'hora/f');
+  assert.equal(get(items, 'hora/f').kept, false, 'and brings it out if it was put away');
+  assert.deepEqual(goHome(items, 'hora/f', homeOf('jardin')).map((i) => i.id).sort(), homeOf('jardin').map((i) => i.id).sort());
+});
+
+test('the pieces of the clock survive saving; what is not a piece is left out', () => {
+  const home = homeOf('jardin');
+  const items = keep(move(takeOff(takeOff(home, 'hora', 'hora/t', [0, -10]), 'hora/t', 'hora/t/0', [-80, 0]), 'hora/t/0', 5, 5), 'hora/t', true);
+  assert.deepEqual(fromSaved(JSON.parse(JSON.stringify(toSaved(items))), home), items);
+  const row = { x: 1, y: 1, r: 0, s: 2 };
+  const bad = fromSaved([{ id: 'hora/t/9', ...row }, { id: 'hora/x', ...row }, { id: 'hora/f/0', ...row, x: 'no' }, { id: 'hora/f/2', ...row }, { id: 'hora/f/2', ...row }], home);
+  assert.deepEqual(bad.filter((i) => i.shape === 'letra').map((i) => i.id), ['hora/f/2']);
 });

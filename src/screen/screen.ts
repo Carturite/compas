@@ -1,8 +1,9 @@
+import { CLOCK as WHOLE, DATE, holderOf, isWithin, lettersOf, pieceAt, TIME, type Letter } from '../core/clock.js';
 import { newBackgrounds, onFresh, touchedBackground } from '../shared/fresh.js';
 import { FACE_FONTS, nextFace, type FaceId } from '../core/face.js';
 import {
-  clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
-  refit, reshape, toCentre, toFront, type Item, type Point, type Shape, type View,
+  carrierOf, clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
+  refit, reshape, takeOff, toCentre, toFront, type Item, type Point, type Shape, type View,
 } from '../core/poster.js';
 import { nextColour, nextPalette } from '../core/palette.js';
 import { minutesLeft } from '../core/time.js';
@@ -76,6 +77,7 @@ const figureIcon = (shape: Shape): string =>
   shape === 'band' ? BACKGROUND_ICONS.franjas!
   : shape === 'disc' ? icon('<circle cx="10" cy="10" r="6"/>')
   : shape === 'ray' ? BACKGROUND_ICONS.rayos!
+  : shape === 'letra' ? LETTER
   : shape === 'clock' ? icon('<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>')
   : shape === 'aro' ? icon('<path d="M11.500 3.500a6.700 6.700 0 1 0 5 5"/>')
   : shape === 'norte' ? icon('<path d="M16 4l-5 8-3-3z"/>')
@@ -93,7 +95,7 @@ const shown = () => items.filter((i) => !i.kept);
 // ---- Drawing ----
 
 /** The hint of a figure that can be taken apart: it opens a little, and the piece being pulled a bit more. */
-let hint: { id: string; pull: boolean } | null = null;
+let hint: { id: string; pull: boolean; piece?: string } | null = null;
 let opened = 0;
 let frame = 0;
 
@@ -102,6 +104,7 @@ function draw(): void {
   const [w, h] = [Math.round(innerWidth * dpr), Math.round(innerHeight * dpr)];
   if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
   const k = scale() * dpr;
+  dress();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
   const open = hint ? new Set(clusterOf(items, hint.id).map((i) => i.id)) : null;
@@ -116,19 +119,7 @@ function draw(): void {
 }
 
 function fill(i: Item): void {
-  if (i.shape === 'clock') {
-    ctx.translate(i.x, i.y);
-    ctx.rotate(i.r);
-    ctx.scale(i.s, i.s);
-    const [time, line] = clockLines();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    if (!face) return;
-    const font = FACE_FONTS[face];
-    write(time, -10, font.time, 72, font.family);
-    write(line, 38, font.line, 15, font.family);
-    return;
-  }
+  if (i.shape === 'clock' || i.shape === 'letra') return writeClock(i);
   ctx.beginPath();
   for (const loop of loopsOf(i)) {
     loop.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
@@ -139,11 +130,150 @@ function fill(i: Item): void {
 
 /** The figure of the clock keeps its size with any typeface: a wide one is written a bit smaller. */
 const CLOCK_WIDTH = 212;
-function write(text: string, y: number, weight: number, size: number, family: string): void {
-  ctx.font = `${weight} ${size}px ${family}`;
+interface Line {
+  text: string;
+  font: string;
+  y: number;
+  top: number;
+  bottom: number;
+  /** Where each character starts, and the end of the last one, from the middle. */
+  starts: number[];
+}
+function lineOf(text: string, y: number, weight: number, size: number, family: string): Line {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  let font = `${weight} ${size}px ${family}`;
+  ctx.font = font;
   const wide = ctx.measureText(text).width;
-  if (wide > CLOCK_WIDTH) ctx.font = `${weight} ${(size * CLOCK_WIDTH) / wide}px ${family}`;
-  ctx.fillText(text, 0, y);
+  if (wide > CLOCK_WIDTH) ctx.font = font = `${weight} ${(size * CLOCK_WIDTH) / wide}px ${family}`;
+  const all = ctx.measureText(text);
+  const starts = Array.from({ length: text.length + 1 }, (_, n) => ctx.measureText(text.slice(0, n)).width - all.width / 2);
+  return { text, font, y, top: y - all.actualBoundingBoxAscent, bottom: y + all.actualBoundingBoxDescent, starts };
+}
+
+/** The clock as it is this minute: its lines, its letters, and in a session the minutes left, below the date. */
+interface Clock { key: string; time: Line; date: Line; left: Line | null; letters: Letter[] }
+let clock: Clock | null = null;
+function readClock(): Clock | null {
+  if (!face) return null;
+  const [time, date, left] = clockTexts();
+  const key = [face, time, date, left].join('|');
+  if (clock?.key === key) return clock;
+  const f = FACE_FONTS[face];
+  const below = (text: string, y = 38) => lineOf(text, y, f.line, 15, f.family);
+  clock = { key, time: lineOf(time, -10, f.time, 72, f.family), date: below(date), left: left ? below(left, 61) : null, letters: lettersOf(time, date) };
+  return clock;
+}
+const lineFor = (c: Clock, path: string) => (isWithin(path, TIME) ? c.time : c.date);
+const looseNow = () => new Set(items.map((i) => i.id));
+/** The one that carries the date: the minutes left go below it. */
+const tellsLeft = (id: string, loose: ReadonlySet<string>) => id === (loose.has(DATE) ? DATE : WHOLE);
+
+/** Where the centre of a part is, seen from the centre of the whole clock. */
+function centreOf(c: Clock, unit: string): Point {
+  if (unit === WHOLE) return [0, 0];
+  const line = lineFor(c, unit);
+  const mine = c.letters.filter((l) => isWithin(l.path, unit));
+  if (unit === DATE || !mine.length) return [0, line.y];
+  return [(line.starts[mine[0]!.at]! + line.starts[mine.at(-1)!.at + 1]!) / 2, line.y];
+}
+
+/** What a part holds: pieces of a line, each going together. While there is a hint, each piece it would come apart into goes on its own. */
+interface Run { line: Line; from: number; to: number; piece: string | null }
+function runsOf(c: Clock, id: string, apart: boolean): Run[] {
+  const loose = looseNow();
+  const runs: Run[] = [];
+  const told = c.left && tellsLeft(id, loose) ? c.left : null;
+  for (const l of c.letters) {
+    if (holderOf(l.path, loose) !== id) continue;
+    const line = lineFor(c, l.path);
+    const piece = apart ? pieceAt(id, l.path, c.letters, loose) : null;
+    const last = runs.at(-1);
+    // A space in between does not break it.
+    const next = last && last.line === line && last.piece === piece && !line.text.slice(last.to, l.at).trim();
+    if (next) last.to = l.at + 1;
+    else runs.push({ line, from: l.at, to: l.at + 1, piece });
+  }
+  if (told) runs.push({ line: told, from: 0, to: told.text.length, piece: apart && id === WHOLE && runs.some((r) => r.piece === DATE) ? DATE : null });
+  return runs;
+}
+
+/** How far a piece leans out while it invites to be taken: the lines up and down, the rest sideways; the one in hand, upwards. */
+function leanOf(piece: string | null, all: (string | null)[]): Point {
+  if (!hint || !piece) return [0, 0];
+  const way = piece === DATE ? 0.5 : -0.5;
+  if (hint.pull) return piece === hint.piece ? [0, opened * way] : [0, 0];
+  if (piece === DATE || piece === TIME) return [0, opened * way];
+  const pieces = [...new Set(all)];
+  return [(pieces.indexOf(piece) - (pieces.length - 1) / 2) * opened * 0.35, 0];
+}
+
+function writeClock(i: Item): void {
+  const c = readClock();
+  if (!c) return;
+  ctx.translate(i.x, i.y);
+  ctx.rotate(i.r);
+  ctx.scale(i.s, i.s);
+  const [cx, cy] = centreOf(c, i.id);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const runs = runsOf(c, i.id, hint?.id === i.id);
+  for (const { line, from, to, piece } of runs) {
+    const [lx, ly] = leanOf(piece, runs.map((r) => r.piece));
+    ctx.font = line.font;
+    ctx.fillText(line.text.slice(from, to), line.starts[from]! - cx + lx, line.y - cy + ly);
+  }
+}
+
+/** Gives each part of the clock the boxes it is taken by. Whole, it has its own outline. */
+function dress(): void {
+  const c = readClock();
+  if (!c) return;
+  const whole = !c.left && !items.some((i) => i.shape === 'letra');
+  if (whole && !items.some((i) => i.boxes)) return;
+  items = items.map((i) => {
+    if (i.shape !== 'clock' && i.shape !== 'letra') return i;
+    if (whole) return { ...i, boxes: undefined };
+    const [cx, cy] = centreOf(c, i.id);
+    const lines = new Map<Line, [number, number]>();
+    for (const { line, from, to } of runsOf(c, i.id, false)) {
+      const [low, high] = lines.get(line) ?? [Infinity, -Infinity];
+      lines.set(line, [Math.min(low, line.starts[from]!), Math.max(high, line.starts[to]!)]);
+    }
+    // A bit wider than what is drawn: a comma has to be easy to take too.
+    const boxes = [...lines].map(([line, [low, high]]) => [low - 3 - cx, line.top - 3 - cy, high + 3 - cx, line.bottom + 3 - cy] as const);
+    return { ...i, boxes };
+  });
+}
+
+/** What would come off the clock if it were taken by this point. */
+function pieceUnder(i: Item, [px, py]: Point): string | null {
+  const c = i.shape === 'clock' || i.shape === 'letra' ? readClock() : null;
+  if (!c) return null;
+  const loose = looseNow();
+  const [cx, cy] = centreOf(c, i.id);
+  const [dx, dy] = [(px - i.x) / i.s, (py - i.y) / i.s];
+  const x = dx * Math.cos(i.r) + dy * Math.sin(i.r) + cx;
+  const y = dy * Math.cos(i.r) - dx * Math.sin(i.r) + cy;
+  const mine = c.letters.filter((l) => holderOf(l.path, loose) === i.id);
+  const far = (l: Letter) => {
+    const line = lineFor(c, l.path);
+    const down = Math.max(line.top - y, y - line.bottom, 0);
+    return down * 1000 + Math.abs((line.starts[l.at]! + line.starts[l.at + 1]!) / 2 - x);
+  };
+  const [near] = mine.sort((a, b) => far(a) - far(b));
+  return near ? pieceAt(i.id, near.path, c.letters, loose) : null;
+}
+/** Takes that piece off, and tells which one is in hand now. */
+function takePiece(id: string, piece: string): void {
+  const c = readClock();
+  if (!c) return;
+  const [ax, ay] = centreOf(c, id);
+  const [bx, by] = centreOf(c, piece);
+  items = takeOff(items, id, piece, [bx - ax, by - ay]);
+  selected = piece;
+  dress();
 }
 
 /** The typeface on the screen: the one before stays until the chosen one is ready, so the time never jumps. */
@@ -174,13 +304,13 @@ function ease(): void {
   frame = opened === goal ? 0 : requestAnimationFrame(ease);
 }
 
-/** Time, and below it the date; during a session or a break, the minutes left. */
-function clockLines(): [string, string] {
+/** The time, the date and, during a session or a break, the minutes left, which go below. */
+function clockTexts(): [string, string, string | null] {
   const now = new Date();
   const time = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false });
   const state = snap?.data.state;
-  if (state && isTimed(state)) return [time, S.screen.left(S.state[state.kind], minutesLeft(remaining(state)))];
-  return [time, now.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })];
+  const date = now.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+  return [time, date, state && isTimed(state) ? S.screen.left(S.state[state.kind], minutesLeft(remaining(state))) : null];
 }
 
 // ---- The white points ----
@@ -201,14 +331,17 @@ function points(): void {
     const [x, y] = turning ? [turning.x, turning.y] : toPixels(gripAt(cluster, touched, OFF / scale(), free));
     place(grip, x, y);
     // Its companions line up sideways, towards the side with more room.
-    const side = x > innerWidth / 2 ? -1 : 1;
+    // Beside a letter, away from it: they would cover it.
+    const away = x < toPixels(pivotOf(cluster))[0] ? -1 : 1;
+    const fits = cluster[0]!.shape === 'letra' && x + away * 120 > 0 && x + away * 120 < innerWidth;
+    const side = fits ? away : x > innerWidth / 2 ? -1 : 1;
     const back = !isHome(items, selected!, home);
     homeDot.hidden = !back || turning !== null;
     keepDot.hidden = turning !== null;
     place(homeDot, x + side * 32, y);
     place(keepDot, x + side * (back ? 64 : 32), y);
     // Only the clock has letters.
-    faceDot.hidden = turning !== null || !cluster.some((i) => i.shape === 'clock');
+    faceDot.hidden = turning !== null || !cluster.some((i) => i.shape === 'clock' || i.shape === 'letra');
     place(faceDot, x + side * (back ? 96 : 64), y);
   }
   drawLost();
@@ -396,12 +529,15 @@ canvas.addEventListener('pointerdown', (event) => {
     touched = last = p;
     travelled = 0;
     dragging = true;
-    if (contains(found, p) && clusterOf(items, found.id).length > 1) {
-      setHint({ id: found.id, pull: true }, 9);
+    const piece = pieceUnder(found, p);
+    if (piece || (contains(found, p) && clusterOf(items, found.id).length > 1)) {
+      setHint({ id: found.id, pull: true, ...(piece && { piece }) }, 9);
       holdTimer = window.setTimeout(() => {
-        items = toFront(detach(items, found.id), found.id);
-        const [dx, dy] = lean(found, 9 * found.s);
-        items = move(items, found.id, dx, dy);
+        if (piece) takePiece(found.id, piece);
+        else items = toFront(detach(items, found.id), found.id);
+        const up = (piece === DATE ? 4.5 : -4.5) * found.s;
+        const [dx, dy] = piece ? [-up * Math.sin(found.r), up * Math.cos(found.r)] : lean(found, 9 * found.s);
+        items = move(items, selected!, dx, dy);
         touched = [touched[0] + dx, touched[1] + dy];
         opened = goal = 0;
         hint = null;
@@ -424,7 +560,7 @@ canvas.addEventListener('pointermove', (event) => {
     const piece = !exactly(p) && stage.pieceUnder(event);
     const found = piece ? null : under(p);
     canvas.style.cursor = found || piece ? 'grab' : 'default';
-    const opens = found && clusterOf(items, found.id).length > 1;
+    const opens = found && (clusterOf(items, found.id).length > 1 || pieceUnder(found, p) !== null);
     if (opens) setHint({ id: found.id, pull: false }, 2.5);
     else if (goal) setHint(null, 0);
     return;
@@ -513,6 +649,8 @@ grip.addEventListener('pointercancel', letGo);
 homeDot.addEventListener('click', () => {
   if (!selected) return;
   items = goHome(items, selected, home);
+  // A piece of the clock is again part of what holds it.
+  selected = carrierOf(items, selected);
   touched = pivotOf(clusterOf(items, selected));
   settle();
 });
@@ -555,6 +693,19 @@ $('shelf').addEventListener('click', (event) => {
   settle();
 });
 
+/** With the keyboard the clock comes apart from its end. */
+function separate(id: string): void {
+  const c = readClock();
+  const loose = looseNow();
+  const piece = c?.letters.reduceRight<string | null>((found, l) => found ?? pieceAt(id, l.path, c.letters, loose), null);
+  if (!piece) return void (items = detach(items, id));
+  takePiece(id, piece);
+  const one = items.find((i) => i.id === piece)!;
+  items = move(items, piece, 0, (piece === DATE ? 12 : -12) * one.s);
+  touched = [one.x, one.y];
+  say(S.screen.apart);
+}
+
 /** The same with the keyboard: Enter chooses, arrows move, + and - resize, comma and period turn, S separates. Pieces have their own (pieces.ts). */
 canvas.addEventListener('keydown', (event) => {
   wake();
@@ -562,7 +713,8 @@ canvas.addEventListener('keydown', (event) => {
   const list = shown();
   if (event.key === 'Enter') {
     // Always in the same order, whatever is on top.
-    const figures = home.map((h) => h.id).filter((id) => list.some((i) => i.id === id));
+    const parts = list.filter((i) => i.shape === 'letra').map((i) => i.id).sort();
+    const figures = [...home.map((h) => h.id), ...parts].filter((id) => list.some((i) => i.id === id && loopsOf(i).length));
     const ids = [...figures, ...stage.standing()];
     if (!ids.length) return;
     const n = (ids.indexOf(selected ?? stage.chosenName()?.id ?? '') + 1) % ids.length;
@@ -587,7 +739,7 @@ canvas.addEventListener('keydown', (event) => {
       touched = [touched[0] + step[0]!, touched[1] + step[1]!];
     } else if (event.key === '+' || event.key === '-') items = reshape(items, selected, event.key === '+' ? 1.08 : 1 / 1.08, 0);
     else if (event.key === ',' || event.key === '.') items = reshape(items, selected, 1, event.key === '.' ? 0.08 : -0.08);
-    else if (event.key.toLowerCase() === 's') items = detach(items, selected);
+    else if (event.key.toLowerCase() === 's') separate(selected);
     else return;
   }
   event.preventDefault();
@@ -809,7 +961,7 @@ function show(next: string): void {
 
 let lines = '';
 function tick(): void {
-  const next = clockLines().join();
+  const next = clockTexts().join();
   if (next !== lines) {
     lines = next;
     draw();

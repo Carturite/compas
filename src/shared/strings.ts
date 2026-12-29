@@ -259,9 +259,9 @@ export const S = {
     label:
       'Pantalla de dos colores. Enter elige una figura, las flechas la mueven, más y menos cambian su tamaño, coma y punto la giran, S separa una pieza.',
     labelScene:
-      'Escena. Enter elige la hora, la brújula o un personaje; las flechas lo mueven, más y menos cambian su tamaño. Con un personaje: R lo voltea, P lo lleva a otro lugar, S lo guarda abajo y Supr lo devuelve a la colección.',
-    inviteScene: 'Todo se mueve: los personajes, la hora y la brújula.',
-    invite: 'Todo se mueve. Mantén presionada la brújula para sacarle una pieza.',
+      'Escena. Enter elige la hora, la brújula o un personaje; las flechas lo mueven, más y menos cambian su tamaño. Con la hora o la brújula, S separa una pieza. Con un personaje: R lo voltea, P lo lleva a otro lugar, S lo guarda abajo y Supr lo devuelve a la colección.',
+    inviteScene: 'Todo se mueve: los personajes, la hora y la brújula. Mantén presionada la hora para separarla.',
+    invite: 'Todo se mueve. Mantén presionada la hora o la brújula para sacarle una pieza.',
     apart: 'Pieza suelta. Las demás siguen juntas.',
     grip: 'Girar y cambiar el tamaño',
     home: 'Volver a su lugar',
@@ -283,6 +283,7 @@ export const S = {
       ring50: 'Arco chico',
       ray: 'Rayo',
       clock: 'Hora',
+      letra: 'Parte de la hora',
       aro: 'Anillo',
       norte: 'Punta de la aguja',
       sur: 'Cola de la aguja',

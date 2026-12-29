@@ -106,10 +106,13 @@ hora aparece un punto con una "A" que las recorre y dice su nombre.
 - **La hora con la fecha y la brújula** también se mueven, giran y cambian de tamaño, la hora con un mínimo y un máximo.
 - **Se desarma de a una pieza:** al mantener presionada la brújula o un grupo de arcos sale la pieza tocada; las demás
   siguen juntas. Al acercarse se abre un poquito, para invitar a hacerlo.
+- **La hora también se desarma:** al mantenerla presionada sale la fecha o la hora; después, cada palabra de la fecha, y al
+  final letra por letra. Cada parte se mueve, gira, crece y se guarda, y sigue diciendo lo suyo: el dígito suelto cambia con la
+  hora. Volver a su lugar la devuelve a la parte de donde salió.
 - **Puntos blancos:** uno pegado a la figura para girar y agrandar, y a su lado volver a su lugar y guardar. Abajo se apilan
   hacia el lado los diseños y lo guardado.
 - **Nada se pierde:** lo que queda fuera de la vista deja una flecha en el borde que lo trae al centro.
-- **En una sesión no se toca:** queda quieta y más suave, con los minutos que faltan.
+- **En una sesión no se toca:** queda quieta y más suave. La fecha sigue, y debajo van los minutos que faltan.
 
 **Modo enfoque.** Desde esa misma pantalla, "Empezar" inicia la sesión y llena la pantalla con un solo toque. Con cualquier fondo, los bordes se
 oscurecen y difuminan, sin moverse, y el mouse se esconde cuando nadie lo usa. "Necesito salir" y el botón de pantalla
