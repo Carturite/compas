@@ -55,6 +55,8 @@ button.present:hover .box { animation: land 480ms steps(12) both, wiggle-big 600
 .figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
 .fig { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; line-height: 1.2; }
 .fig .drop { height: 64px; }
+.disc { display: grid; place-items: center; width: 54px; height: 54px; margin-top: 5px; border: 2px solid var(--ink); border-radius: 50%; background: var(--dot); color: var(--dot-ink); }
+.disc .icon { width: 26px; height: 26px; }
 /* Each name comes with its owner. */
 .fig .small { animation: fade 180ms 570ms var(--ease) both; }
 .fig:nth-child(2) .small { animation-delay: 990ms; }

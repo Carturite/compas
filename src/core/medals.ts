@@ -18,7 +18,7 @@ function metADay({ history, settings: { dailyMinutes } }: Data): boolean {
   return [...days.values()].some((minutes) => minutes >= dailyMinutes);
 }
 
-/** In the order they are shown, three of each metal. `recreo` has no rule here: the end of a break gives it (`rested`). */
+/** In the order they are shown, three of each metal, and at the end one for each track that comes in a gift. `recreo` has no rule here: the end of a break gives it (`rested`). */
 const RULES = {
   primera: (d) => completed(d).length >= 1,
   recreo: () => false,
@@ -29,6 +29,9 @@ const RULES = {
   profunda: (d) => completed(d).some((r) => r.profile === 'deep'),
   regalo: (d) => d.progress.given >= 1,
   diez: (d) => completed(d).length >= 10,
+  jardin: (d) => 'jardin' in d.progress.tracks,
+  caja: (d) => 'caja' in d.progress.tracks,
+  telon: (d) => 'telon' in d.progress.tracks,
 } satisfies Record<string, (d: Data) => boolean>;
 
 export type MedalId = keyof typeof RULES;
@@ -39,7 +42,7 @@ const BEFORE = 1;
 
 function earn(medals: Medals, data: Data, at: number): Medals {
   const fresh = MEDALS.filter((id) => !(id in medals) && RULES[id](data));
-  return fresh.length ? { ...medals, ...Object.fromEntries(fresh.map((id) => [id, at])) } : medals;
+  return fresh.length ? { ...medals, ...Object.fromEntries(fresh.map((id) => [id, data.progress.tracks[id] === 0 ? BEFORE : at])) } : medals;
 }
 
 /** Gives the ones that are due. Never in the middle of a session. */

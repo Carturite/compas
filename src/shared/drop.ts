@@ -15,9 +15,13 @@ interface DropOptions {
  * the one celebration of Compaz, shared by the break, the collection and whatever comes next. The movement is
  * all CSS (`.drop` in base.css) and is off with "reduce motion". Pair it with platform/seen.ts to play it once.
  */
-export function dropPiece(kind: PieceKind, options: DropOptions = {}): string {
-  const { alt = '', falls = false, order = 0, wait = 0, gap = 90 } = options;
+export const dropPiece = (kind: PieceKind, options: DropOptions = {}): string =>
+  drop(`<img src="${artUrl(kind)}" alt="${options.alt ?? ''}" draggable="false">`, options);
+
+/** The same with any other drawing. */
+export function drop(art: string, options: Omit<DropOptions, 'alt'> = {}): string {
+  const { falls = false, order = 0, wait = 0, gap = 90 } = options;
   // Several at once fall one after another, but the last one never keeps anyone waiting.
   const delay = wait + Math.min(order, 8) * gap;
-  return `<span class="drop${falls ? ' falls' : ''}" style="--delay:${delay}ms"><img src="${artUrl(kind)}" alt="${alt}" draggable="false"></span>`;
+  return `<span class="drop${falls ? ' falls' : ''}" style="--delay:${delay}ms">${art}</span>`;
 }

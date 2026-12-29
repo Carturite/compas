@@ -14,7 +14,7 @@ export async function loadData(): Promise<AppData> {
   const history = Array.isArray(raw.history) ? raw.history : [];
   // Data from before the board existed gets one piece per session already completed.
   const pieces = Array.isArray(raw.pieces) ? normalizePieces(raw.pieces) : piecesFromHistory(history);
-  const progress = normalizeProgress(raw.progress) ?? progressFrom(pieces);
+  const progress = normalizeProgress(raw.progress, pieces) ?? progressFrom(pieces);
   // Before designs and scenes were one list, the background was the scene.
   const settings = { ...DEFAULT_SETTINGS, background: raw.settings?.scene ?? DEFAULT_SETTINGS.background, ...raw.settings };
   return {

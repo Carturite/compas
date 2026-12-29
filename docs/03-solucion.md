@@ -76,17 +76,20 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   (`designSvg`, `evenodd`). Datos de antes usan su escena como fondo.
 - **Barra y regalos** (`core/gifts.ts`, puro): la barra mide 100 puntos. Suman 10 cada primera vez, 5 cada sitio nuevo y 25 cada
   sesión completa. No se guarda un total: se calcula de `AppData.progress` (`done`, lo ya probado; `since`, desde cuándo cuentan las
-  sesiones; `given`, regalos dados; `scenes`, fondos abiertos) y de las piezas que trajeron las sesiones. Como todo eso solo crece,
+  sesiones; `given`, regalos dados; `scenes` y `tracks`, fondos y pistas abiertos y qué regalo los trajo) y de las piezas que trajeron las sesiones. Como todo eso solo crece,
   la barra no baja y dos equipos se juntan sin repetir regalos.
   - `noteChanges` compara los ajustes antes y después de cada cambio de la persona; lo que solo ve una página (abrir Pantalla o la
     colección, pantalla completa, mover figuras) llega con el mensaje `tried`. Un sitio se recuerda por una marca corta, no por su
     nombre; los que vienen de fábrica no suman.
-  - `giveGifts` da lo que esté listo, nunca durante una sesión ni una espera: el siguiente fondo cerrado y 3 piezas (`g<n>-<i>`), que
-    esperan en la colección y no suman a la barra. Sí cuentan para abrir pistas de música.
-  - **Datos de antes:** la barra parte en cero (`progressFrom`) y quien ya tenía un fondo abierto lo conserva; para eso queda `desbloqueo`.
+  - `giveGifts` da lo que esté listo, nunca durante una sesión ni una espera: el siguiente fondo cerrado y 3 premios: piezas (`g<n>-<i>`),
+    que esperan en la colección y no suman a la barra, y en la mitad de los regalos una pista cerrada en lugar de una pieza.
+  - **Datos de antes:** la barra parte en cero (`progressFrom`) y quien ya tenía un fondo abierto lo conserva; para eso queda `desbloqueo`. Lo
+    mismo con la música (`tracksFrom`: las que se abrían con 0, 10 y 20 piezas).
   - **Dibujo** (`shared/gift.ts`, `gift.css`, `pixels.ts`): la barra avanza desde lo último que se vio en ese equipo
     (`platform/seen.ts`) y el regalo es un `<dialog>`: llega cerrado, se toca y se abre, una sola vez. Con "Después" espera en la
-    barra llena, sin volver a insistir, y se abre tocándola ahí. Los colores son los de la bandera LGBT (`BRIGHT`). Con "reducir movimiento" no hay chispitas ni caídas.
+    barra llena, sin volver a insistir, y se abre tocándola ahí. Los colores son los de la bandera LGBT, en pastel (`BRIGHT`).
+    El popup y Pantalla pueden estar abiertos a la vez: es un solo regalo, y abrirlo o dejarlo en uno lo cierra en el otro (`onSeen`).
+    Mientras siga cerrado, no se cuentan las medallas que trae. Con "reducir movimiento" no hay chispitas ni caídas.
 - **Medallas** (`core/medals.ts`, puro): cada una es una regla sobre el historial y la barra; `AppData.medals` guarda cuándo llegó.
   Guardada la fecha, nada la quita. `giveMedals` las da en el fondo, nunca durante una sesión; la del recreo la da la máquina de
   estados cuando el descanso termina solo. Viajan en la sincronización (`m`) y al juntar equipos queda la primera fecha. Quien viene

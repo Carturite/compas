@@ -543,7 +543,7 @@ test('a parallelogram needs no foreshortening', () => {
 
 import { backgroundScene, floorsOf, openScenes } from '../src/core/board.js';
 import {
-  GIFT, giftOf, giveGifts, noteChanges, noteTried, POINTS, pointsOf, progressFrom, pushBar,
+  GIFT, giftOf, giveGifts, noteChanges, noteTried, normalizeProgress, POINTS, pointsOf, progressFrom, pushBar,
 } from '../src/core/gifts.js';
 
 const FLOORS = floorsOf(0);
@@ -628,21 +628,57 @@ test('trying something adds once, and each new site adds once too', () => {
   assert.equal(pointsOf(noteTried(noteTried(d, 'pantalla'), 'pantalla')), once + POINTS.first);
 });
 
-test('a full bar gives a background, while one is closed, and three pieces; then it starts again', () => {
+test('a full bar gives a background, while one is closed, and three things; then it starts again', () => {
   let d = giveGifts(pushBar(fresh(), true), T0);
   assert.equal(d.progress.given, 1);
   assert.equal(pointsOf(d), GIFT.size);
   assert.deepEqual(openScenes(d), [0, 1]);
   const gift = giftOf(d, 1);
   assert.equal(gift.scene, 1);
-  assert.equal(gift.kinds.length, GIFT.pieces);
+  assert.equal(gift.kinds.length + gift.tracks.length, GIFT.pieces);
   assert.ok(d.pieces.every((p) => p.spots.length === 0), 'they wait in the collection');
   assert.equal(giveGifts(d, T0 + 1), d, 'only once');
   for (let n = 2; n <= 4; n++) d = giveGifts(pushBar(d, true), T0 + n * MINUTE);
   assert.deepEqual(openScenes(d), [0, 1, 2]);
   assert.equal(giftOf(d, 4).scene, -1);
-  assert.equal(giftOf(d, 4).kinds.length, 3, 'without a closed background, the pieces keep coming');
+  assert.equal(giftOf(d, 4).kinds.length + giftOf(d, 4).tracks.length, 3, 'without a closed background, the pieces keep coming');
   assert.equal(pointsOf(d), 4 * GIFT.size, 'its own pieces do not fill the bar');
+});
+
+test('music comes in gifts, at random, in place of a piece, and each track brings its medal', () => {
+  const firsts = new Set<string>();
+  for (let k = 0; k < 12; k++) {
+    let d = fresh();
+    const came: string[] = [];
+    for (let n = 1; n <= 40; n++) {
+      const at = T0 + k * DAY + n * MINUTE;
+      d = giveMedals(giveGifts(pushBar(d, true), at), at);
+      const gift = giftOf(d, n);
+      assert.ok(gift.tracks.length <= 1);
+      assert.equal(gift.kinds.length + gift.tracks.length, 3);
+      for (const id of gift.tracks) assert.equal(d.medals[id as 'caja'], at);
+      came.push(...gift.tracks);
+    }
+    assert.deepEqual([...came].sort(), ['caja', 'jardin', 'telon'], 'all of them, once');
+    firsts.add(came[0]!);
+  }
+  assert.ok(firsts.size > 1, 'not always in the same order');
+});
+
+test('who had music from before keeps it, with its medal and no announcement', () => {
+  const pieces = Array.from({ length: 12 }).reduce<Piece[]>((all, _, i) => awardPiece(all, T0 + i), []);
+  const { tracks, ...before } = progressFrom(pieces);
+  assert.deepEqual(tracks, { caja: 0, jardin: 0 });
+  assert.deepEqual(normalizeProgress(before, pieces)!.tracks, tracks, 'data stored before this did not say it');
+  assert.deepEqual(normalizeProgress({ ...before, tracks: {} }, pieces)!.tracks, {});
+  const { medals } = giveMedals({ ...fresh(), progress: { ...before, tracks } }, T0);
+  assert.ok(medals.jardin && medals.caja && !medals.telon);
+  assert.deepEqual(medalsSince({ jardin: medals.jardin, caja: medals.caja }, 0), []);
+  const d = { ...fresh(), progress: { ...fresh().progress, tracks: { telon: 3 } } };
+  const shared = decode(encode(toSynced(d)))!;
+  assert.equal(hasNews(fresh(), shared), false);
+  assert.equal(hasNews(d, toSynced(fresh())), true);
+  assert.deepEqual(merge(withPieces(pieces), shared).progress.tracks, { caja: 0, jardin: 0, telon: 3 });
 });
 
 test('a gift waits for the session to end, and each session brings it closer', () => {
@@ -652,7 +688,7 @@ test('a gift waits for the session to end, and each session brings it closer', (
   assert.equal(d.state.kind, 'break');
   assert.equal(d.progress.given, 1);
   assert.equal(pointsOf(d), GIFT.size + POINTS.session);
-  assert.equal(d.pieces.length, 1 + GIFT.pieces, 'the session still brings its own');
+  assert.equal(d.pieces.length, 1 + giftOf(d, 1).kinds.length, 'the session still brings its own');
   assert.ok(arrivedAt(d.pieces, T0 + 25 * MINUTE));
 });
 
@@ -664,7 +700,7 @@ test('two devices join their bars without going back or giving twice', () => {
   assert.deepEqual(shared.progress, b.progress);
   const joined = merge(a, shared);
   assert.equal(joined.progress.given, 1);
-  assert.equal(joined.pieces.length, GIFT.pieces);
+  assert.equal(joined.pieces.length, Math.max(a.pieces.length, b.pieces.length));
   assert.ok(pointsOf(joined) >= pointsOf(a));
   assert.equal(giveGifts(joined, T0 + 2 * MINUTE).progress.given, 1);
   // A new device takes the date of the old one: what was earned before the bar is not paid.
@@ -678,8 +714,9 @@ test('two devices join their bars without going back or giving twice', () => {
     assert.equal(giveGifts(merge(begun, remote), T0 + 60 * MINUTE).progress.given, 0);
     assert.equal(giveGifts(merge(createInitialData(), remote), T0 + 60 * MINUTE).progress.given, 0);
   }
-  // One that shares from before the bar takes nothing away.
-  assert.deepEqual(merge(a, { ...shared, progress: null }).progress, a.progress);
+  // One that shares from before the bar takes nothing away, and brings the music it had.
+  const tracks = { ...a.progress.tracks, jardin: 0 };
+  assert.deepEqual(merge(a, { ...shared, progress: null }).progress, { ...a.progress, tracks });
   assert.equal(hasNews(a, { ...toSynced(a), progress: null }), true);
 });
 
@@ -1049,5 +1086,5 @@ test('medals travel between devices and keep their first date', () => {
   assert.equal(hasNews(merge(a, shared), toSynced(merge(a, shared))), false);
   assert.deepEqual(merge(a, { ...shared, medals: null }).medals, a.medals);
   assert.deepEqual(joinMedals({}, { nada: 3 } as never), {});
-  assert.equal(MEDALS.length, 9);
+  assert.equal(MEDALS.length, 12);
 });

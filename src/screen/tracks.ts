@@ -29,10 +29,12 @@ loud.className = 'loud';
 loud.title = S.music.volume;
 loud.innerHTML = `${SPEAKER}<input type="range" min="5" max="100" step="5" aria-label="${S.music.volume}">`;
 const volume = loud.querySelector('input')!;
+/** How far it is painted. */
+const fill = () => volume.style.setProperty('--at', `${((Number(volume.value) - 5) / 95) * 100}%`);
 /** It is being moved and not stored yet. */
 let volumeTimer = 0;
 
-const slots = () => (snap ? trackSlots(snap.data.pieces, opensAll(snap.data)) : []);
+const slots = () => (snap ? trackSlots(snap.data, opensAll(snap.data)) : []);
 const newest = () => Math.max(0, ...slots().map((t) => t.since));
 
 /** A track opened and the panel has not shown it yet. */
@@ -80,6 +82,7 @@ export function show(next: boolean): void {
 export function update(next: Snapshot): void {
   snap = next;
   if (!volumeTimer) volume.value = String(next.data.settings.musicVolume);
+  fill();
   if (next.data.settings.musicOn) hear(null);
   draw();
 }
@@ -91,6 +94,7 @@ export function setup(handlers: typeof on): void {
 // It follows the hand, without a write for every pixel.
 volume.addEventListener('input', () => {
   clearTimeout(volumeTimer);
+  fill();
   const musicVolume = Number(volume.value);
   if (hearing) void setMusic({ track: hearing, volume: musicVolume });
   volumeTimer = window.setTimeout(async () => {

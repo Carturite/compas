@@ -124,6 +124,8 @@ export interface Progress {
   given: number;
   /** Backgrounds that are open, and which gift brought each one (0 = it was open from before). */
   scenes: Record<string, number>;
+  /** The same with the music that comes in gifts. */
+  tracks: Record<string, number>;
 }
 
 /** When each medal arrived (core/medals.ts). */

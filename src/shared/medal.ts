@@ -1,6 +1,7 @@
+import { giftDate } from '../core/music.js';
 import { medalsSince, newestMedal, type MedalId } from '../core/medals.js';
 import type { AppData } from '../core/types.js';
-import { markSeen, seenUpTo } from '../platform/seen.js';
+import { giftPlace, markSeen, seenUpTo } from '../platform/seen.js';
 import { S } from './strings.js';
 
 /** A medal is told once, wherever it is seen first, and then it stays in the collection. */
@@ -12,9 +13,14 @@ export const medalArt = (id: MedalId): string => `<img class="medal" src="../med
 let telling: MedalId[] = [];
 let fell = 0;
 
-function look({ medals }: Pick<AppData, 'medals'>): void {
+/** A gift that is still closed here: what it brings is not told before opening it. */
+const giftWaits = ({ pieces, progress, trial }: AppData) =>
+  progress.given > 0 && giftDate(pieces, progress.given) > seenUpTo(giftPlace('regalo', trial));
+
+function look(data: AppData): void {
+  const { medals } = data;
   // A hidden page tells nobody: another one will.
-  if (document.hidden) return;
+  if (document.hidden || giftWaits(data)) return;
   const fresh = medalsSince(medals, seenUpTo(PLACE));
   if (fresh.length) telling = fresh;
   markSeen(PLACE, newestMedal(medals));
@@ -36,7 +42,7 @@ export function medalNote(data: AppData): string {
 export function medalWords(data: AppData): string {
   if (!medalsSince(data.medals, seenUpTo(PLACE)).length) return '';
   look(data);
-  return words();
+  return telling.length ? words() : '';
 }
 
 /** This page has moved on: what it was telling is in the collection. */

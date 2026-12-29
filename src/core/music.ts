@@ -1,4 +1,3 @@
-import { earnedDates } from './board.js';
 import type { AppData, Piece } from './types.js';
 
 /**
@@ -27,43 +26,36 @@ export interface Score {
   noise?: { kind: 'rain' | 'waves'; gain: number; swells: number };
 }
 
-/** Each track and how many earned pieces open it. They never close again: earned pieces only grow. */
-export const TRACKS: readonly { id: TrackId; unlock: number }[] = [
-  { id: 'jardin', unlock: 0 },
-  { id: 'caja', unlock: 10 },
-  { id: 'telon', unlock: 20 },
-  { id: 'norte', unlock: 35 },
-  { id: 'marea', unlock: 50 },
-];
+/** The first two are there from the start; the others come in gifts, at random (core/gifts.ts), and never close again. */
+export const TRACKS: readonly TrackId[] = ['norte', 'marea', 'jardin', 'caja', 'telon'];
+export const GIFT_TRACKS: readonly TrackId[] = TRACKS.slice(2);
 
-export const isTrack = (id: unknown): id is TrackId => TRACKS.some((t) => t.id === id);
+export const isTrack = (id: unknown): id is TrackId => TRACKS.some((t) => t === id);
+
+type Data = Pick<AppData, 'pieces' | 'progress'>;
+
+/** When the gift number `n` arrived: the date of its pieces (0 = not yet). They say which gift in their id. */
+export const giftDate = (pieces: readonly Piece[], n: number): number =>
+  Math.max(0, ...pieces.filter((p) => p.id.startsWith(`g${n}-`)).map((p) => p.earnedAt));
 
 export interface TrackSlot {
   id: TrackId;
-  unlock: number;
   open: boolean;
-  /** When it opened, to show it arriving once (0 = from the start, or not yet). */
+  /** When it arrived, to show it arriving once (0 = from the start, or not yet). */
   since: number;
 }
 
-export function trackSlots(pieces: readonly Piece[], all = false): TrackSlot[] {
-  const dates = earnedDates(pieces);
-  return TRACKS.map(({ id, unlock }) => ({
+export const trackSlots = ({ pieces, progress }: Data, all = false): TrackSlot[] =>
+  TRACKS.map((id) => ({
     id,
-    unlock,
-    open: all || dates.length >= unlock,
-    since: unlock > 0 ? (dates[unlock - 1] ?? 0) : 0,
+    open: all || !GIFT_TRACKS.includes(id) || id in progress.tracks,
+    since: progress.tracks[id] ? giftDate(pieces, progress.tracks[id]) : 0,
   }));
-}
-
-/** The track that opened with the piece that arrived at `at`, if any. */
-export const trackOpenedAt = (pieces: readonly Piece[], at: number): TrackId | null =>
-  trackSlots(pieces).find((t) => t.since > 0 && t.since === at)?.id ?? null;
 
 /** The chosen track, or the first one while the chosen is still closed here. */
-export function chosenTrack(data: Pick<AppData, 'pieces' | 'settings'>, all = false): TrackId {
-  const slot = trackSlots(data.pieces, all).find((t) => t.id === data.settings.music);
-  return slot?.open ? slot.id : TRACKS[0]!.id;
+export function chosenTrack(data: Data & Pick<AppData, 'settings'>, all = false): TrackId {
+  const slot = trackSlots(data, all).find((t) => t.id === data.settings.music);
+  return slot?.open ? slot.id : TRACKS[0]!;
 }
 
 export interface MusicOrder {

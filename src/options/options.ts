@@ -299,13 +299,13 @@ let drawnTracks = '';
 let volumeTimer = 0;
 /** The music: what is chosen here is heard at once, so nothing waits for the button to save. */
 function showMusic({ data }: Snapshot): void {
-  const slots = trackSlots(data.pieces, opensAll(data));
+  const slots = trackSlots(data, opensAll(data));
   const key = slots.map((t) => t.open).join();
   if (key !== drawnTracks) {
     drawnTracks = key;
     $('tracks').innerHTML = slots
-      .map(({ id, open, unlock }) => `<label class="choice song" title="${S.music.tracks[id].about}"><input type="radio" name="track" value="${id}"${open ? '' : ' disabled'} />
-        <span class="dot face">${TRACK_ICONS[id]}</span><span class="small">${S.music.tracks[id].name}${open ? '' : `<br><span class="muted">${S.pieces.opensWith(unlock)}</span>`}</span></label>`)
+      .map(({ id, open }) => `<label class="choice song" title="${S.music.tracks[id].about}"><input type="radio" name="track" value="${id}"${open ? '' : ' disabled'} />
+        <span class="dot face">${TRACK_ICONS[id]}</span><span class="small">${S.music.tracks[id].name}${open ? '' : `<br><span class="muted">${S.gift.closed}</span>`}</span></label>`)
       .join('');
   }
   const { musicOn, musicVolume } = data.settings;

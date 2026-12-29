@@ -1,7 +1,9 @@
+import { giftDate } from '../core/music.js';
 import { GIFT, giftOf, pointsOf, type Gift } from '../core/gifts.js';
 import { castName, sceneData } from '../core/scenes.js';
-import { markSeen, seenUpTo } from '../platform/seen.js';
-import { dropPiece } from './drop.js';
+import { giftPlace, markSeen, onSeen, seenUpTo } from '../platform/seen.js';
+import { drop, dropPiece } from './drop.js';
+import { TRACK_ICONS } from './icons.js';
 import { BRIGHT, giftBox, isCalm, rays, sparks } from './pixels.js';
 import type { Snapshot } from './snapshot.js';
 import { S } from './strings.js';
@@ -35,13 +37,14 @@ let snap: Snapshot | null = null;
 let at = -1;
 let timer = 0;
 let dialog: HTMLDialogElement | null = null;
+/** The gift that is closed on the screen now, by its date (0: none). */
+let closedNow = 0;
 let toCollection: () => void = () => void chrome.tabs.create({ url: chrome.runtime.getURL('screen/screen.html#coleccion') });
 
 /** The screen opens its own collection. */
 export const onCollection = (open: () => void): void => void (toCollection = open);
 
-/** What was seen of the test collection is apart, and starts again with it. */
-const place = (what: string) => (snap?.data.trial ? `${what}:prueba:${snap.data.trial}` : what);
+const place = (what: Parameters<typeof giftPlace>[0]) => giftPlace(what, snap?.data.trial);
 const resting = () => snap !== null && (snap.data.state.kind === 'idle' || snap.data.state.kind === 'break');
 
 /** Puts the bar in its place, if this view has one, and brings it up to date. Cheap to call often. */
@@ -77,8 +80,7 @@ function drawBar(full = false): void {
   bar.setAttribute('aria-valuenow', String(Math.round((inside / GIFT.size) * 100)));
 }
 
-/** When a gift arrived: the date of its figures (0: not yet). */
-const arrivedAt = (n: number) => Math.max(0, ...snap!.data.pieces.filter((p) => p.id.startsWith(`g${n}-`)).map((p) => p.earnedAt));
+const arrivedAt = (n: number) => giftDate(snap!.data.pieces, n);
 /** Whether the bar can go on past a gift: it was opened here, or a newer one came after it. */
 const passed = (n: number) => n < snap!.data.progress.given || (n === snap!.data.progress.given && arrivedAt(n) <= seenUpTo(place('regalo')));
 
@@ -130,10 +132,13 @@ function arrived(end: number): void {
 
 /** When the first figure starts to fall. */
 const LANDS = 200;
-const fig = (gift: Gift) =>
-  gift.kinds
-    .map((kind, i) => `<span class="fig">${dropPiece(kind, { falls: true, order: i, wait: LANDS, gap: 420 })}<span class="small">${castName(kind)}</span></span>`)
-    .join('');
+const FALL = { falls: true, wait: LANDS, gap: 420 };
+const fig = (art: string, name: string) => `<span class="fig">${art}<span class="small">${name}</span></span>`;
+const figs = (gift: Gift) =>
+  [
+    ...gift.kinds.map((kind, i) => fig(dropPiece(kind, { ...FALL, order: i }), castName(kind))),
+    ...gift.tracks.map((t, i) => fig(drop(`<span class="disc">${TRACK_ICONS[t]}</span>`, { ...FALL, order: gift.kinds.length + i }), S.gift.track(S.music.tracks[t].name))),
+  ].join('');
 
 /** Opens a gift that was not seen here yet, and goes on when it is closed. */
 function openGift(n: number, then: () => void): void {
@@ -147,7 +152,8 @@ function openGift(n: number, then: () => void): void {
   timer = window.setTimeout(
     () => {
       timer = 0;
-      if (!resting() || document.hidden) return;
+      // Meanwhile, another page may have shown it.
+      if (!resting() || document.hidden || Math.max(seenUpTo(place('regalo')), seenUpTo(place('despues'))) >= when) return run();
       show();
     },
     data.state.kind === 'break' ? AFTER_ARRIVAL : 350,
@@ -169,6 +175,7 @@ function waits(show: () => void): void {
 function present(gift: Gift, when: number, then: () => void): void {
   const el = document.createElement('dialog');
   let opened = false;
+  closedNow = when;
   let opening = 0;
   dialog = el;
   el.className = 'gift closed';
@@ -180,6 +187,7 @@ function present(gift: Gift, when: number, then: () => void): void {
   const open = () => {
     if (opened) return;
     opened = true;
+    closedNow = 0;
     markSeen(place('regalo'), when);
     if (isCalm()) return reveal(el, gift);
     el.classList.add('opening');
@@ -196,6 +204,7 @@ function present(gift: Gift, when: number, then: () => void): void {
     clearTimeout(opening);
     el.remove();
     dialog = null;
+    closedNow = 0;
     document.documentElement.classList.remove('has-gift');
     if (opened) return then();
     // A session that starts closes it too, and that is not leaving it for later.
@@ -222,8 +231,7 @@ function reveal(el: HTMLDialogElement, gift: Gift): void {
   el.innerHTML = `<svg class="present" width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${giftBox()}</svg>
     <h2 class="title" id="gift-title">${S.gift.title}</h2>
     ${scene ? `<div class="new-scene"><img src="../escenas/${scene.id}/fondo.webp" alt="" draggable="false"><p class="small"><strong>${S.gift.scene(scene.name)}</strong> ${S.gift.sceneHint}</p></div>` : ''}
-    <div class="figs">${fig(gift)}</div>
-    ${gift.tracks.map((t) => `<p class="small opened">${S.music.opened(S.music.tracks[t].name)}</p>`).join('')}
+    <div class="figs">${figs(gift)}</div>
     <div class="row"><button type="button" class="primary" data-close>${S.gift.thanks}</button><button type="button" class="chip" data-see>${S.gift.see}</button></div>`;
   el.querySelector<HTMLElement>('.primary')!.focus();
   if (isCalm()) return;
@@ -232,3 +240,8 @@ function reveal(el: HTMLDialogElement, gift: Gift): void {
 }
 
 document.addEventListener('visibilitychange', run);
+// The popup and the screen can be open together: it is one gift, so opening it (or leaving it) in one closes it in the other.
+onSeen(() => {
+  if (closedNow && Math.max(seenUpTo(place('regalo')), seenUpTo(place('despues'))) >= closedNow) dialog?.close();
+  else run();
+});

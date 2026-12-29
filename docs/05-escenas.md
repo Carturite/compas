@@ -74,8 +74,8 @@ parche termina siendo el personaje completo: pesa más y en cada parpadeo se not
 
 ## Medallas
 
-Son nueve imágenes cuadradas con fondo transparente en `public/medallas/<id>.png` (`primera`, `recreo`, `pantalla`, `dia`, `medida`,
-`tres`, `profunda`, `regalo`, `diez`). Hoy las dibuja `node scripts/medallas.mjs`, en 80 × 80. Una hecha aparte reemplaza su archivo,
+Son doce imágenes cuadradas con fondo transparente en `public/medallas/<id>.png` (`primera`, `recreo`, `pantalla`, `dia`, `medida`,
+`tres`, `profunda`, `regalo`, `diez`, y las de la música: `jardin`, `caja`, `telon`). Hoy las dibuja `node scripts/medallas.mjs`, en 80 × 80. Una hecha aparte reemplaza su archivo,
 sin tocar código; después no hay que volver a correr el script, que las sobrescribe.
 
 Texto para pedirlas con el mismo estilo de los escenarios, cambiando lo que va entre corchetes:
@@ -83,5 +83,5 @@ Texto para pedirlas con el mismo estilo de los escenarios, cambiando lo que va e
 > Pixel art detallado de una medalla con forma de brújula, estilo teatro y circo antiguo: un anillo grueso de [bronce / plata / oro]
 > con remaches, abierto arriba a la derecha, y una aguja color marfil que sale por esa abertura. Interior de terciopelo [verde / azul
 > / rojo] con marcas finas. Abajo, un escudo pequeño con [un brote / una taza / un cuadro / un sol / un reloj de arena / tres flores
-> / una luna / un regalo / una estrella]. Contorno oscuro, luz cálida desde arriba a la izquierda, sin texto, centrada, vista de
+> / una luna / un regalo / una estrella / una gota / una nota / un telón]. Contorno oscuro, luz cálida desde arriba a la izquierda, sin texto, centrada, vista de
 > frente, fondo transparente, imagen cuadrada.

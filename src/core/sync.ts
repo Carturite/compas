@@ -181,7 +181,7 @@ export function encode(s: Synced): string {
       s.pieces.flatMap((p) => p.spots.flatMap((sp) => (sp.size ? [[zKey(p.id, sp.scene), sp.size]] : []))),
     ),
     // The bar: since when, gifts given, open backgrounds and what was tried.
-    g: s.progress && [s.progress.since, s.progress.given, s.progress.scenes, s.progress.done],
+    g: s.progress && [s.progress.since, s.progress.given, s.progress.scenes, s.progress.done, s.progress.tracks],
     m: s.medals,
     ba: s.boardAt,
   });
@@ -260,14 +260,16 @@ export function decode(text: string): Synced | null {
     typeof raw.s === 'object' && raw.s !== null ? { ...(raw.s as Partial<SyncedSettings>) } : {};
   if (settings.profile && !isProfile(settings.profile)) delete settings.profile;
 
-  const [since, given, scenes, done] = Array.isArray(raw.g) ? (raw.g as unknown[]) : [];
+  const [since, given, scenes, done, tracks] = Array.isArray(raw.g) ? (raw.g as unknown[]) : [];
+
+  const pieces = normalizePieces(pieceObjects);
 
   return {
     settings: settings as SyncedSettings,
     settingsAt: typeof raw.sa === 'number' ? raw.sa : 0,
     history,
-    pieces: normalizePieces(pieceObjects),
-    progress: Array.isArray(raw.g) ? normalizeProgress({ since, given, scenes, done }) : null,
+    pieces,
+    progress: Array.isArray(raw.g) ? normalizeProgress({ since, given, scenes, done, tracks }, pieces) : null,
     medals: normalizeMedals(raw.m),
     boardAt: typeof raw.ba === 'number' ? raw.ba : 0,
   };

@@ -152,7 +152,6 @@ export const S = {
     using: 'Elegida',
     chosen: (name: string) => `${name} te acompaña.`,
     chosenOff: (name: string) => `Elegiste ${name}. Para que te acompañe, enciende la nota de abajo.`,
-    opened: (name: string) => `Llegó música nueva: ${name}. Está en tu colección.`,
     tracks: {
       jardin: { name: 'Lluvia en el jardín', about: 'Acordes tibios y gotas de melodía.' },
       caja: { name: 'Caja de música', about: 'Un vals chiquito, medio dormido.' },
@@ -172,7 +171,8 @@ export const S = {
     later: 'Después',
     scene: (name: string) => `Fondo nuevo: ${name}.`,
     sceneHint: 'Ya puedes elegirlo.',
-    /** Under a background that is still closed. */
+    track: (name: string) => `Música: ${name}`,
+    /** Under a background or a track that is still closed. */
     closed: 'Llega en un regalo',
     thanks: 'Gracias',
     see: 'Ver mi colección',
@@ -193,6 +193,9 @@ export const S = {
       profunda: { name: 'Bien profundo', how: 'Completar una sesión Profunda' },
       regalo: { name: 'Primer regalo', how: 'Llenar la barra una vez' },
       diez: { name: 'Diez sesiones', how: 'Completarlas a tu ritmo' },
+      jardin: { name: 'Lluvia en el jardín', how: 'Llega con su música' },
+      caja: { name: 'Caja de música', how: 'Llega con su música' },
+      telon: { name: 'Antes del telón', how: 'Llega con su música' },
     } satisfies Record<MedalId, { name: string; how: string }>,
   },
 
@@ -275,7 +278,6 @@ export const S = {
       `Tienes ${have} de ${total} piezas${inTray > 0 ? ` · ${inTray} por poner en esta escena` : ''}.`,
     background: 'Fondo activo',
     pickHint: 'El que dejes elegido queda al guardar.',
-    opensWith: (n: number) => `Se abre con ${n}`,
     none: 'Cada sesión completa te regala una pieza de cualquiera de las escenas.',
     edit: 'Acomodar pantalla',
     shut: 'Cerrar la colección',

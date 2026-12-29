@@ -55,21 +55,22 @@ que llegan en regalos. Se elige por su imagen en ajustes, en el carrusel "Tus fo
 la pantalla, y es el mismo en el popup y en la pantalla. Con un fondo de dos colores activo, los personajes
 siguen llegando a la última escena elegida.
 
-**La barra y sus regalos.** En la esquina del popup hay una barrita de pixel art, con los colores de la bandera LGBT, que termina
+**La barra y sus regalos.** En la esquina del popup hay una barrita de pixel art, con los colores de la bandera LGBT en pastel, que termina
 en una cajita. También está en Ajustes, junto a Guardar, y en el panel de la colección. Sube con chispitas la primera vez que se
 prueba cada cosa (elegir el tiempo, cada fondo, los colores, la música, el modo estricto, acomodar la pantalla…), con cada sitio
 nuevo que se bloquea y con cada sesión completa, dure lo que dure. Al llenarse llega un regalo cerrado, que se abre al
 tocarlo (o después, desde la barra): un fondo, si falta alguno, y tres
-piezas al azar que caen una por una. Después vuelve a empezar. Las primeras veces suben rápido, para que explorar se sienta bien;
+premios al azar que caen uno por uno: figuritas y, a veces, una pista de música en lugar de una de ellas. Después vuelve a empezar. Las primeras veces suben rápido, para que explorar se sienta bien;
 luego basta con las sesiones.
 
 - Nunca baja, no hay niveles ni metas, y no pasa nada por no volver.
 - Nunca interrumpe: durante una sesión no se ve, y un regalo listo espera al recreo.
 - Es un adorno que acompaña, no un juego para completar.
 
-**Medallas.** Brújulas de bronce, plata y oro, dibujadas como los escenarios, que guardan un buen momento. Son nueve y fáciles: la
+**Medallas.** Brújulas de bronce, plata y oro, dibujadas como los escenarios, que guardan un buen momento. Son doce y fáciles: la
 primera sesión, un recreo entero, acomodar la pantalla (bronce); llegar al tiempo de un día, una sesión a tu medida, tres días, los
-que sean (plata); una sesión Profunda, el primer regalo, diez sesiones (oro). Están al final de la colección, y las que faltan se
+que sean (plata); una sesión Profunda, el primer regalo, diez sesiones (oro); y una por cada pista
+que llega en un regalo. Están al final de la colección, y las que faltan se
 ven suaves, con lo que las trae. Cuando llega una, se cuenta una vez, en una línea, en el recreo o al volver.
 
 - Nunca se pierden: ni al cambiar la meta, ni por no volver.
@@ -118,7 +119,8 @@ enciende (popup, pantalla o ajustes). Encendidas, acompañan cada sesión y tamb
 una sola vez aunque haya muchas pestañas. Al cerrar la última, se van de a poco. Abrir el popup no las hace sonar.
 
 - Ajustes tiene su módulo, después de los sitios: encender, elegir la pista y el volumen general. Todo se oye al momento.
-- Son cinco y se abren con 0, 10, 20, 35 y 50 piezas ganadas. Una vez abierta, una pista no se cierra.
+- Son cinco. Se empieza con Norte y Marea; las otras tres llegan al azar en los regalos, cada una con su medalla. Una vez
+  abierta, una pista no se cierra, y quien ya tenía otras las conserva.
 - Viven en "Música", en el panel de la colección, cada una con su ícono: ahí se elige cuál acompaña y, con la
   música apagada, se pueden escuchar antes.
 - La pista elegida viaja entre equipos; que suene y su volumen no, para que otro equipo nunca suene solo.

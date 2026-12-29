@@ -39,7 +39,7 @@ export const DEFAULT_SETTINGS: Settings = {
   palette: 'azul',
   tone: 'ink',
   scene: 'jardin',
-  music: 'jardin',
+  music: 'norte',
   musicOn: false,
   musicVolume: 40,
 };
@@ -53,7 +53,7 @@ export function createInitialData(): AppData {
     state: { kind: 'idle' },
     history: [],
     pieces: [],
-    progress: { since: 0, done: [], given: 0, scenes: {} },
+    progress: { since: 0, done: [], given: 0, scenes: {}, tracks: {} },
     medals: {},
     stamps: { settings: 0, board: 0 },
   };
