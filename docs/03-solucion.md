@@ -274,4 +274,6 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - `declarativeNetRequestWithHostAccess`: redirigir requiere acceso al sitio.
 - `host_permissions` solo para los cuatro sitios iniciales. Para sitios nuevos se pide permiso
   (`optional_host_permissions`) al guardar en ajustes; si la persona lo niega, ese sitio no se bloquea.
+- También se pide al agregar un sitio en el popup (Bloqueo). La lista se guarda sin esperar la respuesta, porque el aviso del navegador
+  puede cerrar el popup.
 - `nativeMessaging` se agrega recién en la etapa 2.

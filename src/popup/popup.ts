@@ -2,10 +2,12 @@ import { send } from '../platform/messaging.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { companionOf, nextUnlock } from '../core/board.js';
+import { parseSiteList } from '../core/sites.js';
 import { dayKey } from '../core/time.js';
+import { originsFor } from '../platform/blocking.js';
 import { artUrl, mountActive } from '../shared/board.js';
 import { arrivalPiece, arrivalText, BREAK_PLACE } from '../shared/arrival.js';
-import { BANDS, BOOK, TUNE } from '../shared/icons.js';
+import { CLOSE, LOCK, SCREEN, TUNE } from '../shared/icons.js';
 import { markSeen } from '../platform/seen.js';
 import {
   bindActions,
@@ -24,6 +26,9 @@ import {
 const app = document.getElementById('app')!;
 let snap: Snapshot | null = null;
 let leaving = false;
+/** The list of blocked sites is open in place of the usual view, and what it last answered. */
+let sitesOpen = false;
+let siteNote = '';
 let viewKey = '';
 
 const GOALS = [60, 120, 180, 240];
@@ -31,8 +36,22 @@ const GOALS = [60, 120, 180, 240];
 /** Focusing or waiting: two colours and the compass. The rest of the time: your scene and its characters. */
 const isTwoTone = (s: Snapshot) => s.data.state.kind === 'focus' || s.data.state.kind === 'waiting';
 
+/** The sites that rest during a session: each change is saved at once. */
+function sitesView(sites: readonly string[]): string {
+  const o = S.options;
+  const list = sites
+    .map((site) => `<li>${site}<button type="button" class="dot" data-action="remove-site" data-value="${site}" aria-label="${o.siteRemove(site)}" title="${o.siteRemove(site)}">${CLOSE}</button></li>`)
+    .join('');
+  return `<div><h1 class="title">${o.sites}</h1><p class="small muted">${o.sitesIntro}</p></div>
+    ${list ? `<ul class="sites">${list}</ul>` : `<p class="small muted">${o.sitesEmpty}</p>`}
+    <form id="add-site" novalidate><input id="site" type="text" inputmode="url" autocomplete="off" spellcheck="false" aria-label="${o.siteAdd}" placeholder="${o.siteExample}" /><button class="primary" type="submit">${o.save}</button></form>
+    <p class="small muted" id="site-note" role="status">${siteNote}</p>
+    <button type="button" class="chip" data-action="sites">${o.back}</button>`;
+}
+
 function viewFor(s: Snapshot): string {
   const { state, settings } = s.data;
+  if (sitesOpen) return sitesView(settings.blockedSites);
 
   if (settings.dailyMinutes === 0 && state.kind === 'idle') {
     return `<h1 class="title">${S.setup.question}</h1>
@@ -98,19 +117,19 @@ function shell(s: Snapshot): string {
   const donate = DONATE_URL
     ? `<a class="ghost small" href="${DONATE_URL}" target="_blank" rel="noopener">♥ ${S.donate}</a>`
     : '';
-  const item = (action: string, icon: string, text: string) =>
-    `<button class="ghost small" data-action="${action}">${icon}${text}</button>`;
+  const item = (action: string, icon: string, text: string, pressed = '') =>
+    `<button class="ghost small" data-action="${action}"${pressed}>${icon}${text}</button>`;
   // While focusing nothing invites to look around.
   return `${calm ? `<header>${brand()}</header>` : windowFor(s)}
     <main class="fade">${viewFor(s)}</main>
-    <nav>${item('screen', BANDS, S.screen.open)}${calm ? '' : item('collection', BOOK, S.collection.open)}${item('options', TUNE, S.settings)}${donate}</nav>`;
+    <nav>${item('screen', SCREEN, S.screen.open)}${calm ? '' : item('sites', LOCK, S.options.sitesNav, ` aria-pressed="${sitesOpen}"`)}${item('options', TUNE, S.settings)}${donate}</nav>`;
 }
 
 function keyFor(s: Snapshot): string {
   const { state, settings } = s.data;
   // Stored objects come back with their keys in another order: sort them, or the same view would be drawn twice.
   const flat = (o: object) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
-  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.suggestion, leaving, s.data.pieces.length]);
+  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.suggestion, leaving, sitesOpen, siteNote, s.data.pieces.length]);
 }
 
 function render(force = false): void {
@@ -122,7 +141,7 @@ function render(force = false): void {
     document.body.dataset.state = snap.data.state.kind;
     app.innerHTML = shell(snap);
     if (snap.data.state.kind === 'break') markSeen(BREAK_PLACE, snap.data.state.startedAt);
-    app.querySelector<HTMLElement>('.primary')?.focus();
+    app.querySelector<HTMLElement>(sitesOpen ? '#site' : '.primary')?.focus();
   } else {
     tickTimers(app, snap.data.state);
   }
@@ -132,6 +151,8 @@ function accept(next: Snapshot | null): void {
   if (!next) return;
   if (next.data.state.kind !== 'focus') leaving = false;
   snap = next;
+  // A session began somewhere else: the list steps aside.
+  if (isTwoTone(next)) sitesOpen = false;
   render();
 }
 
@@ -139,9 +160,43 @@ async function refresh(): Promise<void> {
   accept(await send({ type: 'getSnapshot' }));
 }
 
+async function saveSites(blockedSites: string[]): Promise<void> {
+  accept(await send({ type: 'saveSettings', settings: { blockedSites } }));
+}
+
+app.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!snap) return;
+  const input = document.getElementById('site') as HTMLInputElement;
+  const { blockedSites } = snap.data.settings;
+  const typed = parseSiteList(input.value);
+  const added = typed.filter((site) => !blockedSites.includes(site));
+  if (!added.length) {
+    document.getElementById('site-note')!.textContent = typed.length ? S.options.siteKnown : S.options.siteInvalid;
+    return;
+  }
+  // The permission has to be asked within the click, and its dialog may close this popup: the list is saved meanwhile.
+  const asked = chrome.permissions.request({ origins: added.flatMap(originsFor) }).catch(() => false);
+  siteNote = S.options.saved;
+  await saveSites([...blockedSites, ...added]);
+  if (!(await asked)) {
+    siteNote = S.options.permissionDenied;
+    render();
+  }
+});
+
 bindActions(app, {
   onSnapshot: accept,
-  onLocal: (action) => {
+  onLocal: (action, el) => {
+    if (action === 'sites') {
+      sitesOpen = !sitesOpen;
+      siteNote = '';
+    }
+    if (action === 'remove-site' && snap) {
+      siteNote = '';
+      void saveSites(snap.data.settings.blockedSites.filter((site) => site !== el.dataset.value));
+      return;
+    }
     if (action === 'leave') leaving = true;
     if (action === 'stay') leaving = false;
     render();

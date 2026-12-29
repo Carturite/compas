@@ -46,7 +46,7 @@ la pantalla, y es el mismo en el popup, en las páginas y en la pantalla. Con un
 siguen llegando a la última escena elegida.
 
 **Tu colección** es un libro con un capítulo por escena. Lo que ya llegó va primero y a color; lo que falta, debajo,
-como siluetas suaves bajo un solo título; y lo nuevo cae en su lugar la primera vez que abres su capítulo. Se abre desde el popup (nunca durante una sesión)
+como siluetas suaves bajo un solo título; y lo nuevo cae en su lugar la primera vez que abres su capítulo. Se abre desde la pieza que llega en el recreo
 o desde ajustes.
 
 - Los personajes nunca se pierden: nada se borra ni hay castigo por cancelar.
@@ -89,7 +89,7 @@ y solo si la persona las enciende (popup, pantalla o ajustes). Entran y salen de
 
 ## Bloqueo inicial
 
-TikTok, Instagram, YouTube y Twitch. La lista se puede editar.
+TikTok, Instagram, YouTube y Twitch. La lista se puede editar en el mismo popup (Bloqueo, con un candado) o en ajustes.
 
 ## Modo estricto (opcional)
 
