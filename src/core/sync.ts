@@ -147,7 +147,7 @@ function spotRow(p: Placement): SpotRow {
   return [x, y, f];
 }
 
-/** Where a spot's placement order goes in the `z` table: piece id and scene id (empty for the garden). */
+/** Where a spot goes in the `z` (placement order) and `k` (size) tables: piece id and scene id (empty for the garden). */
 const zKey = (id: string, scene: unknown) => `${id}@${typeof scene === 'string' ? scene : ''}`;
 
 export function encode(s: Synced): string {
@@ -162,6 +162,10 @@ export function encode(s: Synced): string {
     // Placement order (who is in front at the same depth), only for spots that have one.
     z: Object.fromEntries(
       s.pieces.flatMap((p) => p.spots.flatMap((sp) => (sp.z ? [[zKey(p.id, sp.scene), sp.z]] : []))),
+    ),
+    // Sizes, only for spots that changed theirs.
+    k: Object.fromEntries(
+      s.pieces.flatMap((p) => p.spots.flatMap((sp) => (sp.size ? [[zKey(p.id, sp.scene), sp.size]] : []))),
     ),
     ba: s.boardAt,
   });
@@ -195,7 +199,7 @@ function legacyRow(row: unknown[], kittens: boolean): Record<string, unknown> {
 
 /** Parses what another device wrote. Anything malformed is dropped rather than trusted. */
 export function decode(text: string): Synced | null {
-  let raw: { v?: unknown; s?: unknown; sa?: unknown; h?: unknown; p?: unknown; ba?: unknown; z?: unknown };
+  let raw: { v?: unknown; s?: unknown; sa?: unknown; h?: unknown; p?: unknown; ba?: unknown; z?: unknown; k?: unknown };
   try {
     raw = JSON.parse(text);
   } catch {
@@ -216,6 +220,7 @@ export function decode(text: string): Synced | null {
   }
 
   const order = typeof raw.z === 'object' && raw.z !== null ? (raw.z as Record<string, unknown>) : {};
+  const sizes = typeof raw.k === 'object' && raw.k !== null ? (raw.k as Record<string, unknown>) : {};
   const pieceObjects = (Array.isArray(raw.p) ? (raw.p as unknown[]) : []).map((row) => {
     if (!Array.isArray(row)) return null;
     if (raw.v !== 3) {
@@ -229,6 +234,8 @@ export function decode(text: string): Synced | null {
     for (const spot of spots) {
       const z = order[zKey(String(id), spot.scene)];
       if (typeof z === 'number') spot.z = z;
+      const size = sizes[zKey(String(id), spot.scene)];
+      if (typeof size === 'number') spot.size = size;
     }
     return { id, kind, earnedAt, spots };
   });

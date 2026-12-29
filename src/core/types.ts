@@ -64,6 +64,8 @@ export interface Placement {
   on?: string;
   /** Placement order: higher = placed later. Among pieces at the same depth, the last one placed is drawn in front. */
   z?: number;
+  /** How big it is drawn: 1 (absent) is its own size. It also changes how many cells it takes (`shapeSize`). */
+  size?: number;
 }
 
 /**

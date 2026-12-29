@@ -45,12 +45,24 @@ export function floorsOf(scene: number): readonly FloorData[] {
   return sceneData(scene).floors;
 }
 
-export function shapeSize(kind: PieceKind): { w: number; h: number } {
-  return footprint(kind);
+/** Smallest and biggest a piece can be, next to its own size, and how finely it changes. */
+export const SIZES = { min: 0.6, max: 1.4, step: 0.05 } as const;
+
+/** A size within limits, on a step. Anything that is not a number is the piece's own size. */
+export function sizeOf(size: unknown): number {
+  if (typeof size !== 'number' || !Number.isFinite(size)) return 1;
+  const k = Math.min(SIZES.max, Math.max(SIZES.min, size));
+  return Math.round(Math.round(k / SIZES.step) * SIZES.step * 100) / 100;
+}
+
+/** The cells a piece takes at a size: whole ones, at least one wide, always one row deep. */
+export function shapeSize(kind: PieceKind, size?: number): { w: number; h: number } {
+  const { w, h } = footprint(kind);
+  return { w: Math.max(1, Math.round(w * sizeOf(size))), h };
 }
 
 export function cellsAt(kind: PieceKind, placement: Placement): Cell[] {
-  const { w, h } = footprint(kind);
+  const { w, h } = shapeSize(kind, placement.size);
   const cells: Cell[] = [];
   for (let dy = 0; dy < h; dy++) {
     for (let dx = 0; dx < w; dx++) cells.push([placement.x + dx, placement.y + dy]);
@@ -69,8 +81,7 @@ export const sceneAt = (p: Placement): number => (p.scene === undefined ? GARDEN
 /** A stored spot as the scene shows it: pieces on top of others carry no scene there. */
 function shownSpot(spot: Placement): Placement {
   if (spot.on === undefined) return copy(spot);
-  const out: Placement = { x: 0, y: 0, flip: spot.flip, on: spot.on };
-  if (Number.isInteger(spot.z) && spot.z! > 0) out.z = spot.z;
+  const { scene: _scene, ...out } = copy(spot);
   return out;
 }
 
@@ -171,6 +182,7 @@ const copy = (p: Placement): Placement => {
   const out: Placement =
     p.on !== undefined ? { x: 0, y: 0, flip: p.flip, on: p.on } : placementOf(p.x, p.y, p.flip, floorOf(p), sceneAt(p));
   if (Number.isInteger(p.z) && p.z! > 0) out.z = p.z;
+  if (sizeOf(p.size) !== 1) out.size = sizeOf(p.size);
   return out;
 };
 
@@ -376,6 +388,25 @@ export function placePiece(pieces: Placed[], id: string, placement: Placement): 
   // The piece just placed goes in front of everything at its depth.
   const placed = { ...copy(placement), z: nextZ(pieces) };
   return pieces.map((p) => (p.id === id ? { ...p, placed } : p));
+}
+
+/**
+ * Turns a placed piece to face one way and gives it a size, without moving it: if it now takes more or fewer cells
+ * it stays centred on them (one cell more or less is taken on its right), within its floor. Unchanged if there is no room for it.
+ */
+export function adjustPiece(pieces: Placed[], id: string, flip: boolean, size: number): Placed[] {
+  const piece = pieces.find((p) => p.id === id);
+  const at = piece?.placed;
+  if (!piece || !at) return pieces;
+  const next: Placement = { ...at, flip, size: sizeOf(size) };
+  if (at.on === undefined) {
+    const { w } = shapeSize(piece.kind, next.size);
+    const cols = floorsOf(sceneAt(at))[floorOf(at)]!.cols;
+    const x = at.x + Math.trunc((shapeSize(piece.kind, at.size).w - w) / 2);
+    next.x = Math.max(0, Math.min(cols - w, x));
+  }
+  if (!fits(pieces, piece.kind, next, id)) return pieces;
+  return pieces.map((p) => (p.id === id ? { ...p, placed: copy(next) } : p));
 }
 
 /** Sends a piece back to this scene's tray, with whoever stands on it. */

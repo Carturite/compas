@@ -757,3 +757,32 @@ test('the last piece placed or earned is in front at its depth, and that order t
   const back = decode(encode(toSynced({ ...deviceWith([T0]), pieces })))!.pieces;
   assert.deepEqual(inGarden(back).map((p) => p.placed?.z), [1, 2, 3]);
 });
+
+// ---- Sizes ----
+
+import { adjustPiece, sizeOf } from '../src/core/board.js';
+
+test('a piece can be a little bigger or smaller, and takes the cells of its size', () => {
+  assert.deepEqual([sizeOf(undefined), sizeOf(9), sizeOf(0), sizeOf(1.12), sizeOf('2')], [1, 1.4, 0.6, 1.1, 1]);
+  const view = [piece('a', 'circo-tambor', { x: 3, y: 1, flip: false, z: 2 }), piece('b', '1-09', { x: 5, y: 1, flip: false })];
+  const small = adjustPiece(view, 'a', true, 0.6);
+  assert.deepEqual(small[0]!.placed, { x: 3, y: 1, flip: true, z: 2, size: 0.6 }, 'one cell, still in its place and order');
+  assert.equal(cellsAt('circo-tambor', small[0]!.placed!).length, 1);
+  assert.equal(adjustPiece(view, 'a', false, 1.4), view, 'three cells do not fit beside the kitten');
+  assert.equal(cellsAt('circo-tambor', adjustPiece(view.slice(0, 1), 'a', false, 1.4)[0]!.placed!).length, 3);
+  assert.equal(cellsAt('1-09', adjustPiece(view, 'b', false, 1.4)[1]!.placed!).length, 1, 'a kitten stays in its cell');
+  assert.deepEqual(adjustPiece(small, 'a', false, 1)[0]!.placed!.size, undefined, 'its own size is not stored');
+});
+
+test('a size is kept per scene, on top of others too, and travels between devices', () => {
+  const pieces = owned(
+    piece('d', 'circo-tambor', { x: 3, y: 1, flip: false, size: 1.2 }),
+    piece('b', '1-09', { x: 0, y: 0, flip: false, on: 'd', size: 0.8 }),
+  );
+  const loaded = normalizePieces(pieces);
+  assert.deepEqual(inGarden(loaded).map((p) => p.placed?.size), [1.2, 0.8]);
+  const back = decode(encode(toSynced({ ...deviceWith([T0]), pieces: loaded })))!.pieces;
+  assert.deepEqual(back, loaded);
+  const [bad] = normalizePieces([{ ...pieces[0]!, spots: [{ x: 3, y: 1, flip: false, size: 'grande' }] }]);
+  assert.equal(inGarden([bad!])[0]!.placed!.size, undefined);
+});
