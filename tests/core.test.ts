@@ -553,6 +553,12 @@ test('raised floors hold characters that fit them, and scenery cells hold none',
   assert.ok(fits([], 'circo-tambor', { x: 1, y: 0, flip: false, floor: tarima }), 'the drum fits the platform');
   assert.ok(!fits([], 'circo-tambor', { x: 2, y: 0, flip: false, floor: tarima }), 'but not past its edge');
   assert.ok(!fits([], '1-02', { x: 0, y: 4, flip: false }), 'the bench stands on that lawn cell');
+  assert.ok(!fits([], '1-02', { x: 7, y: 3, flip: false }), 'nor under the edge of the platform');
+  const front = floorsOf(THEATRE).findIndex((f) => f.id === 'proscenio');
+  const at = (x: number) => ({ x, y: 0, flip: false, floor: front, scene: 'teatro' });
+  assert.deepEqual([0, 1, 5, 6].map((x) => fits([], '1-02', at(x))), [false, true, true, false], 'nor behind the music stands');
+  const [moved] = normalizePieces([{ id: 'm', kind: '1-02', earnedAt: 1, spots: [at(0)] }]);
+  assert.ok(moved!.spots.length === 1 && fits([], '1-02', moved!.spots[0]!), 'who was there finds another place');
   assert.ok(!fits([], '1-02', { x: 0, y: 0, flip: false, floor: 99 }));
   const a = piece('a', 'circo-tambor', { x: 0, y: 0, flip: false, floor: tarima });
   assert.ok(fits([a], 'circo-tambor', { x: 0, y: 0, flip: false }), 'same cell numbers on another floor are free');

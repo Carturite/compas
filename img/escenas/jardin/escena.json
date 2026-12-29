@@ -8,7 +8,7 @@
     {"archivo": "gatitos2.png", "celda": 300}
   ],
   "pisos": [
-    {"id": "pasto", "cols": 10, "rows": 5, "esquinas": [[250, 318], [1030, 318], [1250, 700], [30, 700]], "bloqueadas": [[8, 3], [9, 3], [0, 4], [1, 4]]},
+    {"id": "pasto", "cols": 10, "rows": 5, "esquinas": [[250, 318], [1030, 318], [1250, 700], [30, 700]], "bloqueadas": [[7, 3], [8, 3], [9, 3], [0, 4], [1, 4]]},
     {"id": "escenario", "cols": 6, "rows": 2, "esquinas": [[452, 241], [845, 241], [870, 283], [428, 283]], "sobre": "escenario"},
     {"id": "tarima", "cols": 3, "rows": 1, "esquinas": [[944, 502], [1216, 502], [1234, 531], [927, 531]], "sobre": "tarima"},
     {"id": "banco", "cols": 2, "rows": 1, "esquinas": [[46, 572], [282, 572], [284, 598], [44, 598]], "sobre": "banco"},
