@@ -46,7 +46,8 @@ Los fondos se van abriendo con los personajes que ganas (el circo, con 15; el te
 Se acomodan en la misma pantalla, sin otro editor: los arrastras de cuadro en cuadro. El elegido lleva un punto blanco: lo
 agranda y lo achica un poco, y llevado al otro lado lo gira para que mire hacia allá. Ocupa los cuadros que corresponden a su
 tamaño, y siempre puede volver al suyo. "Guardar" lo deja abajo, a mano, en una rueda si son muchos; su × lo devuelve a la
-colección, y + la muestra ahí mismo. Todo queda guardado solo.
+colección. El + abre la colección en un panel a la derecha, separada en Jardín, Circo y Teatro: ahí está todo lo que no se usa en
+ese fondo. Abajo solo queda lo que la persona ya sacó y guardó, como un portapapeles. Todo queda guardado solo.
 
 **Un solo fondo activo.** Los fondos son una lista: primero los de dos colores, que vienen con Compaz, y después las escenas,
 que se van abriendo. Se elige por su imagen en ajustes (los cerrados dicen con cuántos personajes se abren) o por su ícono en

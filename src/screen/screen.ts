@@ -1,6 +1,6 @@
 import {
   clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
-  reshape, toCentre, toFront, type Item, type Point, type Shape,
+  refit, reshape, toCentre, toFront, type Item, type Point, type Shape, type View,
 } from '../core/poster.js';
 import { musicFor } from '../core/music.js';
 import { nextColour, nextPalette } from '../core/palette.js';
@@ -12,7 +12,7 @@ import { canFill, enterFull, isFull, leaveFull } from '../platform/fullscreen.js
 import { send } from '../platform/messaging.js';
 import { hasHiddenPage } from '../platform/music.js';
 import { setMusic } from '../platform/player.js';
-import { loadItems, savePoster } from '../platform/poster.js';
+import { loadItems, loadView, savePoster } from '../platform/poster.js';
 import { markSeen } from '../platform/seen.js';
 import { arrival, BREAK_PLACE } from '../shared/arrival.js';
 import { backgroundToShow } from '../shared/board.js';
@@ -22,6 +22,7 @@ import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
 import * as stage from './pieces.js';
+import { wheelOf } from './wheel.js';
 
 /**
  * The full screen: the background in use, with the clock and the compass wherever each person puts them. Over a scene
@@ -53,6 +54,8 @@ let ground = '';
 let choosing: string | null = null;
 let items: Item[] = [];
 let home: Item[] = [];
+/** As they were left, and on a screen of which shape: another one (full screen) shows them adapted, without changing them. */
+let left: { items: Item[]; view: View } | null = null;
 let snap: Snapshot | null = null;
 let selected: string | null = null;
 /** Where the white point should stay close to: where the figure was last touched. */
@@ -206,16 +209,24 @@ function drawLost(): void {
 
 const groundName = (id: string): string => (isDesign(id) ? S.screen.designs[id] : sceneData(sceneIndex(id)).name);
 
+const turnDesigns = wheelOf($('designs'));
+const turnShelf = wheelOf($('shelf'));
+let pilesKey = '';
 function piles(): void {
   const open = openBackgrounds(snap?.data.pieces ?? [], isDevBuild());
   const dot = (attr: string, text: string, art: string) =>
     `<button type="button" class="dot" ${attr} aria-label="${text}" title="${text}">${art}</button>`;
-  $('designs').innerHTML = open
-    .map(
-      (id) =>
-        dot(`data-ground="${id}" aria-pressed="${id === ground}"`, groundName(id), BACKGROUND_ICONS[id] ?? ''),
-    )
-    .join('') + dot('data-all', S.screen.allHome, BACK);
+  // Drawn only when they change, so the wheel stays where it was turned to.
+  if (pilesKey !== `${ground}|${open.join()}`) {
+    pilesKey = `${ground}|${open.join()}`;
+    const at = $('designs').scrollLeft;
+    $('designs').innerHTML = open
+      .map((id) => dot(`data-ground="${id}" aria-pressed="${id === ground}"`, groundName(id), BACKGROUND_ICONS[id] ?? ''))
+      .join('');
+    $('designs').scrollLeft = at;
+    $('designs').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    turnDesigns();
+  }
   const seen = new Set<string>();
   $('shelf').innerHTML = items
     .filter((i) => i.kept)
@@ -229,6 +240,7 @@ function piles(): void {
       return `<button type="button" class="dot" data-kept="${i.id}" aria-label="${name}" title="${name}">${art}</button>`;
     })
     .join('');
+  turnShelf();
 }
 
 let sayTimer = 0;
@@ -238,9 +250,21 @@ function say(text: string): void {
   sayTimer = window.setTimeout(() => ($('say').textContent = ''), 5000);
 }
 
+/** What a person arranged, as it is now on this screen. */
+function store(): void {
+  if (!ground) return;
+  left = { items, view: view() };
+  savePoster(ground, items, left.view);
+}
+
+/** The figures as they go on a screen of this shape. */
+function refitted(): void {
+  if (left && !dragging && !turning) items = refit(left.items, home, left.view, view(), !isDesign(ground));
+}
+
 /** After any change that stays: store it and put everything in its place. */
 function settle(): void {
-  if (ground) savePoster(ground, items);
+  store();
   draw();
   piles();
   points();
@@ -450,13 +474,12 @@ $('lost').addEventListener('click', (event) => {
 });
 $('designs').addEventListener('click', (event) => {
   const dot = (event.target as HTMLElement).closest<HTMLElement>('.dot');
-  if (!dot) return;
-  if (dot.dataset.ground) void choose(dot.dataset.ground);
-  else {
-    items = home.map((i) => ({ ...i }));
-    selected = null;
-    settle();
-  }
+  if (dot?.dataset.ground) void choose(dot.dataset.ground);
+});
+$('all').addEventListener('click', () => {
+  items = home.map((i) => ({ ...i }));
+  selected = null;
+  settle();
 });
 $('shelf').addEventListener('click', (event) => {
   const id = (event.target as HTMLElement).closest<HTMLElement>('[data-kept]')?.dataset.kept;
@@ -565,6 +588,7 @@ function accept(next: Snapshot | null): void {
   const lock = state.kind === 'focus' || state.kind === 'waiting';
   if (lock && !locked) {
     // Whatever was in hand stays where it was.
+    if (dragging || turning) store();
     clearTimeout(holdTimer);
     fingers.clear();
     dragging = false;
@@ -574,7 +598,6 @@ function accept(next: Snapshot | null): void {
     hint = null;
     canvas.style.cursor = '';
     $('say').textContent = '';
-    if (ground) savePoster(ground, items);
   }
   locked = lock;
   const active = backgroundToShow(next.data).id;
@@ -658,7 +681,7 @@ function wake(): void {
   document.body.classList.remove('quiet');
   clearTimeout(quietTimer);
   quietTimer = window.setTimeout(() => {
-    if (!dragging && !turning && !stage.isBusy()) document.body.classList.add('quiet');
+    if (!dragging && !turning && !stage.isBusy() && !stage.isOpen()) document.body.classList.add('quiet');
   }, QUIET_MS);
 }
 addEventListener('pointermove', wake);
@@ -678,12 +701,16 @@ function show(next: string): void {
   ground = next;
   home = homeOf(ground);
   items = loadItems(ground);
+  left = { items, view: loadView(ground) ?? view() };
+  refitted();
   stage.show(sceneIndex(ground), snap?.data.pieces ?? []);
   canvas.setAttribute('aria-label', isDesign(ground) ? S.screen.label : S.screen.labelScene);
   selected = null;
   $('say').textContent = '';
   if (snap) paletteDot(snap);
-  settle();
+  draw();
+  piles();
+  points();
 }
 
 let lines = '';
@@ -708,11 +735,16 @@ grip.title = S.screen.grip;
 homeDot.innerHTML = BACK;
 homeDot.setAttribute('aria-label', S.screen.home);
 homeDot.title = S.screen.home;
+$('all').innerHTML = BACK;
+$('all').title = S.screen.allHome;
+$('all').setAttribute('aria-label', S.screen.allHome);
 keepDot.innerHTML = BOOK;
 keepDot.setAttribute('aria-label', S.screen.keep);
 keepDot.title = S.screen.keep;
 
 addEventListener('resize', () => {
+  refitted();
+  if (selected) touched = pivotOf(clusterOf(items, selected));
   draw();
   points();
 });

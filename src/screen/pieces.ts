@@ -2,21 +2,22 @@ import {
   adjustPiece, fits, floorOf, floorsOf, holds, layoutOf, placementOf, placePiece, placesFor, roomFor, sceneOfPiece, shapeSize,
   sizeOf, SIZES, stepPiece, unplacePiece, viewOf,
 } from '../core/board.js';
-import { castName, homeOf, isObject, layerOf, sceneData } from '../core/scenes.js';
+import { castName, homeOf, isObject, layerOf, sceneData, SCENES } from '../core/scenes.js';
 import type { Piece, Placed, Placement } from '../core/types.js';
 import { send } from '../platform/messaging.js';
 import { loadShelf, saveShelf } from '../platform/shelf.js';
 import { mountBackground, pieceThumb } from '../shared/board.js';
-import { BACK, BOOK, CLOSE, PLUS } from '../shared/icons.js';
+import { BACK, BACKGROUND_ICONS, BOOK, CLOSE, PLUS } from '../shared/icons.js';
 import { projection } from '../shared/scene.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
+import { wheelOf } from './wheel.js';
 
 /**
  * The pieces of a scene, moved right on the screen like the figures of the designs, but from cell to cell. The chosen
  * one has the same white points: one that resizes it and turns it to face the other way, back to its own size, and
- * put away. What is put away waits at the bottom, in a wheel; its × sends it back to the collection, and + shows the
- * collection in that same wheel. Every change is stored a moment later: there is nothing to confirm.
+ * put away. What is put away waits at the bottom, in a wheel; its × sends it back to the collection, which + opens in
+ * a panel on the right: there is everything that is neither in this scene nor at the bottom. Every change is stored a moment later: there is nothing to confirm.
  * The canvas of the figures is on top, so screen.ts receives the pointer and passes here what is not for a figure.
  */
 
@@ -32,6 +33,10 @@ type Hand = {
   dy: number;
   /** Where it would land; the last good one stays while the pointer is over no cell. */
   target: Placement | null;
+  /** Whether it was in the scene, at the bottom or in the collection. */
+  from: 'scene' | 'wheel' | 'collection';
+  /** Over the panel of the collection: letting go there puts it back. */
+  back: boolean;
 };
 type Turning = { x: number; y: number; from: Placed[]; cx: number; cy: number; far: number; right: boolean };
 
@@ -43,6 +48,8 @@ const homeDot = $<HTMLButtonElement>('piece-home');
 const keepDot = $<HTMLButtonElement>('piece-keep');
 const wheel = $('wheel');
 const more = $<HTMLButtonElement>('more');
+const drawer = $('drawer');
+const turnWheel = wheelOf(wheel);
 
 /** Pixels: a press that drifts less is a click; from the drawing to its white point; what the bottom row takes. And how long to wait to store a change: browser sync allows some 120 writes a minute. */
 const STILL = 6;
@@ -59,8 +66,8 @@ let hand: Hand | null = null;
 let turning: Turning | null = null;
 /** On which side of the piece its white point is. */
 let right = true;
-/** The wheel shows the collection instead of what was put away. */
-let browsing = false;
+/** The panel of the collection is open. */
+let open = false;
 let locked = false;
 let timer = 0;
 let saving = 0;
@@ -75,6 +82,7 @@ const carrying = () => (hand?.moved ? hand : null);
 
 export const hasChosen = (): boolean => chosenId !== null;
 export const isBusy = (): boolean => hand !== null || turning !== null;
+export const isOpen = (): boolean => open;
 /** Who is chosen, to say it aloud. */
 export function chosenName(): { id: string; name: string } | null {
   const piece = chosen();
@@ -93,6 +101,7 @@ function draw(): void {
   const held = carrying();
   const piece = held && pieces.find((p) => p.id === held.id);
   document.body.classList.toggle('carrying', Boolean(piece));
+  drawer.classList.toggle('receives', Boolean(held?.back));
   if (!held || !piece) mountBackground(pieces, { scene });
   else {
     const at = held.target;
@@ -122,7 +131,7 @@ export function drawPoints(): void {
   pointsBox.hidden = !box;
   if (!box || !piece?.placed) return;
   const own = !piece.placed.flip && sizeOf(piece.placed.size) === 1;
-  const x = turning?.x ?? clamp(right ? box.right + OFF : box.left - OFF, 20, innerWidth - 20);
+  const x = turning?.x ?? clamp(right ? box.right + OFF : box.left - OFF, 20, innerWidth - 20 - (open ? drawer.offsetWidth : 0));
   // Its companions go below it, so they never cover the piece; all of them above the bottom row.
   const y = turning?.y ?? clamp(box.top + box.height * 0.3, 20, innerHeight - PILE - 20 - (own ? 32 : 64));
   const put = (el: HTMLElement, top: number) => {
@@ -136,52 +145,79 @@ export function drawPoints(): void {
   put(keepDot, y + (own ? 32 : 64));
 }
 
-// ---- The wheel ----
+// ---- What is out of the scene: the wheel and the collection ----
 
-/** What the wheel holds: what was put away, or the collection, with the pieces drawn for this scene first. */
-function held(): Placed[] {
-  if (!browsing) return shelf.flatMap((id) => pieces.find((p) => p.id === id && !p.placed) ?? []);
-  const own = (p: Placed) => (homeOf(p.kind) === scene ? 0 : 1);
-  return pieces.filter((p) => !p.placed && !shelf.includes(p.id)).sort((a, b) => own(a) - own(b));
+const atBottom = (): Placed[] => shelf.flatMap((id) => pieces.find((p) => p.id === id && !p.placed) ?? []);
+const inCollection = (): Placed[] => pieces.filter((p) => !p.placed && !shelf.includes(p.id));
+
+function item({ id, kind }: Placed, first: boolean, shut: boolean): string {
+  const name = castName(kind);
+  const back = S.pieces.giveBack(name);
+  return `<span class="held"><button type="button" class="dot" data-held="${id}" tabindex="${first ? 0 : -1}" aria-label="${S.pieces.putIn(name)}" title="${name}">${pieceThumb(kind)}</button>${
+    shut ? `<button type="button" class="shut" data-shut="${id}" tabindex="-1" aria-label="${back}" title="${back}">${CLOSE}</button>` : ''
+  }</span>`;
+}
+
+const focusIn = (list: Element | null | undefined, i: number) => list?.children[i]?.querySelector<HTMLElement>('.dot') ?? null;
+
+/** Draws again a list whose pieces changed, keeping where it was turned to and where the keyboard was. */
+function redraw(box: HTMLElement, scroller: HTMLElement, html: string): void {
+  const [x, y] = [scroller.scrollLeft, scroller.scrollTop];
+  const held = box.contains(document.activeElement) ? document.activeElement!.closest('.held') : null;
+  const list = held?.parentElement;
+  const at = held && list ? [...list.children].indexOf(held) : -1;
+  const place = list?.id;
+  box.innerHTML = html;
+  scroller.scrollLeft = x;
+  scroller.scrollTop = y;
+  if (at < 0) return;
+  const now = place ? document.getElementById(place) : null;
+  (focusIn(now, Math.min(at, (now?.children.length ?? 0) - 1)) ?? more).focus({ preventScroll: true });
 }
 
 let wheelKey = '';
-function drawWheel(): void {
+let drawerKey = '';
+function drawOut(): void {
   more.hidden = scene < 0;
   wheel.hidden = scene < 0;
+  const showing = open && scene >= 0;
+  const opens = showing && drawer.hidden;
+  drawer.hidden = !showing;
+  document.body.classList.toggle('collection', showing);
+  more.setAttribute('aria-pressed', String(showing));
+  more.setAttribute('aria-expanded', String(showing));
   if (scene < 0) return;
-  more.setAttribute('aria-pressed', String(browsing));
-  const list = held();
-  const key = `${scene}|${browsing}|${list.map((p) => p.id).join()}`;
-  if (key === wheelKey) return;
-  // Another list starts at its beginning; the same one stays where it was.
-  const same = wheelKey.startsWith(`${scene}|${browsing}|`);
-  const at = same ? wheel.scrollLeft : 0;
-  const focus = [...wheel.children].indexOf(document.activeElement?.closest('.held') as Element);
-  wheelKey = key;
-  wheel.innerHTML = list
-    .map(({ id, kind }, i) => {
-      const name = castName(kind);
-      const shut = `<button type="button" class="shut" data-shut="${id}" tabindex="-1" aria-label="${S.pieces.giveBack(name)}" title="${S.pieces.giveBack(name)}">${CLOSE}</button>`;
-      return `<span class="held"><button type="button" class="dot" data-held="${id}" tabindex="${i ? -1 : 0}" aria-label="${S.pieces.putIn(name)}" title="${name}">${pieceThumb(kind)}</button>${browsing ? '' : shut}</span>`;
-    })
-    .join('');
-  wheel.scrollLeft = at;
-  if (focus >= 0) (focusItem(Math.min(focus, list.length - 1)) ?? more).focus();
-  turnWheel();
+
+  const below = atBottom();
+  const key = [scene, ...below.map((p) => p.id)].join();
+  if (key !== wheelKey) {
+    wheelKey = key;
+    redraw(wheel, wheel, below.map((p, i) => item(p, !i, true)).join(''));
+    turnWheel();
+  }
+  if (!showing) return;
+
+  const rest = inCollection();
+  const all = rest.map((p) => p.id).join();
+  if (all !== drawerKey) {
+    drawerKey = all;
+    const html = SCENES.map(({ id, name }, s) => {
+      const own = rest.filter((p) => homeOf(p.kind) === s);
+      const list = own.length
+        ? `<div class="pieces" id="de-${id}" role="group" aria-label="${name}">${own.map((p, i) => item(p, !i, false)).join('')}</div>`
+        : `<p class="small muted">${S.pieces.noneLeft}</p>`;
+      return `<section data-world="${id}"><h3><span class="dot face" aria-hidden="true">${BACKGROUND_ICONS[id] ?? ''}</span>${name}</h3>${list}</section>`;
+    });
+    redraw($('collection'), drawer, html.join(''));
+  }
+  // It opens at the pieces drawn for this scene.
+  if (opens) drawer.querySelector(`[data-world="${sceneData(scene).id}"]`)?.scrollIntoView({ block: 'start' });
 }
 
-const focusItem = (i: number) => wheel.children[i]?.querySelector<HTMLElement>('.dot') ?? null;
-
-/** With more than fit, it looks like a wheel: smaller and lower towards its sides. */
-function turnWheel(): void {
-  const turns = wheel.scrollWidth > wheel.clientWidth + 1;
-  wheel.classList.toggle('turns', turns);
-  const half = wheel.clientWidth / 2;
-  const middle = wheel.scrollLeft + half;
-  const items = [...wheel.children] as HTMLElement[];
-  const far = items.map((el) => (turns ? clamp((el.offsetLeft + el.offsetWidth / 2 - middle) / half, -1, 1) ** 2 : 0));
-  items.forEach((el, i) => (el.style.transform = far[i] ? `translateY(${(far[i]! * 8).toFixed(1)}px) scale(${(1 - far[i]! * 0.4).toFixed(3)})` : ''));
+function setOpen(next: boolean): void {
+  open = next;
+  drawOut();
+  drawPoints();
 }
 
 // ---- Changes ----
@@ -194,7 +230,7 @@ function change(next: Placed[]): void {
   clearTimeout(timer);
   timer = window.setTimeout(() => void flush(), SAVE_MS);
   draw();
-  drawWheel();
+  drawOut();
 }
 
 function setShelf(ids: string[]): void {
@@ -242,7 +278,6 @@ function takeAway(id: string, toShelf: boolean): void {
   if (!gone.length) return;
   if (toShelf) {
     setShelf([...gone, ...shelf]);
-    browsing = false;
   }
   chosenId = null;
   change(next);
@@ -344,7 +379,7 @@ function targetOf(event: MouseEvent, piece: Placed, from: Hand): Placement | nul
   return { ...placementOf(x, clamp(cell.y, 0, rows - h), flip, cell.floor, scene), size };
 }
 
-function take(event: PointerEvent, id: string): Hand {
+function take(event: PointerEvent, id: string, from: Hand['from']): Hand {
   const at = pieces.find((p) => p.id === id)?.placed;
   const p = toPicture(event.clientX, event.clientY);
   let [dx, dy] = [0, 0];
@@ -354,7 +389,7 @@ function take(event: PointerEvent, id: string): Hand {
     const [x, y] = projection(scene).floors[floorOf(at)]!.toPicture(at.x + Math.floor((w - 1) / 2) + 0.5, at.y + 0.5);
     [dx, dy] = [x - p.x, y - p.y];
   }
-  return { id, pointer: event.pointerId, x: event.clientX, y: event.clientY, moved: false, dx, dy, target: null };
+  return { id, pointer: event.pointerId, x: event.clientX, y: event.clientY, moved: false, dx, dy, target: null, from, back: false };
 }
 
 /** Takes the piece under the pointer. False when there is none. */
@@ -363,7 +398,7 @@ export function down(event: PointerEvent): boolean {
   if (event.button !== 0) return false;
   const id = pieceUnder(event);
   if (!id) return false;
-  hand = take(event, id);
+  hand = take(event, id, 'scene');
   choose(id);
   return true;
 }
@@ -374,16 +409,23 @@ export function moveHand(event: PointerEvent): void {
   const piece = pieces.find((p) => p.id === hand!.id);
   if (!piece) return;
   hand.moved = true;
-  hand.target = targetOf(event, piece, hand);
+  hand.back = open && event.clientX > drawer.getBoundingClientRect().left;
+  // Out of the scene there is no place for it: it stays where it was, or goes back to the collection.
+  const out = hand.back || (hand.from !== 'scene' && event.clientY > innerHeight - PILE);
+  hand.target = out ? null : targetOf(event, piece, hand);
   draw();
 }
 
 /** Lets it go where it is shown. Without a place for it, it stays where it was. */
 export function up(event: PointerEvent): void {
   if (!hand || event.pointerId !== hand.pointer) return;
-  const { id, moved, target } = hand;
+  const { id, moved, target, from, back } = hand;
   hand = null;
-  if (moved && target && event.type !== 'pointercancel') put(id, target, S.pieces.noFit);
+  if (moved && back && event.type !== 'pointercancel') {
+    if (from === 'scene') takeAway(id, false);
+    else if (from === 'wheel') giveBack(id);
+    draw();
+  } else if (moved && target && event.type !== 'pointercancel') put(id, target, S.pieces.noFit);
   else draw();
   caughtUp();
 }
@@ -437,92 +479,84 @@ keepDot.addEventListener('click', () => {
   if (chosenId) takeAway(chosenId, true);
 });
 
-// ---- From the wheel to the scene, and back to the collection ----
+// ---- Into the scene, and back to the collection ----
 
 /** A click right after a drag is the end of that drag. */
 let dragged = false;
-wheel.addEventListener('pointerdown', (event) => {
-  const el = (event.target as HTMLElement).closest<HTMLElement>('[data-held]');
-  dragged = false;
-  if (!el || event.button !== 0 || hand) return;
-  hand = take(event, el.dataset.held!);
-});
-wheel.addEventListener('pointermove', (event) => {
-  if (!hand || event.pointerId !== hand.pointer) return;
-  if (!hand.moved) {
-    // With a finger, sideways turns the wheel and upwards takes the piece out.
-    const [dx, dy] = [event.clientX - hand.x, event.clientY - hand.y];
-    if (event.pointerType === 'touch' && (dy > -STILL || Math.abs(dx) > Math.abs(dy))) return;
-    if (Math.hypot(dx, dy) <= STILL) return;
-    (event.target as HTMLElement).setPointerCapture(event.pointerId);
-    dragged = true;
-    choose(null);
-  }
-  moveHand(event);
-  // Back over the bottom row: let go there and it stays there.
-  if (hand && event.clientY > wheel.getBoundingClientRect().top) {
-    hand.target = null;
-    draw();
-  }
-});
-wheel.addEventListener('pointerup', up);
-wheel.addEventListener('pointercancel', up);
+
+/** Pieces are taken from the wheel upwards, and from the panel sideways: with a finger, the other way scrolls. */
+function source(box: HTMLElement, from: 'wheel' | 'collection'): void {
+  box.addEventListener('pointerdown', (event) => {
+    const el = (event.target as HTMLElement).closest<HTMLElement>('[data-held]');
+    dragged = false;
+    if (el && event.button === 0 && !hand) hand = take(event, el.dataset.held!, from);
+  });
+  box.addEventListener('pointermove', (event) => {
+    if (!hand || event.pointerId !== hand.pointer) return;
+    if (!hand.moved) {
+      const [dx, dy] = [event.clientX - hand.x, event.clientY - hand.y];
+      const [out, along] = from === 'wheel' ? [-dy, dx] : [-dx, dy];
+      if (event.pointerType === 'touch' && (out < STILL || Math.abs(along) > out)) return;
+      if (Math.hypot(dx, dy) <= STILL) return;
+      (event.target as HTMLElement).setPointerCapture(event.pointerId);
+      dragged = true;
+      choose(null);
+    }
+    moveHand(event);
+  });
+  box.addEventListener('pointerup', up);
+  box.addEventListener('pointercancel', up);
+  box.addEventListener('click', (event) => {
+    if (dragged) return;
+    const el = (event.target as HTMLElement).closest<HTMLElement>('[data-held], [data-shut]');
+    if (!el) return;
+    const { held: id, shut } = el.dataset;
+    if (shut) giveBack(shut);
+    const piece = pieces.find((p) => p.id === id);
+    if (piece && put(piece.id, roomFor(pieces, piece.kind, scene), S.pieces.full)) on.say(S.pieces.placed);
+  });
+  box.addEventListener('keydown', (event) => {
+    const one = (event.target as HTMLElement).closest('.held');
+    const list = one?.parentElement;
+    if (!one || !list) return;
+    const at = [...list.children].indexOf(one);
+    const way = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (way) {
+      const next = focusIn(list, clamp(at + way, 0, list.children.length - 1));
+      [...list.children].forEach((_, i) => (focusIn(list, i)!.tabIndex = -1));
+      if (next) next.tabIndex = 0;
+      next?.focus();
+    } else if ((event.key === 'Delete' || event.key === 'Backspace') && from === 'wheel') {
+      const id = focusIn(list, at)?.dataset.held;
+      if (id) giveBack(id);
+    } else return;
+    event.preventDefault();
+  });
+}
+source(wheel, 'wheel');
+source($('collection'), 'collection');
 // A press that leaves without dragging is nothing.
 addEventListener('pointerup', (event: PointerEvent) => {
   if (hand && !hand.moved && event.pointerId === hand.pointer) hand = null;
 });
 
-wheel.addEventListener('click', (event) => {
-  if (dragged) return;
-  const el = (event.target as HTMLElement).closest<HTMLElement>('[data-held], [data-shut]');
-  if (!el) return;
-  const { held: id, shut } = el.dataset;
-  if (shut) giveBack(shut);
-  else if (id) {
-    const piece = pieces.find((p) => p.id === id);
-    if (piece && put(id, roomFor(pieces, piece.kind, scene), S.pieces.full)) on.say(S.pieces.placed);
-  }
-});
-
 function giveBack(id: string): void {
   setShelf(shelf.filter((other) => other !== id));
-  drawWheel();
+  drawOut();
   on.say(S.pieces.returned);
 }
 
-wheel.addEventListener('keydown', (event) => {
-  const items = [...wheel.children];
-  const at = items.indexOf((event.target as HTMLElement).closest('.held')!);
-  const way = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-  if (way) {
-    const next = focusItem(clamp(at + way, 0, items.length - 1));
-    items.forEach((_, i) => (focusItem(i)!.tabIndex = -1));
-    if (next) next.tabIndex = 0;
-    next?.focus();
-  } else if ((event.key === 'Delete' || event.key === 'Backspace') && !browsing) {
-    const id = focusItem(at)?.dataset.held;
-    if (id) giveBack(id);
-  } else return;
-  event.preventDefault();
+more.addEventListener('click', () => setOpen(!open));
+$('shut-drawer').addEventListener('click', () => {
+  setOpen(false);
+  more.focus();
 });
-wheel.addEventListener('scroll', turnWheel, { passive: true });
-wheel.addEventListener(
-  'wheel',
-  (event) => {
-    event.preventDefault();
-    wheel.scrollLeft += Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-  },
-  { passive: false },
-);
-more.addEventListener('click', () => {
-  browsing = !browsing;
-  drawWheel();
-  if (browsing) on.say(held().length ? S.pieces.browse : S.pieces.allOut);
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !open || isBusy()) return;
+  setOpen(false);
+  if (!document.activeElement || document.activeElement === document.body) more.focus();
 });
-addEventListener('resize', () => {
-  drawPoints();
-  turnWheel();
-});
+addEventListener('resize', drawPoints);
 
 // ---- Life ----
 
@@ -532,12 +566,15 @@ export function setup(handlers: typeof on): void {
     [grip, '', S.pieces.grip],
     [homeDot, BACK, S.pieces.ownSize],
     [keepDot, BOOK, S.screen.keep],
-    [more, PLUS, S.pieces.more],
+    [more, PLUS, S.collection.title],
+    [$<HTMLButtonElement>('shut-drawer'), CLOSE, S.pieces.shut],
   ] as const) {
     dot.innerHTML = art;
     dot.title = text;
     dot.setAttribute('aria-label', text);
   }
+  $('drawer-title').textContent = S.collection.title;
+  drawer.setAttribute('aria-labelledby', 'drawer-title');
 }
 
 /** Another background: a scene, or -1 for a two-colour design. What was moved in the last one is stored first. */
@@ -545,13 +582,13 @@ export function show(next: number, all: readonly Piece[]): void {
   void flush();
   hand = turning = null;
   chosenId = null;
-  browsing = false;
   scene = next;
+  if (scene < 0) open = false;
   pieces = scene < 0 ? [] : viewOf(all, scene);
   shelf = scene < 0 ? [] : loadShelf(sceneData(scene).id);
   draw();
   drawPoints();
-  drawWheel();
+  drawOut();
 }
 
 /** News from the background. What is being moved here goes first: its answer will bring the rest. */
@@ -559,15 +596,17 @@ export function update(all: readonly Piece[], lock: boolean): void {
   if (lock && !locked) {
     hand = turning = null;
     chosenId = null;
+    open = false;
     void flush();
   }
   locked = lock;
   if (isBusy() || timer || saving) {
     missed = true;
-    return draw();
+    draw();
+    return drawOut();
   }
   if (scene >= 0) pieces = viewOf(all, scene);
   if (chosenId && !chosen()?.placed) chosenId = null;
   draw();
-  drawWheel();
+  drawOut();
 }

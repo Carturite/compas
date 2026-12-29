@@ -147,9 +147,12 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   si no cabe (filtro SVG, sin animación); sigue resaltada aunque el puntero se corra un poco. La elegida lleva los puntos blancos.
   Teclado: Enter recorre figuras y piezas, flechas (`stepPiece` salta las ocupadas), + − 0, R voltear, P otro lugar (`placesFor`),
   S guardar abajo, Supr a la colección, Esc.
-- **La rueda:** abajo, las piezas guardadas de cada escena (`platform/shelf.ts`, `localStorage`, por equipo); lo que no está en la
-  escena ni ahí está en la colección, así nada se pierde. Con + la rueda muestra la colección, hasta que la fase 4 traiga su
-  panel. Un toque pone la pieza cerca del centro, sin tapar a otras (`roomFor`); también se arrastra.
+- **Abajo y en el panel:** abajo, las piezas guardadas de cada escena (`platform/shelf.ts`, `localStorage`, por equipo). Todo lo
+  demás que no está en la escena está en la colección, el panel que abre + (`#drawer`), así nada se pierde. Al abrirse, los
+  controles de abajo se corren (`--side`). Un toque pone la pieza cerca del centro, sin tapar a otras (`roomFor`); también se
+  arrastra, y soltar una pieza en el panel la devuelve.
+- **Rueda** (`screen/wheel.ts`): las filas de abajo, a ambos lados. Si no caben, giran en línea recta y se achican hacia el lado
+  por donde salen; nada se desvanece.
 - **Guardado:** no hay que confirmar. Cada cambio manda la disposición de esa escena al background (`saveBoard`), que la valida
   entera con `core/` (o no aplica nada); su respuesta es la que queda. Lo que llega mientras se mueve una pieza espera a que se suelte.
 - **Libro de la colección** (`collection/`): lee `chapterOf` (cada pieza de una escena, cuántas hay y desde cuándo). Solo se mira;
@@ -172,6 +175,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   cambia el dibujo; la última tocada queda adelante solo para tomarla primero.
 - **Punto blanco** (`gripAt`): al lado del borde más cercano a donde se tomó la figura, siempre dentro de la pantalla.
 - **Guardado:** `localStorage`, por equipo y por fondo (`platform/poster.ts`); no se sincroniza, cada pantalla es distinta.
+  Se recuerda también la forma de la pantalla donde se acomodó: en otra (la completa), `refit` lo muestra adaptado sin cambiar lo
+  guardado. Sobre una escena, cada cosa sigue en su esquina; en un diseño solo entra lo que quedaría cortado.
 - Sin animación continua: solo se redibuja al tocar algo o cuando cambia el minuto.
 - **Modo enfoque:** la página usa los mismos mensajes que el popup (`bindActions`, `leavingPanel`). La pantalla completa
   (`platform/fullscreen.ts`) se pide dentro del mismo clic, como exige el navegador; por eso no se puede abrir ya completa

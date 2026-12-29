@@ -18,7 +18,10 @@
       <button type="button" class="dot" id="home"></button>
       <button type="button" class="dot" id="keep"></button>
     </div>
-    <div id="designs" class="side" role="group"></div>
+    <div id="places" class="side">
+      <div id="designs" role="group"></div>
+      <button type="button" class="dot" id="all"></button>
+    </div>
     <div id="piece-points" hidden>
       <button type="button" class="dot" id="piece-grip"></button>
       <button type="button" class="dot" id="piece-home"></button>
@@ -34,6 +37,10 @@
       <div id="row"><span id="main"></span><button type="button" class="dot big" id="sound" data-action="music"></button><button type="button" class="dot big" id="palette" data-action="palette"></button><button type="button" class="dot big" id="full"></button></div>
     </div>
     <p id="say" role="status"></p>
+    <aside id="drawer" hidden>
+      <header><h2 id="drawer-title" class="title"></h2><button type="button" class="dot big" id="shut-drawer"></button></header>
+      <div id="collection"></div>
+    </aside>
     <script type="module" src="screen.js"></script>
   </body>
 </html>

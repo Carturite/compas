@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   clusterOf, contains, detach, DESIGNS, fromSaved, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, loopsOf, move,
-  pivotOf, reshape, toCentre, toFront, toSaved, type Item, type Point,
+  pivotOf, refit, reshape, toCentre, toFront, toSaved, type Item, type Point,
 } from '../src/core/poster.js';
 
 const VIEW = { w: 800, h: 500 };
@@ -137,4 +137,27 @@ test('a composition survives saving; broken data goes back to the start', () => 
   assert.deepEqual(fromSaved(JSON.parse(JSON.stringify(toSaved(items))), home), items);
   assert.deepEqual(fromSaved('x', home), home);
   assert.deepEqual(get(fromSaved([{ id: 'hora', x: null, y: 1, r: 0, s: 1 }], home), 'hora'), get(home, 'hora'));
+});
+
+test('on a screen of another shape nothing that was in sight gets cut, and coming back leaves it as it was', () => {
+  const wide = { w: 1028, h: 500 };
+  const full = { w: 800, h: 500 };
+  const home = homeOf('jardin');
+  const corner = move(home, 'hora', -340, 20);
+  const reach = (items: Item[]) => Math.min(...loopsOf(get(items, 'hora')).flat().map(([x]) => x));
+  assert.ok(reach(corner) < -full.w, 'as it was, the full screen would cut it');
+  const there = refit(corner, home, wide, full, true);
+  assert.ok(reach(there) >= -full.w && reach(there) < -full.w + 40, `still in its corner: ${reach(there)}`);
+  close(get(refit(there, home, full, wide, true), 'hora').x, get(corner, 'hora').x);
+  assert.deepEqual(clusterOf(there, 'aro'), clusterOf(home, 'aro'), 'what is at home stays there');
+  // Its box is wider than the numbers: a corner a bit over the edge is a corner too.
+  const over = refit(move(home, 'hora', -388, 0), home, wide, full, true);
+  close(reach(over) + full.w, reach(move(home, 'hora', -388, 0)) + wide.w);
+  // In a design figures touch each other: only what would be cut moves, and what never ends does not.
+  const start = homeOf('circulos');
+  const bit = move(start, 'hora', -100, 0);
+  assert.deepEqual(refit(bit, start, wide, full, false), bit);
+  assert.ok(reach(refit(move(start, 'hora', -340, 0), start, wide, full, false)) >= -full.w);
+  const bands = move(homeOf('franjas'), 'franja1', 300, 0);
+  assert.deepEqual(refit(bands, homeOf('franjas'), wide, full, false), bands);
 });

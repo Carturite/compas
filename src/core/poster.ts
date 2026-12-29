@@ -336,6 +336,38 @@ export function isSeen(cluster: readonly Item[], v: View, margin: number): boole
   return cluster.some((i) => contains(i, [0, 0]));
 }
 
+/**
+ * The same composition on a screen of another shape. What a person left in sight stays so: over a scene
+ * (`loose`) at the same distance from the edges in proportion, so a corner is still that corner; in a design, where
+ * figures touch each other, only what would be cut comes in. What is at home, or beyond the edges on purpose, does not move.
+ */
+export function refit(items: readonly Item[], home: readonly Item[], from: View, to: View, loose: boolean): Item[] {
+  let out = [...items];
+  const done = new Set<string>();
+  for (const { id } of items) {
+    if (done.has(id)) continue;
+    const cluster = clusterOf(items, id);
+    cluster.forEach((i) => done.add(i.id));
+    if (cluster.some((i) => i.shape === 'band' || i.shape === 'ray') || isHome(items, id, home)) continue;
+    const points = cluster.flatMap(loopsOf).flat();
+    const span = (n: 0 | 1) => {
+      const all = points.map((p) => p[n]);
+      const [low, high] = [Math.min(...all), Math.max(...all)];
+      return { at: (low + high) / 2, half: (high - low) / 2 };
+    };
+    const [x, y] = [span(0), span(1)];
+    if (Math.abs(x.at) >= from.w || Math.abs(y.at) >= from.h) continue;
+    // What already went over the edge a little keeps doing it, by the same amount.
+    x.half = Math.min(x.half, from.w - Math.abs(x.at));
+    y.half = Math.min(y.half, from.h - Math.abs(y.at));
+    if (!loose && Math.abs(x.at) + x.half <= to.w && Math.abs(y.at) + y.half <= to.h) continue;
+    const shift = ({ at, half }: { at: number; half: number }, a: number, b: number) =>
+      a - half > 1 ? at * (Math.max(0, b - half) / (a - half)) - at : 0;
+    out = move(out, id, shift(x, from.w, to.w), shift(y, from.h, to.h));
+  }
+  return out;
+}
+
 // ---- Saving ----
 
 /** What is stored of one design: only what can change, in drawing order. */

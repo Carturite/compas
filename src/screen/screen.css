@@ -8,45 +8,76 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 #around, #lost { position: fixed; left: 0; top: 0; z-index: 2; }
 #around .dot, #lost .dot { margin: -20px 0 0 -20px; }
 
-/* Designs on the left, what was put away on the right: both pile up sideways. */
-.side { position: fixed; bottom: 14px; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; max-width: calc(50vw - 170px); }
-#designs { left: 14px; }
-#hand { right: 14px; flex-wrap: nowrap; align-items: flex-end; }
-#shelf { display: flex; flex-direction: row-reverse; gap: 4px; }
-#shelf:empty { display: none; }
-#shelf, #more { flex: none; }
-.side .dot { position: relative; width: 44px; height: 44px; }
-.side .dot::before { inset: 5px; }
-.side .dot svg { width: 20px; height: 20px; }
+/* Backgrounds on the left, what was put away on the right. The panel of the collection (--side) makes everyone move over. */
+body { --side: 0px; }
+.side { position: fixed; bottom: 14px; z-index: 2; display: flex; align-items: flex-end; gap: 4px; max-width: calc((100vw - var(--side)) / 2 - 170px); }
+#places { left: 14px; }
+#hand { right: calc(14px + var(--side)); }
+.side > .dot { flex: none; }
 
-/* The pieces put away: a row, or a wheel to turn when they do not fit. Room above for what rises. */
-#wheel {
+/* A row, or a wheel to turn when they do not fit (wheel.ts). Room above for what rises. */
+.wheel {
   position: relative;
   display: flex;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
   margin-top: -14px;
-  padding: 14px 2px 0;
+  padding-top: 14px;
   overflow: auto hidden;
   overscroll-behavior: contain;
   touch-action: pan-x;
   scrollbar-width: none;
+  scroll-padding: 0 60px;
 }
-#wheel[hidden], #more[hidden] { display: none; }
-#wheel.turns {
-  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-  mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-}
-.held { position: relative; flex: none; width: 48px; height: 48px; transform-origin: 50% 100%; }
-.held .dot { width: 48px; height: 48px; touch-action: pan-x; cursor: grab; }
+.wheel > * { flex: none; }
+.wheel .dot { touch-action: pan-x; }
+.wheel:empty, .wheel[hidden], #more[hidden] { display: none; }
+.side .dot { position: relative; width: 44px; height: 44px; }
+.side .dot::before { inset: 5px; }
+.side .dot svg { width: 20px; height: 20px; }
+
+/* A piece out of the scene: in the wheel, or in the collection. */
+.held { position: relative; flex: none; width: 48px; height: 48px; }
+.held .dot { position: relative; width: 100%; height: 100%; cursor: grab; }
 .held .dot::before { inset: 3px; }
-.held .mini { position: relative; width: 30px; height: 30px; object-fit: contain; image-rendering: pixelated; transition: transform 150ms var(--ease); }
+.held .mini { position: absolute; inset: 19%; width: 62%; height: 62%; object-fit: contain; image-rendering: pixelated; transition: transform 150ms var(--ease); }
 .held .dot:focus-visible .mini { transform: translateY(-4px) scale(1.12); }
 @media (hover: hover) { .held .dot:hover .mini { transform: translateY(-4px) scale(1.12); } }
 /* Small to look at, comfortable to touch. */
 .shut { position: absolute; right: -3px; top: -7px; width: 24px; height: 24px; padding: 4px; background: transparent; color: var(--dot); }
 .shut .icon { display: block; width: 16px; height: 16px; padding: 3px; border-radius: 50%; background: var(--dot-ink); box-shadow: 0 0 0 1.5px var(--dot); stroke-width: 3; }
 @media (hover: hover) { .shut:hover .icon { transform: scale(1.2); } }
+
+/* The collection: from top to bottom, on the right, in your colours. */
+#drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  width: min(300px, 86vw);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 24px;
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: inset 2px 0 0 var(--ink);
+  animation: slide 200ms var(--ease);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+#drawer[hidden] { display: none; }
+@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+#drawer header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: 60px; background: var(--paper); }
+#drawer h3 { position: sticky; top: 60px; z-index: 1; display: flex; align-items: center; gap: 4px; margin: 0 0 4px -8px; padding: 4px 0; font-size: 14px; background: var(--paper); }
+#collection section { padding-bottom: 20px; scroll-margin-top: 60px; }
+.pieces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pieces .held { width: 100%; height: auto; aspect-ratio: 1; }
+.pieces .held .dot { touch-action: pan-y; }
+#drawer.receives { box-shadow: inset 6px 0 0 var(--ink); }
+body.collection { --side: 300px; }
+body > :is(#session, #say) { left: calc((100vw - var(--side)) / 2); }
 
 /* The white points of the chosen piece, and the cells while one is in hand. */
 #piece-points { position: fixed; left: 0; top: 0; z-index: 2; }
@@ -93,11 +124,6 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 #main { display: inline-block; transition: transform 150ms var(--ease); }
 @media (hover: hover) { #main:hover .pill { transform: translateY(-3px); } #main .pill:active { transform: scale(0.97); } }
 .pill:focus-visible { outline-color: var(--text); }
-@media (max-width: 760px) {
-  .side { max-width: 45vw; }
-  #session { bottom: 112px; }
-  #say { bottom: 168px; width: max-content; max-width: 90vw; }
-}
 
 /* A scene as background stays as it is in a session, with its characters: only still, without blinking. */
 .board-bg[hidden] { display: none; }
@@ -132,3 +158,10 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 .locked.quiet, .locked.quiet #canvas { cursor: none; }
 /* A two-colour design also loses some colour; a scene keeps its own. */
 .locked .board-bg[hidden] ~ #canvas { filter: saturate(0.65); }
+
+@media (max-width: 760px) {
+  .side { max-width: 45vw; }
+  body.collection { --side: 0px; }
+  #session { bottom: 112px; }
+  #say { bottom: 168px; width: max-content; max-width: 90vw; }
+}

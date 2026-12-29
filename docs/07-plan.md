@@ -20,10 +20,10 @@ No es un juego para completar.
   conservan los suyos.
   Ajustes tiene siempre el fondo de la paleta. Popup, Ajustes y las demás ventanas toman los controles de Pantalla.
 - [x] **3. Escenas editables en Pantalla.** Las piezas se mueven ahí mismo, por cuadros, sin otro editor. "Guardar" las deja
-  abajo, en una rueda si son muchas; una × las devuelve a la colección. Se adelantó un + sencillo, que muestra la colección en
-  la rueda, y "Acomodar pantalla" en Ajustes, que lleva a Pantalla.
-- [ ] **4. Colección en Pantalla.** Un botón + abre un panel a la derecha, separado en Jardín, Circo y Teatro, que reemplaza la
-  página actual. Cada pista tiene su ícono y un aviso discreto muestra lo nuevo.
+  abajo, en una rueda si son muchas; una × las devuelve a la colección. La rueda es recta y también vale para los fondos, a la
+  izquierda. "Acomodar pantalla", en Ajustes, lleva a Pantalla.
+- [ ] **4. Colección en Pantalla.** Un botón + abre un panel a la derecha, separado en Jardín, Circo y Teatro (hecho). Falta que
+  reemplace la página actual, con lo que está por descubrir y la música. Cada pista tiene su ícono y un aviso discreto muestra lo nuevo.
 - [ ] **5. Ajustes.** "Tus fondos" en carrusel: el activo al guardar queda por defecto. "Acomodar pantalla". Tiempo de 1, 2, 3 o
   4 horas, o los minutos que se quiera. Sesión propia de 5 a 90 minutos; las muy cortas dicen, con amabilidad, que son para probar.
 - [ ] **6. Música.** Un módulo después de los sitios, con pista y volumen general. Apagada al principio; encendida, suena mientras
@@ -35,3 +35,5 @@ No es un juego para completar.
   llenar la barra sin tocar la colección real.
 - [ ] **8. Medallas.** Brújulas dibujadas como los escenarios, varias y fáciles, que no se pierden. Para empezar: bronce, la primera
   sesión; plata, cumplir el tiempo de un día; oro, una sesión Profunda.
+- [ ] **9. La hora se separa.** Como la brújula: se puede deshacer hasta letra por letra, mover cada parte y guardarla, y sigue
+  dando la hora.
