@@ -6,7 +6,6 @@ import { musicFor } from '../core/music.js';
 import { nextColour, nextPalette } from '../core/palette.js';
 import { minutesLeft } from '../core/time.js';
 import { openBackgrounds } from '../core/backgrounds.js';
-import { viewOf } from '../core/board.js';
 import { sceneData, sceneIndex } from '../core/scenes.js';
 import { isDevBuild } from '../platform/env.js';
 import { canFill, enterFull, isFull, leaveFull } from '../platform/fullscreen.js';
@@ -16,13 +15,13 @@ import { setMusic } from '../platform/player.js';
 import { loadItems, savePoster } from '../platform/poster.js';
 import { markSeen } from '../platform/seen.js';
 import { arrival, BREAK_PLACE } from '../shared/arrival.js';
-import { backgroundToShow, mountBackground } from '../shared/board.js';
-import { isEditing, open as openEditor, setupEditor, updateEditor } from '../shared/editor.js';
-import { ARRANGE, BACK, BACKGROUND_ICONS, BOOK, HALVES, icon, NOTE, ONE } from '../shared/icons.js';
+import { backgroundToShow } from '../shared/board.js';
+import { BACK, BACKGROUND_ICONS, BOOK, HALVES, icon, NOTE, ONE } from '../shared/icons.js';
 import { colour, onPalette } from '../shared/palette.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
+import * as stage from './pieces.js';
 
 /**
  * The full screen: the background in use, with the clock and the compass wherever each person puts them. Over a scene
@@ -52,7 +51,6 @@ const QUIET_MS = 4000;
 /** The background on the screen, by id, and the one just chosen here while the background worker stores it. */
 let ground = '';
 let choosing: string | null = null;
-const board = document.querySelector<HTMLElement>('.board-bg')!;
 let items: Item[] = [];
 let home: Item[] = [];
 let snap: Snapshot | null = null;
@@ -217,7 +215,7 @@ function piles(): void {
       (id) =>
         dot(`data-ground="${id}" aria-pressed="${id === ground}"`, groundName(id), BACKGROUND_ICONS[id] ?? ''),
     )
-    .join('') + (isDesign(ground) ? '' : dot('data-arrange', S.screen.arrange, ARRANGE)) + dot('data-all', S.screen.allHome, BACK);
+    .join('') + dot('data-all', S.screen.allHome, BACK);
   const seen = new Set<string>();
   $('shelf').innerHTML = items
     .filter((i) => i.kept)
@@ -258,10 +256,13 @@ let holdTimer = 0;
 let turn: Turn | null = null;
 const fingers = new Map<number, Point>();
 
-/** The figure under a point: the last touched first. The hollow of the whole compass also takes it. */
+/** The figure right under a point: the last touched first. */
+const exactly = (p: Point): Item | null => shown().reverse().find((i) => contains(i, p)) ?? null;
+
+/** The same, but the hollow of the whole compass also takes it. */
 function under(p: Point): Item | null {
   const list = shown().reverse();
-  const exact = list.find((i) => contains(i, p));
+  const exact = exactly(p);
   if (exact) return exact;
   return (
     list.find((i) => i.shape === 'aro' && i.tied && Math.hypot(p[0] - i.x, p[1] - i.y) < 52 * i.s) ?? null
@@ -293,6 +294,9 @@ canvas.addEventListener('pointerdown', (event) => {
   }
   const p = toUnits(event.clientX, event.clientY);
   canvas.setPointerCapture(event.pointerId);
+  // What is not a figure may be a piece of the scene.
+  if (!fingers.size && !exactly(p) && stage.down(event)) return;
+  if (stage.hasChosen()) stage.choose(null);
   fingers.set(event.pointerId, p);
   clearTimeout(holdTimer);
   if (fingers.size === 2 && selected) {
@@ -330,10 +334,12 @@ canvas.addEventListener('pointerdown', (event) => {
 canvas.addEventListener('pointermove', (event) => {
   wake();
   if (locked) return;
+  if (stage.isBusy()) return stage.moveHand(event);
   const p = toUnits(event.clientX, event.clientY);
   if (!fingers.has(event.pointerId)) {
-    const found = under(p);
-    canvas.style.cursor = found ? 'grab' : 'default';
+    const piece = !exactly(p) && stage.pieceUnder(event);
+    const found = piece ? null : under(p);
+    canvas.style.cursor = found || piece ? 'grab' : 'default';
     const opens = found && clusterOf(items, found.id).length > 1;
     if (opens) setHint({ id: found.id, pull: false }, 2.5);
     else if (goal) setHint(null, 0);
@@ -357,6 +363,7 @@ canvas.addEventListener('pointermove', (event) => {
 });
 
 function release(event: PointerEvent): void {
+  stage.up(event);
   if (!fingers.delete(event.pointerId)) return;
   clearTimeout(holdTimer);
   if (goal) setHint(null, 0);
@@ -371,13 +378,23 @@ canvas.addEventListener('pointerleave', () => {
   if (!dragging && goal) setHint(null, 0);
 });
 
+let rolled = 0;
 canvas.addEventListener(
   'wheel',
   (event) => {
     event.preventDefault();
     wake();
-    if (locked || !selected) return;
     const amount = event.deltaY || event.deltaX;
+    if (!locked && stage.hasChosen()) {
+      // A trackpad sends many small ones: a step every so much.
+      rolled += amount;
+      if (Math.abs(rolled) >= 40) {
+        stage.grow(-Math.sign(rolled));
+        rolled = 0;
+      }
+      return;
+    }
+    if (locked || !selected) return;
     items = event.shiftKey ? reshape(items, selected, 1, amount * 0.002) : reshape(items, selected, Math.exp(-amount * 0.002), 0);
     settle();
   },
@@ -435,7 +452,6 @@ $('designs').addEventListener('click', (event) => {
   const dot = (event.target as HTMLElement).closest<HTMLElement>('.dot');
   if (!dot) return;
   if (dot.dataset.ground) void choose(dot.dataset.ground);
-  else if (dot.hasAttribute('data-arrange')) openEditor(snap?.data.pieces ?? [], sceneIndex(ground));
   else {
     items = home.map((i) => ({ ...i }));
     selected = null;
@@ -451,20 +467,30 @@ $('shelf').addEventListener('click', (event) => {
   settle();
 });
 
-/** The same with the keyboard: Enter chooses, arrows move, + and - resize, comma and period turn, S separates. */
+/** The same with the keyboard: Enter chooses, arrows move, + and - resize, comma and period turn, S separates. Pieces have their own (pieces.ts). */
 canvas.addEventListener('keydown', (event) => {
   wake();
   if (locked) return;
   const list = shown();
   if (event.key === 'Enter') {
     // Always in the same order, whatever is on top.
-    const ids = home.map((h) => h.id).filter((id) => list.some((i) => i.id === id));
-    selected = ids[(ids.indexOf(selected ?? '') + 1) % ids.length] ?? null;
-    if (!selected) return;
-    const one = items.find((i) => i.id === selected)!;
-    touched = [one.x, one.y];
-    say(S.screen.names[one.shape]);
-  } else if (event.key === 'Escape') selected = null;
+    const figures = home.map((h) => h.id).filter((id) => list.some((i) => i.id === id));
+    const ids = [...figures, ...stage.standing()];
+    if (!ids.length) return;
+    const n = (ids.indexOf(selected ?? stage.chosenName()?.id ?? '') + 1) % ids.length;
+    selected = figures[n] ?? null;
+    stage.choose(selected ? null : ids[n]!);
+    const one = items.find((i) => i.id === selected);
+    if (one) touched = [one.x, one.y];
+    say(one ? S.screen.names[one.shape] : (stage.chosenName()?.name ?? ''));
+  } else if (event.key === 'Escape') {
+    selected = null;
+    stage.drop();
+    stage.choose(null);
+  } else if (stage.key(event.key)) {
+    event.preventDefault();
+    return;
+  }
   else if (!selected) return;
   else {
     const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[event.key];
@@ -553,8 +579,7 @@ function accept(next: Snapshot | null): void {
   locked = lock;
   const active = backgroundToShow(next.data).id;
   if (active !== ground && !choosing) show(active);
-  updateEditor(next.data.pieces);
-  drawBoard();
+  stage.update(next.data.pieces, locked);
   document.body.classList.toggle('locked', locked);
   draw();
   piles();
@@ -622,7 +647,6 @@ full.addEventListener('click', toggleFull);
 document.addEventListener('fullscreenchange', fullDot);
 document.addEventListener('visibilitychange', session);
 document.addEventListener('keydown', (event) => {
-  if (isEditing()) return; // There F goes to the next floor.
   if (event.key.toLowerCase() === 'f' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat) toggleFull();
 });
 
@@ -634,19 +658,11 @@ function wake(): void {
   document.body.classList.remove('quiet');
   clearTimeout(quietTimer);
   quietTimer = window.setTimeout(() => {
-    if (!dragging && !turning) document.body.classList.add('quiet');
+    if (!dragging && !turning && !stage.isBusy()) document.body.classList.add('quiet');
   }, QUIET_MS);
 }
 addEventListener('pointermove', wake);
 addEventListener('keydown', wake);
-
-/** The scene, when the background is one, with its characters. While arranging them the editor draws it. */
-function drawBoard(): void {
-  if (isEditing()) return;
-  const scene = sceneIndex(ground);
-  board.hidden = scene < 0;
-  if (snap && scene >= 0) mountBackground(viewOf(snap.data.pieces, scene), { scene });
-}
 
 /** Chosen here: it shows at once, and from now on it is the background everywhere. */
 async function choose(id: string): Promise<void> {
@@ -662,7 +678,8 @@ function show(next: string): void {
   ground = next;
   home = homeOf(ground);
   items = loadItems(ground);
-  drawBoard();
+  stage.show(sceneIndex(ground), snap?.data.pieces ?? []);
+  canvas.setAttribute('aria-label', isDesign(ground) ? S.screen.label : S.screen.labelScene);
   selected = null;
   $('say').textContent = '';
   if (snap) paletteDot(snap);
@@ -686,7 +703,6 @@ async function refresh(): Promise<void> {
   accept(await send({ type: 'getSnapshot' }));
 }
 
-canvas.setAttribute('aria-label', S.screen.label);
 grip.setAttribute('aria-label', S.screen.grip);
 grip.title = S.screen.grip;
 homeDot.innerHTML = BACK;
@@ -702,15 +718,16 @@ addEventListener('resize', () => {
 });
 chrome.storage.onChanged.addListener(() => void refresh());
 setInterval(tick, 1000);
-setupEditor({
-  onSnapshot: accept,
-  onClose: () => {
-    drawBoard();
+stage.setup({
+  snapshot: accept,
+  say,
+  refresh: () => void refresh(),
+  // One thing in hand at a time: a piece of the scene or a figure.
+  chosen: () => {
+    selected = null;
     draw();
     points();
-    canvas.focus();
   },
-  saved: () => snap?.data.pieces ?? [],
 });
 fullDot();
 wake();

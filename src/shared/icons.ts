@@ -14,11 +14,11 @@ export const HALVES = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
 export const ONE = (tone: 'ink' | 'paper'): string =>
   `<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" style="fill:var(--${tone})"/></svg>`;
 export const CLOSE = icon('<path d="M6 6l8 8M14 6l-8 8"/>');
+export const PLUS = icon('<path d="M10 4.500v11M4.500 10h11"/>');
 export const BOOK = icon('<path d="M10 5c-2-1.500-4.500-1.500-7-1v11c2.500-.5 5-.5 7 1 2-1.500 4.500-1.500 7-1V4c-2.500-.5-5-.5-7 1zM10 5v11"/>');
 export const NOTE = icon('<path d="M8 15V4.500l8-1.500v10.500"/><circle cx="5.800" cy="15" r="2.200"/><circle cx="13.800" cy="13.500" r="2.200"/>');
 export const TUNE = icon('<path d="M3 6.500h7M16 6.500h1M3 13.500h1M10 13.500h7"/><circle cx="13" cy="6.500" r="2.500"/><circle cx="7" cy="13.500" r="2.500"/>');
 export const BACK = icon('<path d="M4 9a6.5 6.5 0 1 1 1.6 5.4M4 4v5h5"/>');
-export const ARRANGE = icon('<path d="M10 3v14M3 10h14M8 5l2-2 2 2M8 15l2 2 2-2M5 8l-2 2 2 2M15 8l2 2-2 2"/>');
 
 /** One for each background, by id: figures for the two-colour designs; a picnic basket, a tent and masks for the scenes. */
 export const BACKGROUND_ICONS: Record<string, string> = {

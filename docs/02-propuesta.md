@@ -43,9 +43,10 @@ de época, pájaros de circo, músicos del teatro y su utilería). Desde el prim
 escena. A veces se repite, pero nunca dos veces seguidas mientras falte alguna: la colección siempre se puede completar. Se acomoda sola, en perspectiva: los de adelante se ven más grandes y tapan a los
 de atrás; los personajes también pueden subirse a bancos, tarimas o trapecios, y a una mesa, un tambor o una caja (un objeto nunca va sobre otro). Cada pieza se puede poner una vez en cada escena.
 Los fondos se van abriendo con los personajes que ganas (el circo, con 15; el teatro, con 40); una esquina del popup avisa cuántos faltan.
-En "Acomodar personajes" (en ajustes o en la pantalla) los arrastras de cuadro en cuadro, con pestañas para cada escena. El
-elegido lleva un punto blanco: lo agranda y lo achica un poco, y llevado al otro lado lo gira para que mire hacia allá. Ocupa
-los cuadros que corresponden a su tamaño, y siempre puede volver al suyo.
+Se acomodan en la misma pantalla, sin otro editor: los arrastras de cuadro en cuadro. El elegido lleva un punto blanco: lo
+agranda y lo achica un poco, y llevado al otro lado lo gira para que mire hacia allá. Ocupa los cuadros que corresponden a su
+tamaño, y siempre puede volver al suyo. "Guardar" lo deja abajo, a mano, en una rueda si son muchos; su × lo devuelve a la
+colección, y + la muestra ahí mismo. Todo queda guardado solo.
 
 **Un solo fondo activo.** Los fondos son una lista: primero los de dos colores, que vienen con Compaz, y después las escenas,
 que se van abriendo. Se elige por su imagen en ajustes (los cerrados dicen con cuántos personajes se abren) o por su ícono en
@@ -57,7 +58,7 @@ como siluetas suaves bajo un solo título; y lo nuevo cae en su lugar la primera
 o desde ajustes.
 
 - Los personajes nunca se pierden: nada se borra ni hay castigo por cancelar.
-- Si no queda lugar, los nuevos esperan en una bandeja.
+- Si no queda lugar, los nuevos esperan en la colección.
 
 ### La pantalla
 

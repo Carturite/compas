@@ -62,13 +62,13 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 
 - **Escenas y colección:** cada fondo es una escena dibujada con su elenco (el jardín con gatitos, el circo con pájaros,
   el teatro con músicos y utilería…), pero las piezas son una sola colección y se pueden poner en cualquier escena.
-  **Cada pieza se pone una vez en cada escena:** guarda un lugar por escena (`Piece.spots`), y la bandeja de cada escena
-  muestra las piezas que aún no están en ella. Ponerla en el teatro no la saca del jardín.
+  **Cada pieza se pone una vez en cada escena:** guarda un lugar por escena (`Piece.spots`), y la colección
+  muestra, en cada escena, las piezas que aún no están en ella. Ponerla en el teatro no la saca del jardín.
 - **Premios:** cada sesión completa sortea primero el tipo, con la misma probabilidad (objeto, personaje o personaje que
   parpadea; `tipo` en `escena.json`) y luego una pieza de ese tipo, de cualquier escena aunque su fondo siga cerrado.
   Pueden repetirse (cada repetida es una pieza más), pero si la última fue repetida y falta alguna, la siguiente es una
   de las que faltan (`nextReward`). Se guardan hasta 400; con ese tope lleno solo llegan las que faltan.
-  Llega a la última escena elegida como fondo (`Settings.scene`, sincronizado); si no hay lugar, espera en su bandeja.
+  Llega a la última escena elegida como fondo (`Settings.scene`, sincronizado); si no hay lugar, espera en la colección.
 - **Fondo activo** (`Settings.background`, sincronizado; `core/backgrounds.ts`): el id de un diseño de dos colores o de una escena.
   Elegir una escena también cambia `Settings.scene`. `mountActive` lo dibuja en el popup; un diseño, como un solo trazo SVG
   (`designSvg`, `evenodd`). Datos de antes usan su escena como fondo.
@@ -108,7 +108,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Núcleo:** `core/scenes.ts` lee los datos generados. `core/board.ts` valida y ubica cada pieza en un piso de una escena
   (`Placement.scene`, sin `scene` = jardín; `Placement.floor`, sin `floor` = suelo principal; ambos viajan en la
   sincronización). Casi todo trabaja sobre una escena a la vez: `viewOf` muestra las piezas como están en esa escena
-  (`Placed`, con su lugar o `null` = bandeja) y `withView` guarda la vista de vuelta. Una pieza ocupa 1 a 3 cuadritos a lo
+  (`Placed`, con su lugar o `null` = fuera de la escena) y `withView` guarda la vista de vuelta. Una pieza ocupa 1 a 3 cuadritos a lo
   ancho y una fila de fondo; su alto sale del dibujo (`sw`, `sh` en anchos de cuadrito), así un gatito que se estira ocupa
   una celda pero se ve alto. No se gira, se voltea (`flip`).
   **Tamaño** (`Placement.size`, 0,6 a 1,4 en pasos de 0,05; sin `size` = el suyo): cambia el dibujo y los cuadritos que ocupa
@@ -122,8 +122,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   tapa solo a quienes están más atrás. Nadie se sube a ellas.
 - **Uno encima de otro:** `Placement.on` = id de la pieza que lo sostiene (una sola por pieza, sin bucles). Solo suben
   personajes (parpadeen o no): nunca un objeto sobre otro ni algo con `capa`. Una pila de objetos guardada antes de esta
-  regla deja al de arriba en la bandeja de esa escena. No ocupa celdas:
-  se dibuja parado a la altura `encima` de la base, a su escala, y se mueve con ella; si la base va a la bandeja, también él.
+  regla deja al de arriba fuera de esa escena. No ocupa celdas:
+  se dibuja parado a la altura `encima` de la base, a su escala, y se mueve con ella; si la base sale de la escena, también él.
 - **Perspectiva:** cada piso se proyecta sobre el fondo con una homografía desde sus 4 esquinas (`core/perspective.ts`),
   así sirve igual para uno o dos puntos de fuga. Cada personaje se para cerca del borde delantero de sus celdas, con el
   ancho que esas celdas tienen a esa distancia, y todo (personajes y objetos) se dibuja de atrás hacia adelante según la
@@ -139,18 +139,21 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   (`<id>-ojos.webp`, solo el rectángulo que cambia; `blink` = dónde va, en fracciones del dibujo). Lo muestra solo CSS
   (`base.css`): invisible casi todo el ciclo y visible un instante (~150 ms) al final; cada uno con su ritmo (35 a 55 s)
   y su desfase sacados de su id, y uno de cada tres parpadea dos veces seguidas. Sin temporizadores en JavaScript; con
-  "reducir movimiento" no se anima. En la bandeja no parpadean.
-- **Editor (álbum)** (`shared/editor.ts` + `editor.css`): el mismo en ajustes y en la pantalla. Un personaje se arrastra; el elegido
-  lleva los puntos blancos (girar y tamaño, volver a su tamaño, a la bandeja), y con teclado + y − lo cambian y 0 lo devuelve. Pestañas por cada escena abierta y la bandeja de esa escena; mouse (arrastrar, o clic en
-  la bandeja y clic para dejar; clic derecho o R para voltear; con una pieza en la mano, las piezas de la escena donde puede subirse llevan un
-  contorno blanco fino y la que está bajo el puntero uno grueso, tenue si no cabe; es un filtro SVG, sin animación.
-  Mientras una base está resaltada, el clic la usa aunque el puntero se haya corrido un poco a los lados o hacia arriba
-  (hasta su propia altura, donde se ve al que se sube), así no se cae a la casilla de atrás) y teclado (flechas, F para cambiar de piso, Enter, R, Supr para la bandeja, Esc).
-  Los movimientos son un borrador de todas las escenas; "Guardar" manda la disposición de cada escena abierta al
-  background (`saveBoard`, por id de escena), que lo valida entero con `core/` (o no aplica nada) y lo guarda y
-  sincroniza. "Cancelar" descarta.
+  "reducir movimiento" no se anima. En la rueda no parpadean.
+- **Acomodar** (`screen/pieces.ts`): en la misma pantalla, el único lugar. El `<canvas>` de la hora y la brújula queda encima y
+  recibe el puntero; lo que no es para una figura pasa a las piezas (`pieceUnder` mira a través de él). Una pieza se arrastra
+  desde donde se tomó, de cuadro en cuadro, y se queda donde se ve; si no cabe, vuelve. Los cuadros solo se ven con una en la mano.
+  Mientras tanto, las piezas donde puede subirse llevan un contorno blanco fino y la que está bajo el puntero uno grueso, tenue
+  si no cabe (filtro SVG, sin animación); sigue resaltada aunque el puntero se corra un poco. La elegida lleva los puntos blancos.
+  Teclado: Enter recorre figuras y piezas, flechas (`stepPiece` salta las ocupadas), + − 0, R voltear, P otro lugar (`placesFor`),
+  S guardar abajo, Supr a la colección, Esc.
+- **La rueda:** abajo, las piezas guardadas de cada escena (`platform/shelf.ts`, `localStorage`, por equipo); lo que no está en la
+  escena ni ahí está en la colección, así nada se pierde. Con + la rueda muestra la colección, hasta que la fase 4 traiga su
+  panel. Un toque pone la pieza cerca del centro, sin tapar a otras (`roomFor`); también se arrastra.
+- **Guardado:** no hay que confirmar. Cada cambio manda la disposición de esa escena al background (`saveBoard`), que la valida
+  entera con `core/` (o no aplica nada); su respuesta es la que queda. Lo que llega mientras se mueve una pieza espera a que se suelte.
 - **Libro de la colección** (`collection/`): lee `chapterOf` (cada pieza de una escena, cuántas hay y desde cuándo). Solo se mira;
-  acomodar sigue en ajustes.
+  se acomoda en la pantalla.
 - **Una pieza que llega** (`shared/drop.ts` + `.drop` en `base.css`): cae y se asienta sobre su sombra, solo con CSS. Es la
   única celebración y se reutiliza donde haga falta; hoy, en el recreo y en el libro. `platform/seen.ts` recuerda en
   `localStorage` (por equipo, solo estético) qué se mostró ya en cada lugar, para que caiga una sola vez.
@@ -207,7 +210,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - Se comparte: ajustes (menos el propio switch), historial (los tiempos) y piezas con su posición.
   El estado del reloj (sesión en curso) queda en cada equipo.
 - Se escribe solo cuando lo compartido cambia: al **guardar el tablero**, al **guardar ajustes** y al **terminar una sesión**
-  (recompensa + historial). Mover piezas en el editor es un borrador local hasta tocar "Guardar".
+  (recompensa + historial). Mover piezas en la pantalla se guarda y se comparte 0,8 s después del último cambio;
+  si el navegador rechaza una escritura, queda en el equipo y viaja con la siguiente.
 - Mezcla (`core/sync.ts`): historial y piezas se unen (nada ganado se pierde); ajustes y posiciones siguen la edición más reciente
   (`stamps`). Si al mezclar ambos lados aportaron algo, el resultado se comparte como edición nueva y los equipos convergen.
 - Solo escribe cuando este equipo trae algo nuevo (una edición más reciente, piezas o sesiones que la copia compartida
@@ -225,7 +229,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - Después de compilar hay que **recargar la extensión** en `chrome://extensions`: si no, las páginas son nuevas pero el service worker
   sigue siendo el anterior y descarta los ajustes que no conoce (así se perdía la casilla de la música).
 - En las compilaciones locales (`npm run build`, marca `DEV` en `platform/build.ts`) están abiertas todas las escenas y la
-  bandeja tiene una pieza de cada tipo (`withCatalog`, ids `dev-…`). Esas piezas no se sincronizan ni cuentan para
+  colección tiene una pieza de cada tipo (`withCatalog`, ids `dev-…`). Esas piezas no se sincronizan ni cuentan para
   abrir fondos. Ya no hay botón para completar sesiones.
 
 ## Publicación

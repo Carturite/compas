@@ -19,8 +19,9 @@ No es un juego para completar.
   verde y naranjo, blanco y un negro suave. Vale para todo Compaz, también el reloj y la brújula, que sobre una escena van en uno solo de los ocho colores; las escenas
   conservan los suyos.
   Ajustes tiene siempre el fondo de la paleta. Popup, Ajustes y las demás ventanas toman los controles de Pantalla.
-- [ ] **3. Escenas editables en Pantalla.** Las piezas se mueven ahí mismo, por cuadros, sin otro editor. "Guardar" las deja
-  abajo, en una rueda si son muchas; una × las devuelve a la colección.
+- [x] **3. Escenas editables en Pantalla.** Las piezas se mueven ahí mismo, por cuadros, sin otro editor. "Guardar" las deja
+  abajo, en una rueda si son muchas; una × las devuelve a la colección. Se adelantó un + sencillo, que muestra la colección en
+  la rueda, y "Acomodar pantalla" en Ajustes, que lleva a Pantalla.
 - [ ] **4. Colección en Pantalla.** Un botón + abre un panel a la derecha, separado en Jardín, Circo y Teatro, que reemplaza la
   página actual. Cada pista tiene su ícono y un aviso discreto muestra lo nuevo.
 - [ ] **5. Ajustes.** "Tus fondos" en carrusel: el activo al guardar queda por defecto. "Acomodar pantalla". Tiempo de 1, 2, 3 o

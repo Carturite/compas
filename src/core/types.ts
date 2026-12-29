@@ -117,7 +117,7 @@ export type Command =
   | { type: 'endBreak' }
   | { type: 'getSnapshot' }
   | { type: 'saveSettings'; settings: Partial<Settings> }
-  /** The editor's "Guardar": every piece position at once, per scene id. */
+  /** The screen, after moving pieces: every position of a scene at once, per scene id. */
   | { type: 'saveBoard'; layouts: Record<string, Record<string, Placement | null>> };
 
 export interface Message<T = Command> {

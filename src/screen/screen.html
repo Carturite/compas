@@ -6,7 +6,6 @@
     <title>compaz · pantalla</title>
     <link rel="icon" href="../icons/marca-32.png" />
     <link rel="stylesheet" href="../shared/base.css" />
-    <link rel="stylesheet" href="../shared/editor.css" />
     <link rel="stylesheet" href="screen.css" />
   </head>
   <body>
@@ -20,7 +19,16 @@
       <button type="button" class="dot" id="keep"></button>
     </div>
     <div id="designs" class="side" role="group"></div>
-    <div id="shelf" class="side" role="group"></div>
+    <div id="piece-points" hidden>
+      <button type="button" class="dot" id="piece-grip"></button>
+      <button type="button" class="dot" id="piece-home"></button>
+      <button type="button" class="dot" id="piece-keep"></button>
+    </div>
+    <div id="hand" class="side">
+      <div id="wheel" role="group" hidden></div>
+      <div id="shelf" role="group"></div>
+      <button type="button" class="dot" id="more" hidden></button>
+    </div>
     <div id="session">
       <div id="panel"></div>
       <div id="row"><span id="main"></span><button type="button" class="dot big" id="sound" data-action="music"></button><button type="button" class="dot big" id="palette" data-action="palette"></button><button type="button" class="dot big" id="full"></button></div>

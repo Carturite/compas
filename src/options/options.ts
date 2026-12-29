@@ -8,12 +8,11 @@ import { parseSiteList } from '../core/sites.js';
 import type { ProfileId } from '../core/types.js';
 import { originsFor } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
-import { backgroundToShow, designSvg, sceneToShow } from '../shared/board.js';
+import { backgroundToShow, designSvg } from '../shared/board.js';
 import '../shared/palette.js';
 import { CLOCK, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { open as openEditor, setupEditor, updateEditor } from '../shared/editor.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -28,10 +27,6 @@ const music = $<HTMLInputElement>('music');
 const volume = $<HTMLInputElement>('volume');
 const musicRow = $<HTMLDivElement>('music-row');
 const status = $<HTMLSpanElement>('status');
-const editBoard = $<HTMLButtonElement>('edit-board');
-
-let pieces: Snapshot['data']['pieces'] = [];
-let latest: Snapshot | null = null;
 
 /** A session as an open ring, bigger the longer it is, with its break waiting in the opening. */
 function sessionArc(id: ProfileId): string {
@@ -64,20 +59,18 @@ function showBackgrounds(open: readonly string[], shown: string): void {
   pick.querySelector<HTMLInputElement>(`input[value="${shown}"]`)!.checked = true;
 }
 
-/** Board, pieces card and editor: refreshed on every change, without touching the form. */
+/** The pieces card: refreshed on every change, without touching the form. */
 function showPieces(snap: Snapshot): void {
-  latest = snap;
-  pieces = snap.data.pieces;
+  const { pieces } = snap.data;
   const distinct = new Set(pieces.map((p) => p.kind)).size;
   const active = backgroundToShow(snap.data);
-  // The tray of the scene in the background: pieces not placed there yet.
-  const inTray = active.kind === 'scene' ? viewOf(pieces, active.scene).filter((p) => !p.placed).length : 0;
-  const lines = pieces.length ? [S.pieces.summary(distinct, PIECE_KINDS.length, inTray)] : [S.pieces.none];
+  // Pieces not placed yet in the scene in the background.
+  const waiting = active.kind === 'scene' ? viewOf(pieces, active.scene).filter((p) => !p.placed).length : 0;
+  const lines = pieces.length ? [S.pieces.summary(distinct, PIECE_KINDS.length, waiting)] : [S.pieces.none];
   const next = nextUnlock(pieces);
   if (next) lines.push(S.pieces.next(next.left));
   $('pieces-summary').innerHTML = lines.map((l) => `<span class="block">${l}</span>`).join('');
   showBackgrounds(openBackgrounds(pieces, isDevBuild()), active.id);
-  updateEditor(pieces);
 }
 
 /** The name of a section, with its icon. */
@@ -106,7 +99,7 @@ function setText(): void {
   $('save').textContent = o.save;
   $('scene-pick-label').textContent = S.pieces.background;
   head('pieces-title', SCREEN, S.pieces.title);
-  editBoard.textContent = S.pieces.edit;
+  $('edit-board').textContent = S.pieces.edit;
   $('open-collection').textContent = S.collection.title;
   $('profiles').innerHTML = PROFILE_ORDER.map(
     (id) => `<label class="choice"><input type="radio" name="profile" value="${id}" />
@@ -177,21 +170,11 @@ form.addEventListener('submit', async (event) => {
   setTimeout(() => (status.textContent = ''), 3000);
 });
 
-editBoard.addEventListener('click', () => openEditor(pieces, latest ? sceneToShow(latest.data) : 0));
-
 $('scene-pick').addEventListener('change', async (event) => {
   showPieces(await send({ type: 'saveSettings', settings: { background: (event.target as HTMLInputElement).value } }));
 });
 
-setupEditor({
-  onSnapshot: showPieces,
-  onClose: () => {
-    editBoard.focus();
-  },
-  saved: () => pieces,
-});
-
-// Another page (popup, background) changed something: keep the board in sync.
+// Another page (popup, background) changed something: keep the card in sync.
 chrome.storage.onChanged.addListener(async () => showPieces(await send({ type: 'getSnapshot' })));
 
 setText();

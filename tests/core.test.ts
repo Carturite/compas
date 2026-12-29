@@ -866,3 +866,34 @@ test('over a scene, eight flat colours one after another, each one from its own 
   assert.equal(saveSettings(d, { background: 'arcos' }).settings.palette, 'morado');
   assert.equal(saveSettings(d, { tone: 'otro' as never }).settings.tone, 'ink');
 });
+
+// ---- Pieces moved right on the screen ----
+
+import { placesFor, roomFor, stepPiece } from '../src/core/board.js';
+
+test('a piece asked into a scene goes near its middle, and not over another', () => {
+  const cat = (id: string, placed: Placed['placed'] = null): Placed => ({ id, kind: '1-09', earnedAt: 1, placed });
+  const first = roomFor([], '1-09', 0)!;
+  assert.ok(Math.abs(first.x - 4.5) <= 1 && first.y === 2, JSON.stringify(first));
+  const second = roomFor([cat('a', first)], '1-09', 0)!;
+  assert.notDeepEqual(second, first);
+  assert.ok(fits([cat('a', first)], '1-09', second));
+  assert.equal(roomFor([], '1-09', CIRCUS)!.scene, 'circo');
+  // A cart takes no room of its own, but it does not hide who is already there.
+  const cart = roomFor([cat('a', roomFor([], '1-09', CIRCUS))], 'circo-carro-algodon', CIRCUS)!;
+  assert.notDeepEqual([cart.x, cart.y], [roomFor([], '1-09', CIRCUS)!.x, roomFor([], '1-09', CIRCUS)!.y]);
+});
+
+test('with the keyboard: a step passes over others, and every place with room is offered once', () => {
+  const at = (x: number, y: number) => ({ x, y, flip: true, size: 1.2 });
+  const pieces: Placed[] = [
+    { id: 'a', kind: '1-09', earnedAt: 1, placed: at(2, 2) },
+    { id: 'b', kind: '1-09', earnedAt: 2, placed: at(3, 2) },
+  ];
+  const moved = stepPiece(pieces, 'a', 1, 0)[0]!.placed!;
+  assert.deepEqual([moved.x, moved.y, moved.flip, moved.size], [4, 2, true, 1.2]);
+  assert.equal(stepPiece([{ ...pieces[0]!, placed: at(0, 0) }], 'a', -1, 0)[0]!.placed!.x, 0);
+  const places = placesFor(pieces, 'a', 0);
+  assert.equal(places.length, floorsOf(0).length);
+  assert.ok(places.every((p) => p.flip && p.size === 1.2 && fits(pieces, '1-09', p, 'a')));
+});

@@ -242,6 +242,60 @@ export function firstFit(pieces: readonly Placed[], kind: PieceKind, scene = GAR
   return null;
 }
 
+/** The free spot of one floor closest to its middle, or null. It avoids being right beside others, and covering them. */
+function middleOf(pieces: readonly Placed[], piece: Pick<Placed, 'kind'> & { id?: string }, scene: number, floor: number, look: Placement | null): Placement | null {
+  const { cols, rows } = floorsOf(scene)[floor]!;
+  const taken = occupied(pieces, layerKey(piece.kind), piece.id);
+  const all = new Set(['room', 'back', 'front'].flatMap((layer) => [...occupied(pieces, layer, piece.id)]));
+  const { w } = shapeSize(piece.kind, look?.size);
+  let best: { at: Placement; far: number } | null = null;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x <= cols - w; x++) {
+      const at = placementOf(x, y, look?.flip ?? false, floor, scene);
+      if (look?.size !== undefined) at.size = look.size;
+      const shared = cellsAt(piece.kind, at).some(([cx, cy]) => all.has(key(scene, floor, cx, cy)));
+      const beside = [x - 1, x + w].some((cx) => all.has(key(scene, floor, cx, y)));
+      const far = Math.hypot(x + w / 2 - cols / 2, y + 0.5 - rows / 2) + (shared ? 100 : beside ? 2 : 0);
+      if ((!best || far < best.far) && fitsIn(taken, piece.kind, at)) best = { at, far };
+    }
+  }
+  return best?.at ?? null;
+}
+
+/** Where a piece goes when it is only asked to be in the scene: in plain sight, as close to the middle as it can. */
+export function roomFor(pieces: readonly Placed[], kind: PieceKind, scene: number): Placement | null {
+  for (let f = 0; f < floorsOf(scene).length; f++) {
+    const at = middleOf(pieces, { kind }, scene, f, null);
+    if (at) return at;
+  }
+  return null;
+}
+
+/** Every place a piece could go to, one per floor with room and then one on top of each piece that can hold it. */
+export function placesFor(pieces: readonly Placed[], id: string, scene: number): Placement[] {
+  const piece = pieces.find((p) => p.id === id);
+  if (!piece) return [];
+  const { flip = false, size } = piece.placed ?? {};
+  const floors = floorsOf(scene).flatMap((_, f) => middleOf(pieces, piece, scene, f, piece.placed) ?? []);
+  const tops = pieces
+    .filter((p) => p.placed && sceneOfPiece(pieces, p) === scene)
+    .map((p): Placement => ({ x: 0, y: 0, flip, on: p.id, ...(size !== undefined && { size }) }))
+    .filter((at) => fits(pieces, piece.kind, at, id));
+  return [...floors, ...tops];
+}
+
+/** Moves a piece one cell on its floor, or as many as needed to pass over others. Unchanged if there is no room that way. */
+export function stepPiece(pieces: Placed[], id: string, dx: number, dy: number): Placed[] {
+  const at = pieces.find((p) => p.id === id)?.placed;
+  if (!at || at.on !== undefined) return pieces;
+  const { cols, rows } = floorsOf(sceneAt(at))[floorOf(at)]!;
+  for (let n = 1; n < Math.max(cols, rows); n++) {
+    const next = placePiece(pieces, id, { ...at, x: at.x + dx * n, y: at.y + dy * n });
+    if (next !== pieces) return next;
+  }
+  return pieces;
+}
+
 /**
  * Scenes available as background: each opens once enough pieces were earned (pieces are never
  * lost, so a scene never closes again), or if something already stands in it. `all` opens every scene
@@ -512,7 +566,7 @@ function normalizeView(raw: readonly Placed[]): Placed[] {
 export type Layout = Record<string, Placement | null>;
 
 /**
- * Applies a whole layout of one scene saved from the editor in one go. Pieces not mentioned keep their spot.
+ * Applies a whole layout of one scene, as the screen sends it, in one go. Pieces not mentioned keep their spot.
  * If any position is invalid or overlaps, nothing changes: the board is never left half-saved.
  */
 export function applyBoard(pieces: Placed[], layout: Layout): Placed[] {
@@ -535,7 +589,7 @@ export function applyBoard(pieces: Placed[], layout: Layout): Placed[] {
 }
 
 /**
- * The editor's "Guardar": the layouts of every scene it touched (by scene id). All or nothing: if one scene's
+ * What the screen stores: the layouts of the scenes it touched (by scene id). All or nothing: if one scene's
  * layout is invalid, no scene changes. A placement whose scene is not the one it is listed under is invalid.
  */
 export function applyBoards(pieces: Piece[], layouts: Record<string, Layout>): Piece[] {
@@ -553,7 +607,7 @@ export function applyBoards(pieces: Piece[], layouts: Record<string, Layout>): P
   return next;
 }
 
-/** The layout of one scene's board, as the editor sends it. */
+/** The layout of one scene's board, as the screen sends it. */
 export function layoutOf(pieces: readonly Placed[]): Layout {
   return Object.fromEntries(pieces.map((p) => [p.id, p.placed]));
 }

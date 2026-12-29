@@ -14,7 +14,7 @@ import { S } from '../shared/strings.js';
 /**
  * The collection book: one chapter per scene, with every piece drawn for it. What arrived since the last visit
  * falls into its place; what is still to come shows as a silhouette. The last chapter is the music, which can be
- * heard and chosen here. The rest only looks: arranging lives in settings.
+ * heard and chosen here. The rest only looks: arranging lives in the screen.
  */
 
 const chapters = document.getElementById('chapters')!;

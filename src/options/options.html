@@ -6,11 +6,9 @@
     <title>compaz · ajustes</title>
     <link rel="icon" href="../icons/marca-32.png" />
     <link rel="stylesheet" href="../shared/base.css" />
-    <link rel="stylesheet" href="../shared/editor.css" />
     <link rel="stylesheet" href="options.css" />
   </head>
   <body data-state="idle">
-    <div class="board-bg" aria-hidden="true"></div>
     <main>
       <h1 id="title"></h1>
       <section class="card stack" id="pieces-card">
@@ -19,7 +17,7 @@
         <span id="scene-pick-label" class="small muted"></span>
         <div id="scene-pick" class="choices" role="radiogroup" aria-labelledby="scene-pick-label"></div>
         <div class="inline wrap">
-          <button type="button" class="chip" id="edit-board"></button>
+          <a class="chip" id="edit-board" href="../screen/screen.html" target="_blank"></a>
           <a class="chip" id="open-collection" href="../collection/collection.html"></a>
         </div>
       </section>

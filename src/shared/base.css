@@ -202,7 +202,6 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
 .board .ghost.no-fit { opacity: 0.35; }
 .board .spot { fill: rgb(255 255 255 / 0.28); stroke: #fff; stroke-width: 3; }
 .board .spot.no-fit { fill: none; stroke: #fff; stroke-dasharray: 12 10; }
-.board .cursor { fill: none; stroke: #fff; stroke-width: 5; }
 /* Blinking: the closed eyes show for a blink at the end of each cycle; the page sets each one's pace. */
 .board .blink { opacity: 0; pointer-events: none; animation: blink 45s step-end infinite; }
 .board .blink.twice { animation-name: blink-twice; }

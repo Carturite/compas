@@ -70,8 +70,5 @@ input[type='range'] { flex: 1; accent-color: var(--accent); }
 .head { display: inline-flex; align-items: center; gap: 4px; margin-left: -8px; font-weight: 600; }
 .card { border-color: transparent; }
 
-/* The page is always of your colours: scenes only come forward to arrange them. */
-body:not(.editing) .board-bg { display: none; }
-body.editing main { display: none; }
 #pieces-summary .block { display: block; }
 @media (max-width: 480px) { #scene-pick { grid-template-columns: repeat(3, 1fr); } }

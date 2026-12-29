@@ -21,11 +21,6 @@ const FEET = 0.15;
 
 export const artUrl = (kind: PieceKind) => `${projection(homeOf(kind)).art}${kind}.webp`;
 
-/** The floor cell of a scene under a point of its drawing (for the editor). */
-export function cellAtPicture(scene: number, px: number, py: number): { floor: number; x: number; y: number } | null {
-  return projection(scene).cellAt(px, py);
-}
-
 const n = (v: number) => Math.round(v * 10) / 10;
 const poly = (pts: readonly Point[]) => pts.map(([x, y]) => `${n(x)},${n(y)}`).join(' ');
 
@@ -147,10 +142,6 @@ export interface BoardExtras {
   liftedId?: string | null;
   /** Where the moving piece would land. */
   ghost?: { kind: PieceKind; placement: Placement; ok: boolean } | null;
-  /** Keyboard cursor, shown only while editing. */
-  cursor?: { floor: number; x: number; y: number } | null;
-  /** 'cover' fills the screen as a backdrop; 'contain' shows the whole scene (editing). */
-  fit?: 'cover' | 'contain';
   /** While holding a piece: the pieces it could stand on, softly outlined (editing). */
   bases?: readonly string[];
   /** The piece under the pointer that the one in hand would stand on; `ok` when there is room for it. */
@@ -211,8 +202,6 @@ export function boardSvg(pieces: readonly Placed[], extras: BoardExtras = {}): s
       `<polygon class="spot${g.ok ? '' : ' no-fit'}" points="${area(view, floorOf(g.placement), x, y, w, h)}"></polygon>`,
     );
   }
-  const c = extras.cursor;
-  if (c) out.push(`<polygon class="cursor" points="${area(view, c.floor, c.x, c.y, 1, 1)}"></polygon>`);
 
   // Back to front: whoever stands closer is drawn later and covers the rest.
   type Item = { depth: number; svg: string };
@@ -253,11 +242,10 @@ export function boardSvg(pieces: readonly Placed[], extras: BoardExtras = {}): s
   items.sort((a, b) => band(a.depth) - band(b.depth) || (a.z ?? -1) - (b.z ?? -1) || a.depth - b.depth);
   out.push(...items.map((i) => i.svg));
 
-  const fit = extras.fit === 'contain' ? 'xMidYMid meet' : 'xMidYMid slice';
-  return `<svg class="board" viewBox="0 0 ${scene.width} ${scene.height}" preserveAspectRatio="${fit}">${out.join('')}</svg>`;
+  return `<svg class="board" viewBox="0 0 ${scene.width} ${scene.height}" preserveAspectRatio="xMidYMid slice">${out.join('')}</svg>`;
 }
 
-/** Small picture of a character, for the tray. */
+/** Small picture of a character, for the wheel. */
 export function pieceThumb(kind: PieceKind): string {
   const { w, h } = shapeSize(kind);
   const unit = 40 / Math.max(w, h);
@@ -296,7 +284,7 @@ export function mountActive(data: Pick<AppData, 'pieces' | 'settings'>): void {
   host.innerHTML = designSvg(active.id);
 }
 
-/** Draws a scene behind the page (or, while editing, with the editor extras). Cheap to call often. */
+/** Draws a scene behind the page (or, while a piece is carried, with its extras). Cheap to call often. */
 export function mountBackground(pieces: readonly Placed[], extras: BoardExtras = {}): void {
   const host = document.querySelector<HTMLElement>('.board-bg');
   if (!host) return;
