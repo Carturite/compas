@@ -21,6 +21,11 @@ La GPL **no** cubre:
 Están en este repositorio para que la extensión se pueda compilar y revisar. No se permite redistribuirlos ni usarlos en
 otros productos sin permiso.
 
+## Las tipografías de la hora: SIL Open Font License 1.1
+
+Pixelify Sans, Fredoka, Fraunces y Limelight (`public/fuentes/`) son de sus autores y se pueden usar y redistribuir con su
+licencia, que va junto a cada archivo (`*-OFL.txt`). No las cubren ni la GPL ni la reserva de derechos de arriba.
+
 ## Si publicas tu propia versión
 
 Cambia el nombre, el logo y los dibujos por los tuyos, y deja claro que no es compaz.

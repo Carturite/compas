@@ -1,3 +1,4 @@
+import { isFace } from './face.js';
 import { awardPiece } from './board.js';
 import { isBackground } from './backgrounds.js';
 import { rested } from './medals.js';
@@ -184,6 +185,7 @@ export function saveSettings(data: AppData, patch: Partial<Settings>): AppData {
     background: isBackground(merged.background) ? merged.background : DEFAULT_SETTINGS.background,
     palette: isPalette(merged.palette) ? merged.palette : DEFAULT_SETTINGS.palette,
     tone: merged.tone === 'paper' ? 'paper' : 'ink',
+    face: isFace(merged.face) ? merged.face : DEFAULT_SETTINGS.face,
     scene: sceneIndex(merged.scene) >= 0 ? merged.scene : DEFAULT_SETTINGS.scene,
     music: isTrack(merged.music) ? merged.music : DEFAULT_SETTINGS.music,
     musicOn: merged.musicOn === true,

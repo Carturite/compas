@@ -975,6 +975,7 @@ test('a device from before, that only knows the scene, still changes the backgro
 // ---- Colours ----
 
 import { readFileSync } from 'node:fs';
+import { FACES, FACE_FONTS, nextFace, type FaceId } from '../src/core/face.js';
 import { nextColour, nextPalette, PALETTES, type PaletteId, type Tone } from '../src/core/palette.js';
 
 test('four palettes, one after another, and the chosen one travels between devices', () => {
@@ -1120,4 +1121,29 @@ test('medals travel between devices and keep their first date', () => {
   assert.deepEqual(merge(a, { ...shared, medals: null }).medals, a.medals);
   assert.deepEqual(joinMedals({}, { nada: 3 } as never), {});
   assert.equal(MEDALS.length, 12);
+});
+
+// ---- The typeface of the clock ----
+
+test('the typeface goes around, travels between devices and never stays unknown', () => {
+  let at: FaceId = 'sistema';
+  const seen = FACES.map(() => (at = nextFace(at)));
+  assert.equal(new Set(seen).size, FACES.length);
+  assert.equal(at, 'sistema');
+  const d = saveSettings(fresh(), { face: 'cartel' });
+  assert.equal(decode(encode(toSynced(d)))!.settings.face, 'cartel');
+  assert.equal(saveSettings(d, { palette: 'morado' }).settings.face, 'cartel');
+  assert.equal(saveSettings(d, { face: 'otra' as never }).settings.face, 'sistema');
+});
+
+test('every typeface has its file, its licence and its place in the styles', () => {
+  const css = readFileSync('src/screen/screen.css', 'utf8');
+  for (const id of FACES.filter((f) => f !== 'sistema')) {
+    const { family, time, line } = FACE_FONTS[id];
+    assert.equal(time, line);
+    const rule = css.match(new RegExp(`font-family: '${family.replaceAll('"', '')}'; font-weight: ${time}; src: url\\('\\.\\./fuentes/([a-z-]+)\\.woff2'`));
+    assert.ok(rule, id);
+    assert.equal(readFileSync(`public/fuentes/${rule[1]}.woff2`).subarray(0, 4).toString(), 'wOF2');
+    assert.match(readFileSync(`public/fuentes/${rule[1]}-OFL.txt`, 'utf8'), /SIL Open Font License/i);
+  }
 });

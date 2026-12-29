@@ -1,3 +1,4 @@
+import type { FaceId } from './face.js';
 import type { PaletteId, Tone } from './palette.js';
 import type { Tried } from './gifts.js';
 import type { MedalId } from './medals.js';
@@ -29,6 +30,8 @@ export interface Settings {
   palette: PaletteId;
   /** Which of the two the clock and the compass wear over a scene. */
   tone: Tone;
+  /** The typeface of the clock on the screen. */
+  face: FaceId;
   /** Scene where new characters arrive: the last one chosen as background. */
   scene: string;
   /** Track that accompanies the sessions (core/music.ts). */

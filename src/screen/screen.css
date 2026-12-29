@@ -1,3 +1,9 @@
+/* The typefaces of the clock (core/face.ts): they travel with the extension, nothing comes from the internet. */
+@font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('../fuentes/pixelify-sans.woff2') format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 500; src: url('../fuentes/fredoka.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-weight: 500; src: url('../fuentes/fraunces.woff2') format('woff2'); }
+@font-face { font-family: 'Limelight'; font-weight: 400; src: url('../fuentes/limelight.woff2') format('woff2'); }
+
 /* Two colours only. Where two figures cross, the paper shows again: that is the negative. */
 html, body { height: 100%; overflow: hidden; touch-action: none; }
 body { background: var(--paper); touch-action: none; user-select: none; -webkit-user-select: none; }

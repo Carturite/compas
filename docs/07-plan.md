@@ -46,7 +46,7 @@ No es un juego para completar.
   queda de tu tiempo del día. Lo pendiente dura ese día, y elegir otro tipo de sesión empieza una nueva.
 - [x] **11. Música en los regalos.** Se empieza con Norte y Marea. Las otras tres llegan en regalos, al azar, como uno de los 3
   premios y con su propia medalla, hasta tenerlas todas. Quien ya tenía otras abiertas las conserva.
-- [ ] **12. Tipografías de la hora.** Tres o cuatro de licencia libre (OFL), dentro de la extensión, sin cargar nada de internet.
+- [x] **12. Tipografías de la hora.** Cuatro de licencia libre (OFL): Pixelify Sans, Fredoka, Fraunces y Limelight, dentro de la extensión, sin cargar nada de internet.
   Se cambian con un punto blanco al elegir la hora. Va antes de separar la hora, porque cada letra mide distinto.
 - [ ] **13. La hora se separa.** Como la brújula: se puede deshacer hasta letra por letra, mover cada parte y guardarla, y sigue
   dando la hora. Con cualquiera de las tipografías.

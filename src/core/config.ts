@@ -38,6 +38,7 @@ export const DEFAULT_SETTINGS: Settings = {
   background: 'jardin',
   palette: 'azul',
   tone: 'ink',
+  face: 'sistema',
   scene: 'jardin',
   music: 'norte',
   musicOn: false,

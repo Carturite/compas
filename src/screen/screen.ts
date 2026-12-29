@@ -1,3 +1,4 @@
+import { FACE_FONTS, nextFace, type FaceId } from '../core/face.js';
 import {
   clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
   refit, reshape, toCentre, toFront, type Item, type Point, type Shape, type View,
@@ -44,6 +45,7 @@ const around = $('around');
 const grip = $<HTMLButtonElement>('grip');
 const homeDot = $<HTMLButtonElement>('home');
 const keepDot = $<HTMLButtonElement>('keep');
+const faceDot = $<HTMLButtonElement>('face');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Pixels: how far the white point is from the figure, and how much of a hold still counts as still. */
@@ -66,6 +68,7 @@ let selected: string | null = null;
 let touched: Point = [0, 0];
 let locked = false;
 
+const LETTER = icon('<path d="M4.500 16L10 4l5.500 12M6.800 11.500h6.400"/>');
 const GROW = icon('<path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/>');
 const SHRINK = icon('<path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5"/>');
 const figureIcon = (shape: Shape): string =>
@@ -119,10 +122,10 @@ function fill(i: Item): void {
     const [time, line] = clockLines();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '500 72px system-ui, sans-serif';
-    ctx.fillText(time, 0, -10);
-    ctx.font = '600 15px system-ui, sans-serif';
-    ctx.fillText(line, 0, 38);
+    if (!face) return;
+    const font = FACE_FONTS[face];
+    write(time, -10, font.time, 72, font.family);
+    write(line, 38, font.line, 15, font.family);
     return;
   }
   ctx.beginPath();
@@ -131,6 +134,28 @@ function fill(i: Item): void {
     ctx.closePath();
   }
   ctx.fill('evenodd');
+}
+
+/** The figure of the clock keeps its size with any typeface: a wide one is written a bit smaller. */
+const CLOCK_WIDTH = 212;
+function write(text: string, y: number, weight: number, size: number, family: string): void {
+  ctx.font = `${weight} ${size}px ${family}`;
+  const wide = ctx.measureText(text).width;
+  if (wide > CLOCK_WIDTH) ctx.font = `${weight} ${(size * CLOCK_WIDTH) / wide}px ${family}`;
+  ctx.fillText(text, 0, y);
+}
+
+/** The typeface on the screen: the one before stays until the chosen one is ready, so the time never jumps. */
+let face: FaceId | null = null;
+let faceAsked: FaceId | null = null;
+async function wear(next: FaceId): Promise<void> {
+  if (next === faceAsked) return;
+  faceAsked = next;
+  const { family, time } = FACE_FONTS[next];
+  const ready = next === 'sistema' || (await document.fonts.load(`${time} 72px ${family}`).then((f) => f.length > 0, () => false));
+  if (faceAsked !== next) return;
+  face = ready ? next : 'sistema';
+  draw();
 }
 
 /** The hint moves only while it opens or closes; the rest of the time nothing runs. */
@@ -181,6 +206,9 @@ function points(): void {
     keepDot.hidden = turning !== null;
     place(homeDot, x + side * 32, y);
     place(keepDot, x + side * (back ? 64 : 32), y);
+    // Only the clock has letters.
+    faceDot.hidden = turning !== null || !cluster.some((i) => i.shape === 'clock');
+    place(faceDot, x + side * (back ? 96 : 64), y);
   }
   drawLost();
 }
@@ -472,6 +500,11 @@ keepDot.addEventListener('click', () => {
   settle();
 });
 
+faceDot.addEventListener('click', () => {
+  if (!snap) return;
+  void send({ type: 'saveSettings', settings: { face: nextFace(snap.data.settings.face) } }).then(accept, () => undefined);
+});
+
 $('lost').addEventListener('click', (event) => {
   const id = (event.target as HTMLElement).closest<HTMLElement>('[data-lost]')?.dataset.lost;
   if (!id) return;
@@ -630,8 +663,13 @@ function accept(next: Snapshot | null): void {
   }
   sound(next);
   paletteDot(next);
-  const { palette, tone } = next.data.settings;
+  const { palette, tone, face: letter } = next.data.settings;
+  void wear(letter);
+  const letters = S.face.change(S.face.names[letter]);
+  faceDot.title = letters;
+  faceDot.setAttribute('aria-label', letters);
   if (!before) return;
+  if (before.settings.face !== letter) return say(S.face.chosen(S.face.names[letter]));
   if (isDesign(ground)) {
     if (before.settings.palette !== palette) say(S.palette.chosen(S.palette.names[palette]));
   } else if (before.settings.palette !== palette || before.settings.tone !== tone) say(S.palette.chosenOne(S.palette.tones[palette][tone]));
@@ -769,6 +807,7 @@ homeDot.title = S.screen.home;
 allHome.innerHTML = BACK;
 allHome.title = S.screen.allHome;
 allHome.setAttribute('aria-label', S.screen.allHome);
+faceDot.innerHTML = LETTER;
 keepDot.innerHTML = BOOK;
 keepDot.setAttribute('aria-label', S.screen.keep);
 keepDot.title = S.screen.keep;

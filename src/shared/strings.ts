@@ -1,5 +1,6 @@
 import type { AdviceKey } from '../core/advice.js';
 import type { DesignId, Shape } from '../core/poster.js';
+import type { FaceId } from '../core/face.js';
 import type { PaletteId, Tone } from '../core/palette.js';
 import type { MedalId } from '../core/medals.js';
 import type { TrackId } from '../core/music.js';
@@ -242,6 +243,13 @@ export const S = {
       verde: { ink: 'verde', paper: 'naranjo' },
       negro: { ink: 'blanco', paper: 'negro' },
     } satisfies Record<PaletteId, Record<Tone, string>>,
+  },
+
+  /** The typeface of the clock. */
+  face: {
+    change: (name: string) => `Letra: ${name}. Toca para cambiar`,
+    chosen: (name: string) => `Letra ${name}.`,
+    names: { sistema: 'de siempre', pixel: 'pixel', redonda: 'redonda', clasica: 'clásica', cartel: 'de cartel' } satisfies Record<FaceId, string>,
   },
 
   screen: {

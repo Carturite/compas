@@ -219,6 +219,11 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 
 - `Settings.palette` (sincronizado) es un id de `core/palette.ts`. Los colores viven solo en `shared/base.css`, un bloque
   `[data-palette]` por paleta; un test mide el contraste de cada una.
+- **La letra de la hora** (`Settings.face`, `core/face.ts`) también es de la persona y viaja con la sincronización: la del equipo o
+  una de cuatro libres (OFL). Los archivos están en `public/fuentes/` con su licencia, unos 65 KB en total, sacados sin cambios de los
+  paquetes `@fontsource/*` 6.0 (juego latino, un solo grosor); no son dependencias. `screen.css` las declara y el lienzo espera a que
+  la elegida esté lista antes de cambiar. Se cambia con el punto "A", que solo aparece con la hora elegida. Una letra más ancha se
+  escribe un poco más chica, para que la hora ocupe siempre lo mismo.
 - `shared/palette.ts`: basta importarlo. Pone `data-palette` en `<html>`, escucha los cambios y recuerda la última en
   `localStorage` para pintar de inmediato; hasta entonces la página está oculta. `onPalette` avisa a lo que CSS no alcanza: el
   `<canvas>`.
