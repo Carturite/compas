@@ -265,6 +265,8 @@ sync.addEventListener('change', async () => {
 });
 
 let drawnTracks = '';
+/** The volume is being moved and not stored yet. */
+let volumeTimer = 0;
 /** The music: what is chosen here is heard at once, so nothing waits for the button to save. */
 function showMusic({ data }: Snapshot): void {
   const slots = trackSlots(data.pieces, isDevBuild());
@@ -280,7 +282,7 @@ function showMusic({ data }: Snapshot): void {
   $('tracks').querySelector<HTMLInputElement>(`[value="${chosenTrack(data, isDevBuild())}"]`)!.checked = true;
   music.checked = musicOn;
   musicRow.hidden = !musicOn;
-  if (document.activeElement !== volume) volume.value = String(musicVolume);
+  if (document.activeElement !== volume && !volumeTimer) volume.value = String(musicVolume);
 }
 
 $('tracks').addEventListener('change', async (event) => {
@@ -290,10 +292,13 @@ music.addEventListener('change', async () => {
   showMusic(await send({ type: 'saveSettings', settings: { musicOn: music.checked } }));
 });
 // It follows the hand, without a write for every pixel.
-let volumeTimer = 0;
 volume.addEventListener('input', () => {
   clearTimeout(volumeTimer);
-  volumeTimer = window.setTimeout(() => void send({ type: 'saveSettings', settings: { musicVolume: Number(volume.value) } }), 100);
+  const musicVolume = Number(volume.value);
+  volumeTimer = window.setTimeout(() => {
+    volumeTimer = 0;
+    void send({ type: 'saveSettings', settings: { musicVolume } });
+  }, 100);
 });
 
 form.addEventListener('submit', async (event) => {
