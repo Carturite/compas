@@ -63,10 +63,8 @@ function draw(): void {
     const listen = `${hearing === id ? S.music.stop : S.music.listen}: ${name}`;
     return `<li><button type="button" class="track${since > seen && !touched.has(id) ? ' new' : ''}" data-use="${id}" aria-pressed="${id === chosen}" title="${id === chosen ? S.music.using : S.music.use}"><span class="dot face">${TRACK_ICONS[id]}</span><span><strong>${name}</strong><br><span class="small muted">${about}</span></span></button>${musicOn ? '' : `<button type="button" class="dot big" data-hear="${id}" aria-pressed="${hearing === id}" aria-label="${listen}" title="${listen}">${hearing === id ? PAUSE : PLAY}</button>`}</li>`;
   });
-  const closed = all.filter((t) => !t.open).map((t) => `<span class="dot face">${TRACK_ICONS[t.id]}</span>`);
-  box.innerHTML = `<h3><span class="dot face" aria-hidden="true">${NOTE}</span>${S.music.title}<span class="small muted">${S.collection.have(open.length, all.length)}</span></h3>
-    <p class="small muted">${S.music.story}</p><ul class="tracks">${items.join('')}</ul>
-    ${closed.length ? `<p class="small muted to-come">${S.collection.toCome}</p><div class="waiting" aria-hidden="true">${closed.join('')}</div>` : ''}`;
+  box.innerHTML = `<h3><span class="dot face" aria-hidden="true">${NOTE}</span>${S.music.title}<span class="small muted">${open.length}</span></h3>
+    <p class="small muted">${S.music.story}</p><ul class="tracks">${items.join('')}</ul>`;
   box.querySelector('h3 > .muted')!.before(loud);
   const again = heard ? `[data-hear="${heard}"]` : use ? `[data-use="${use}"]` : '';
   if (again) box.querySelector<HTMLElement>(again)?.focus({ preventScroll: true });

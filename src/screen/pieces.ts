@@ -231,11 +231,18 @@ function drawOut(): void {
   const all = [scene < 0, everything.length, ...rest.map((p) => p.id)].join();
   if (opens || all !== drawerKey) {
     drawerKey = all;
-    redraw($('collection'), drawer, SCENES.map((_, world) => worldView(world, rest, fresh, opens)).join(''));
+    const worlds = reached().map((world) => worldView(world, rest, fresh, opens));
+    redraw($('collection'), drawer, worlds.join('') || `<section><p class="small muted">${S.collection.empty}</p></section>`);
+    if (!opens && performance.now() - aim.at < 1000) goTo(aim.world);
   }
   fresh.forEach((p) => markSeen(placeOf(homeOf(p.kind)), p.earnedAt));
   const go = (id: string) => drawer.querySelector<HTMLElement>(`[data-go="${id}"]`);
-  SCENES.forEach(({ id }, world) => go(id)?.classList.toggle('new', fresh.some((p) => homeOf(p.kind) === world)));
+  const there = reached();
+  SCENES.forEach(({ id }, world) => {
+    go(id)!.hidden = !there.includes(world);
+    go(id)!.classList.toggle('new', fresh.some((p) => homeOf(p.kind) === world));
+  });
+  go('medallas')!.hidden = !medals.hasAny();
   go('musica')?.classList.toggle('new', tracks.hasNew());
   go('medallas')?.classList.toggle('new', medals.hasNew());
   if (!opens) return;
@@ -245,24 +252,27 @@ function drawOut(): void {
   else goTo(tracks.hasNew() ? 'musica' : 'medallas');
 }
 
-/** One world of the collection: who is here, and only the silhouette of who is still to come. */
+/** The worlds someone has arrived from. The others are not mentioned until then. */
+const reached = (): number[] => SCENES.map((_, world) => world).filter((world) => everything.some((p) => homeOf(p.kind) === world));
+
+/** One world of the collection: who is here. */
 function worldView(world: number, rest: readonly Placed[], fresh: readonly Placed[], opens: boolean): string {
   const { id, name } = sceneData(world);
-  const chapter = chapterOf(everything, world);
-  const have = chapter.filter((s) => s.count).length;
+  const have = chapterOf(everything, world).filter((s) => s.count).length;
   const own = rest.filter((p) => homeOf(p.kind) === world);
   // New ones fall into place once, when the panel opens.
   const cls = (p: Placed) => (fresh.includes(p) ? ` new${opens ? ' falls' : ''}` : '');
   const list = own.length
     ? `<div class="pieces" id="de-${id}" role="group" aria-label="${name}">${own.map((p, i) => item(p, !i, false, cls(p))).join('')}</div>`
-    : `<p class="small muted">${have ? S.pieces.noneLeft : S.collection.empty}</p>`;
-  const waiting = chapter.filter((s) => !s.count).map((s) => pieceThumb(s.kind));
-  return `<section data-world="${id}"><h3><span class="dot face" aria-hidden="true">${BACKGROUND_ICONS[id] ?? ''}</span>${name}<span class="small muted">${S.collection.have(have, chapter.length)}</span></h3>
-    <p class="small muted">${S.collection.story[id] ?? ''}</p>${list}
-    ${waiting.length ? `<p class="small muted to-come">${S.collection.toCome}</p><div class="waiting" aria-hidden="true">${waiting.join('')}</div>` : ''}</section>`;
+    : `<p class="small muted">${S.pieces.noneLeft}</p>`;
+  return `<section data-world="${id}"><h3><span class="dot face" aria-hidden="true">${BACKGROUND_ICONS[id] ?? ''}</span>${name}<span class="small muted">${have}</span></h3>
+    <p class="small muted">${S.collection.story[id] ?? ''}</p>${list}</section>`;
 }
 
+/** Where the panel was just sent. What arrives a moment later makes the list longer, and would leave that place out of sight. */
+let aim = { world: '', at: -Infinity };
 function goTo(world: string, behavior: ScrollBehavior = 'auto'): void {
+  aim = { world, at: performance.now() };
   const section = drawer.querySelector(`[data-world="${world}"]`);
   if (section) section.scrollIntoView({ block: 'start', behavior });
   else drawer.scrollTop = 0;

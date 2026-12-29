@@ -52,7 +52,7 @@ colección. El + abre la colección en un panel a la derecha, separada en Jardí
 ese fondo. Abajo solo queda lo que la persona ya sacó y guardó, como un portapapeles. Todo queda guardado solo.
 
 **Un solo fondo activo.** Los fondos son una lista: primero los de dos colores, que vienen con Compaz, y después las escenas,
-que llegan en regalos. Se elige por su imagen en ajustes, en el carrusel "Tus fondos", y queda al guardar (los cerrados dicen que llegan en un regalo) o por su ícono en
+que llegan en regalos. Se elige por su imagen en ajustes, en el carrusel "Tus fondos", y queda al guardar (los que faltan no se nombran hasta que llegan) o por su ícono en
 la pantalla, y es el mismo en el popup y en la pantalla. Con un fondo de dos colores activo, los personajes
 siguen llegando a la última escena elegida.
 
@@ -70,16 +70,15 @@ luego basta con las sesiones.
 
 **Medallas.** Brújulas de bronce, plata y oro, dibujadas como los escenarios, que guardan un buen momento. Son doce y fáciles: la
 primera sesión, un recreo entero, acomodar la pantalla (bronce); llegar al tiempo de un día, una sesión a tu medida, tres días, los
-que sean (plata); una sesión Profunda, el primer regalo, diez sesiones (oro); y una por cada pista
-que llega en un regalo. Están al final de la colección, y las que faltan se
-ven suaves, con lo que las trae. Cuando llega una, se cuenta una vez, en una línea, en el recreo o al volver.
+que sean (plata); una sesión Profunda, el primer regalo, diez sesiones (oro). Y una por cada pista
+que llega en un regalo. Están al final de la colección, desde que llega la primera. Cuando llega una, se cuenta una vez, en una línea, en el recreo o al volver.
 
 - Nunca se pierden: ni al cambiar la meta, ni por no volver.
 - Ninguna pide días seguidos, y descansar también tiene la suya.
 
 **Tu colección** es el panel que abre + en la pantalla, con cualquier fondo. Tiene tres mundos (Jardín, Circo y Teatro) y la
-música, con un ícono arriba para saltar a cada uno. En cada mundo va primero lo que ya llegó y, debajo, lo que falta, como
-siluetas suaves bajo un solo título. Si llegó algo que no has visto, + lleva un puntito quieto; al abrir, el panel empieza por
+música, con un ícono arriba para saltar a cada uno. Solo se ve lo que ya llegó: un mundo, o las
+medallas, aparece con su ícono cuando llega lo primero, y lo que falta no se nombra ni se cuenta. Si llegó algo que no has visto, + lleva un puntito quieto; al abrir, el panel empieza por
 ahí, lo nuevo cae en su lugar una vez y el aviso se va. También se abre desde ajustes. Tocar la pieza que llega en el recreo lleva a la pantalla, a
 conocerla: elegida, si ya está en la escena; si no, en el panel.
 

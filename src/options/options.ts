@@ -65,12 +65,12 @@ function showBackgrounds(open: readonly string[], shown: string): void {
     const designs = DESIGNS.map(
       (id) => `<label class="choice scene"><input type="radio" name="scene" value="${id}" />${designSvg(id)}<span><strong>${S.screen.designs[id]}</strong></span></label>`,
     );
-    const scenes = SCENES.map(({ id, name }) => {
-      const closed = !open.includes(id);
-      return `<label class="choice scene"><input type="radio" name="scene" value="${id}"${closed ? ' disabled' : ''} />
+    // The ones still to arrive are not mentioned.
+    const scenes = SCENES.filter((s) => open.includes(s.id)).map(
+      ({ id, name }) => `<label class="choice scene"><input type="radio" name="scene" value="${id}" />
         <img src="../escenas/${id}/fondo.webp" alt="" draggable="false" />
-        <span><strong>${name}</strong>${closed ? `<br><span class="small muted">${S.gift.closed}</span>` : ''}</span></label>`;
-    });
+        <span><strong>${name}</strong></span></label>`,
+    );
     pick.innerHTML = [...designs, ...scenes].join('');
   }
   const input = pick.querySelector<HTMLInputElement>(`input[value="${picked ?? active}"]`)!;
@@ -326,13 +326,13 @@ let drawnTracks = '';
 let volumeTimer = 0;
 /** The music: what is chosen here is heard at once, so nothing waits for the button to save. */
 function showMusic({ data }: Snapshot): void {
-  const slots = trackSlots(data, opensAll(data));
-  const key = slots.map((t) => t.open).join();
+  const slots = trackSlots(data, opensAll(data)).filter((t) => t.open);
+  const key = slots.map((t) => t.id).join();
   if (key !== drawnTracks) {
     drawnTracks = key;
     $('tracks').innerHTML = slots
-      .map(({ id, open }) => `<label class="choice song" title="${S.music.tracks[id].about}"><input type="radio" name="track" value="${id}"${open ? '' : ' disabled'} />
-        <span class="dot face">${TRACK_ICONS[id]}</span><span class="small">${S.music.tracks[id].name}${open ? '' : `<br><span class="muted">${S.gift.closed}</span>`}</span></label>`)
+      .map(({ id }) => `<label class="choice song" title="${S.music.tracks[id].about}"><input type="radio" name="track" value="${id}" />
+        <span class="dot face">${TRACK_ICONS[id]}</span><span class="small">${S.music.tracks[id].name}</span></label>`)
       .join('');
   }
   const { musicOn, musicVolume } = data.settings;

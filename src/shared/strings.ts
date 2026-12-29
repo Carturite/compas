@@ -132,8 +132,6 @@ export const S = {
   collection: {
     title: 'Tu colección',
     open: 'Colección',
-    have: (have: number, total: number) => `${have} de ${total}`,
-    toCome: 'Por descubrir',
     news: 'Tu colección: llegó algo nuevo',
     empty: 'Aquí todavía no llega nadie. Cada sesión completa trae una pieza.',
     /** One line per chapter, by scene id. */
@@ -184,7 +182,6 @@ export const S = {
     fresh: (name: string) => `${name}, fondo nuevo`,
     track: (name: string) => `Música: ${name}`,
     /** Under a background or a track that is still closed. */
-    closed: 'Llega en un regalo',
     thanks: 'Gracias',
     see: 'Ver mi colección',
   },
