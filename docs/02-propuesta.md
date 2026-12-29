@@ -29,14 +29,15 @@ las redes se les comen el día. No hace falta saber nada técnico.
 
 Todo Compaz usa dos colores a la vez, un pastel y uno profundo, y cada persona elige cuáles con un botón de la pantalla: azul y
 terracota (el de siempre), amarillo y morado, verde y naranjo, o blanco sobre un negro suave, para la noche. Valen para todas las
-ventanas y viajan entre equipos. Las escenas conservan sus propios colores y solo en una sesión toman los tuyos.
+ventanas y viajan entre equipos. Las escenas conservan siempre sus propios colores.
 
 ## Escenas con personajes
 
-**Al enfocarte, el mundo queda en dos colores; al descansar, vuelven los personajes.** Fuera de una sesión, el popup es una
+**Al enfocarte, el mundo queda en dos colores; al descansar, vuelven los personajes.** Solo la pantalla, si elegiste una
+escena, la conserva durante la sesión. Fuera de una sesión, el popup es una
 ventana nítida a tu escena (un jardín, un circo…), y en su borde se asoma uno de tus personajes, otro cada día; en el recreo,
 quien acaba de llegar. Ajustes y la colección tienen siempre el fondo de tu color, porque lo importante es lo que se lee.
-Durante la sesión no hay escena: solo la brújula, que es el reloj. Su aguja gira hasta llegar a la abertura, la salida.
+Durante la sesión, en el popup no hay escena: solo la brújula, que es el reloj. Su aguja gira hasta llegar a la abertura, la salida.
 Cada sesión completa regala una pieza al azar: un objeto, un personaje o un personaje que parpadea (gatitos con ropa
 de época, pájaros de circo, músicos del teatro y su utilería). Desde el primer día puede salir cualquiera, de cualquier
 escena. A veces se repite, pero nunca dos veces seguidas mientras falte alguna: la colección siempre se puede completar. Se acomoda sola, en perspectiva: los de adelante se ven más grandes y tapan a los
@@ -62,8 +63,8 @@ o desde ajustes.
 
 Una pantalla completa que cada persona compone, con el fondo activo en grande y la hora y la brújula donde quiera.
 
-**Con una escena** (jardín, circo, teatro) se ve a todo color, con sus personajes, y la hora y la brújula van en tus dos colores. Durante
-una sesión la escena queda en los mismos dos colores, quieta y sin personajes; vuelven con el recreo.
+**Con una escena** (jardín, circo, teatro) se ve a todo color, con sus personajes, y la hora y la brújula van en un solo color plano, el de tu
+paleta. Durante una sesión todo se queda igual, quieto: la escena, los personajes, la hora y la brújula.
 
 **Con un diseño de dos colores** no hay cuadrícula ni piezas. Solo dos colores, y donde dos figuras se cruzan se ve el negativo. Las figuras son grandes y pueden salirse de la pantalla:
 
@@ -79,7 +80,7 @@ una sesión la escena queda en los mismos dos colores, quieta y sin personajes; 
 - **Nada se pierde:** lo que queda fuera de la vista deja una flecha en el borde que lo trae al centro.
 - **En una sesión no se toca:** queda quieta y más suave, con los minutos que faltan.
 
-**Modo enfoque.** Desde esa misma pantalla, "Empezar" inicia la sesión y llena la pantalla con un solo toque. Los bordes se
+**Modo enfoque.** Desde esa misma pantalla, "Empezar" inicia la sesión y llena la pantalla con un solo toque. Con un diseño de dos colores, los bordes se
 oscurecen y difuminan, sin moverse, y el mouse se esconde cuando nadie lo usa. "Necesito salir" y el botón de pantalla
 completa están siempre a la vista (también F y Esc); salir de pantalla completa no termina la sesión. Al terminar, la pieza
 ganada cae ahí mismo y se puede volver a enfocar o jugar con las figuras durante el recreo.

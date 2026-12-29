@@ -58,11 +58,9 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 }
 
 /* The edges fade while a session is on, so what is around the screen stops calling. It never moves. */
-/* A scene as background: in full colour while nothing is on. In a session it turns into the same two colours, still, and
-   the characters leave until the break. */
+/* A scene as background stays as it is in a session, with its characters: only still, without blinking. */
 .board-bg[hidden] { display: none; }
-.locked:not(.editing) .board-bg { filter: url(#two-colours); }
-.locked:not(.editing) .board-bg :is([data-piece], .blink) { display: none; }
+.locked .board-bg .blink { display: none; }
 .editing :is(#canvas, #edges, #around, #lost, #designs, #shelf, #session, #say) { display: none; }
 
 #edges {
@@ -78,7 +76,7 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
   mask: radial-gradient(ellipse 72% 72% at 50% 50%, transparent 62%, #000 100%);
   transition: opacity 200ms var(--ease);
 }
-.locked #edges { opacity: 1; }
+.locked .board-bg[hidden] ~ #edges { opacity: 1; }
 
 /* Nobody is touching it, or a session is on: only the picture stays. */
 .side, #around, #lost, #say { transition: opacity 200ms var(--ease); }
@@ -88,5 +86,5 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 /* The way out never disappears, it only gets softer. */
 .quiet #row:not(:has(:focus-visible)) { opacity: 0.85; }
 .locked.quiet, .locked.quiet #canvas { cursor: none; }
-/* Over a scene, that is already softer, the clock keeps all its colour. */
+/* What softens the two-colour designs in a session would hide a scene: there it is left alone. */
 .locked .board-bg[hidden] ~ #canvas { filter: saturate(0.65); }

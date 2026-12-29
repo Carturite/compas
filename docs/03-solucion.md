@@ -160,9 +160,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 ## Pantalla
 
 - **Fondo:** el activo. Los diseños se pintan en el `<canvas>`; una escena va detrás, en `.board-bg`, y encima solo la hora y la
-  brújula, en tinta con un borde grueso del papel. En una sesión, un filtro SVG (`#two-colours`) la pasa a los dos colores de la paleta y CSS esconde a los
-  personajes.
-
+  brújula, en la misma tinta plana. En una sesión la escena no cambia: solo deja de parpadear, y ni los bordes ni el suavizado de
+  los diseños se aplican.
 - **Núcleo** (`core/poster.ts`): figuras, tamaños mínimos y máximos, composición inicial de cada diseño (`homeOf`), separar,
   volver y guardar. El centro es (0, 0) y siempre se ven al menos 1400 × 1000 unidades, así una composición cabe en
   cualquier ventana. Franjas y rayos miden mucho más que la pantalla: nunca se les ve el final.
@@ -184,7 +183,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   `[data-palette]` por paleta; un test mide el contraste de cada una.
 - `shared/palette.ts`: basta importarlo. Pone `data-palette` en `<html>`, escucha los cambios y recuerda la última en
   `localStorage` para pintar de inmediato; hasta entonces la página está oculta. `onPalette` avisa a lo que CSS no alcanza: el
-  `<canvas>` y el filtro de la sesión.
+  `<canvas>`.
 - La barra del navegador no cambia: ahí el color dice el estado.
 
 ## Música

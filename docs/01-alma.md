@@ -17,8 +17,9 @@ pueda concentrarse un rato sin pelear contra el scroll, y después descansar sin
    nunca un muro, y se apaga con un switch.
 3. **Un botón.** Empezar una sesión es un clic. Todo lo demás es opcional.
 4. **Poco y fresco.** Pocas pantallas, pocas palabras, transiciones suaves, decisiones rápidas.
-5. **Siempre en segundo plano.** Lo importante es lo que la persona está haciendo. Durante una sesión no hay
-   personajes: el mundo queda en dos colores, quieto, también la escena si está en la pantalla. Al empezar y en el recreo vuelven, nítidos y tranquilos. Detrás
+5. **Siempre en segundo plano.** Lo importante es lo que la persona está haciendo. Durante una sesión
+   el mundo queda en dos colores, quieto. Si la persona eligió una escena para su pantalla, se queda como la dejó, con sus
+   personajes, que la acompañan sin moverse. En las demás ventanas vuelven al empezar y en el recreo, nítidos y tranquilos. Detrás
    de algo que se lee no hay escenas, solo color. Nada pide atención; una celebración es breve y solo aparece cuando ya se terminó la sesión.
 6. **Recompensa, no castigo.** Concentrarse gana tiempo recreativo; posponer o cancelar
    no se sanciona, se acompaña con una recomendación que haga bien.

@@ -26,7 +26,7 @@ import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, 
 
 /**
  * The full screen: the background in use, with the clock and the compass wherever each person puts them. Over a scene
- * (a garden, a circus) they have the same two colours, one as an edge; the two-colour designs are drawn here. Figures are painted with "xor": where two cross, the paper shows again. Every
+ * (a garden, a circus) they are drawn in the same ink as over the two-colour designs. Figures are painted with "xor": where two cross, the paper shows again. Every
  * control is a white point: one beside the figure in hand (turns and resizes it) with its two companions (back home,
  * put away), and two piles at the bottom. While a session is on nothing can be moved: it only accompanies, with its
  * edges faded and the way out always in sight. When it ends, the piece it brought arrives right here.
@@ -95,33 +95,17 @@ function draw(): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
   const open = hint ? new Set(clusterOf(items, hint.id).map((i) => i.id)) : null;
-  const each = (paint: (i: Item) => void) => {
-    for (const i of shown()) {
-      const amount = open?.has(i.id) && open.size > 1 ? opened * (hint?.pull && i.id !== hint.id ? 0 : i.s) : 0;
-      const [lx, ly] = amount ? lean(i, amount) : [0, 0];
-      ctx.setTransform(k, 0, 0, k, w / 2 + lx * k, h / 2 + ly * k);
-      paint(i);
-    }
-  };
-  if (isDesign(ground)) {
-    ctx.globalCompositeOperation = 'xor';
-    ctx.fillStyle = colour('ink');
-    each((i) => trace(i, 'fill'));
-    return;
-  }
-  // Over a picture: ink with an edge of paper, to be read on any scene. All the edges first, so they never cut a piece.
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = colour('paper');
+  ctx.globalCompositeOperation = 'xor';
   ctx.fillStyle = colour('ink');
-  each((i) => trace(i, 'stroke'));
-  each((i) => trace(i, 'fill'));
+  for (const i of shown()) {
+    const amount = open?.has(i.id) && open.size > 1 ? opened * (hint?.pull && i.id !== hint.id ? 0 : i.s) : 0;
+    const [lx, ly] = amount ? lean(i, amount) : [0, 0];
+    ctx.setTransform(k, 0, 0, k, w / 2 + lx * k, h / 2 + ly * k);
+    fill(i);
+  }
 }
 
-/** Width of the edge around the figures, in units: thick, like a sticker, so the date reads over any drawing. */
-const EDGE = 22;
-
-function trace(i: Item, how: 'fill' | 'stroke'): void {
+function fill(i: Item): void {
   if (i.shape === 'clock') {
     ctx.translate(i.x, i.y);
     ctx.rotate(i.r);
@@ -129,12 +113,10 @@ function trace(i: Item, how: 'fill' | 'stroke'): void {
     const [time, line] = clockLines();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = EDGE / i.s;
-    const write = (text: string, y: number) => (how === 'fill' ? ctx.fillText(text, 0, y) : ctx.strokeText(text, 0, y));
     ctx.font = '500 72px system-ui, sans-serif';
-    write(time, -10);
+    ctx.fillText(time, 0, -10);
     ctx.font = '600 15px system-ui, sans-serif';
-    write(line, 38);
+    ctx.fillText(line, 0, 38);
     return;
   }
   ctx.beginPath();
@@ -142,9 +124,7 @@ function trace(i: Item, how: 'fill' | 'stroke'): void {
     loop.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.closePath();
   }
-  ctx.lineWidth = EDGE;
-  if (how === 'fill') ctx.fill('evenodd');
-  else ctx.stroke();
+  ctx.fill('evenodd');
 }
 
 /** The hint moves only while it opens or closes; the rest of the time nothing runs. */
@@ -616,17 +596,8 @@ function paletteDot({ data: { settings } }: Snapshot): void {
   colours.title = text;
 }
 
-/** What CSS cannot reach: the canvas, and the filter that leaves a scene in two colours, from the darkest to the lightest. */
-function repaint(): void {
-  const pair = [colour('paper'), colour('ink')].map((hex) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16) / 255));
-  const [dark, light] = pair.sort((a, b) => a[0]! + a[1]! + a[2]! - b[0]! - b[1]! - b[2]!) as [number[], number[]];
-  ['R', 'G', 'B'].forEach((c, n) => {
-    const [d, l] = [dark[n]!.toFixed(3), light[n]!.toFixed(3)];
-    document.querySelector(`#two-colours feFunc${c}`)!.setAttribute('tableValues', `${d} ${d} ${l} ${l}`);
-  });
-  draw();
-}
-onPalette(repaint);
+// CSS does not reach the canvas.
+onPalette(draw);
 
 const full = $<HTMLButtonElement>('full');
 const toggleFull = () => void (isFull() ? leaveFull() : enterFull());
@@ -730,7 +701,6 @@ setupEditor({
   },
   saved: () => snap?.data.pieces ?? [],
 });
-repaint();
 fullDot();
 wake();
 void refresh().then(() => {
