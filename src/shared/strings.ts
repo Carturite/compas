@@ -166,6 +166,10 @@ export const S = {
     bar: 'Tu próximo regalo',
     hint: 'Tu próximo regalo. Se llena a tu ritmo y nunca baja.',
     title: 'Un regalo para ti',
+    arrived: 'Llegó un regalo',
+    touch: 'Tócalo para abrirlo.',
+    open: 'Abrir tu regalo',
+    later: 'Después',
     scene: (name: string) => `Fondo nuevo: ${name}.`,
     sceneHint: 'Ya puedes elegirlo.',
     /** Under a background that is still closed. */

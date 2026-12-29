@@ -2,28 +2,31 @@ import { GIFT, giftOf, pointsOf, type Gift } from '../core/gifts.js';
 import { castName, sceneData } from '../core/scenes.js';
 import { markSeen, seenUpTo } from '../platform/seen.js';
 import { dropPiece } from './drop.js';
-import { BRIGHT, giftBox, isCalm, sparks } from './pixels.js';
+import { BRIGHT, giftBox, isCalm, rays, sparks } from './pixels.js';
 import type { Snapshot } from './snapshot.js';
 import { S } from './strings.js';
 
 /**
  * The bar and the gift it brings, drawn in pixels. What was added since the last time it was seen here fills it little
- * by little, with sparks; when it is full the gift opens, once, and it starts again. Never during a session.
+ * by little, with sparks; when it is full the gift arrives closed, waits to be touched, opens once, and the bar starts
+ * again. Left for later, it waits at the end of the bar, without asking again. Never during a session.
  */
 
 /** Pixels of the bar, and how long each one takes. */
-const LONG = 40;
+const LONG = 42;
 const STEP_MS = 70;
 /** In the break, whoever just arrived goes first. */
 const AFTER_ARRIVAL = 1300;
+/** The lid shakes, flies and lets the light out; then what it brings. The same as in gift.css. */
+const OPENING_MS = 1150;
 
 const COLUMNS = Array.from({ length: LONG }, (_, i) => {
   const colour = BRIGHT[Math.floor((i * BRIGHT.length) / LONG)];
   return `<g class="px" display="none"><rect x="${i + 1}" y="4" width="1" height="6" fill="${colour}"/><rect x="${i + 1}" y="4" width="1" height="1" fill="#fff" opacity=".5"/><rect x="${i + 1}" y="9" width="1" height="1" opacity=".18"/></g>`;
 }).join('');
-const DRAWING = `<svg width="114" height="26" viewBox="0 0 57 13" shape-rendering="crispEdges" aria-hidden="true">
-  <path d="M1 3h40v1h1v6h-1v1H1v-1H0V4h1z" fill="var(--night)"/><path d="M1 4h40v6H1z" fill="var(--surface)"/>
-  ${COLUMNS}<g class="box">${giftBox(44, 0)}</g></svg>`;
+const DRAWING = `<svg width="118" height="26" viewBox="0 0 59 13" shape-rendering="crispEdges" aria-hidden="true">
+  <path d="M1 3h42v1h1v6h-1v1H1v-1H0V4h1z" fill="var(--night)"/><path d="M1 4h42v6H1z" fill="var(--surface)"/>
+  ${COLUMNS}<g class="box">${giftBox(46, 0)}</g></svg>`;
 
 let bar: HTMLElement | null = null;
 let host: Element | null = null;
@@ -70,8 +73,14 @@ function drawBar(full = false): void {
   const on = Math.round((inside / GIFT.size) * LONG);
   bar.querySelectorAll('.px').forEach((px, i) => (i < on ? px.removeAttribute('display') : px.setAttribute('display', 'none')));
   bar.classList.toggle('full', full);
+  if (!full) bar.querySelector('button')?.remove();
   bar.setAttribute('aria-valuenow', String(Math.round((inside / GIFT.size) * 100)));
 }
+
+/** When a gift arrived: the date of its figures (0: not yet). */
+const arrivedAt = (n: number) => Math.max(0, ...snap!.data.pieces.filter((p) => p.id.startsWith(`g${n}-`)).map((p) => p.earnedAt));
+/** Whether the bar can go on past a gift: it was opened here, or a newer one came after it. */
+const passed = (n: number) => n < snap!.data.progress.given || (n === snap!.data.progress.given && arrivedAt(n) <= seenUpTo(place('regalo')));
 
 function run(): void {
   if (!snap || timer || dialog || document.hidden) return;
@@ -81,7 +90,9 @@ function run(): void {
   if (at < 0 || at > target) at = Math.min(seenUpTo(place('barra')), target);
   // Away for long: only the last gift is told, the others wait in the collection.
   at = Math.max(at, (given - 1) * GIFT.size);
-  const end = (Math.floor(at / GIFT.size) + 1) * GIFT.size;
+  const turn = Math.floor(at / GIFT.size);
+  const waiting = turn > 0 && at === turn * GIFT.size && !passed(turn);
+  const end = waiting ? at : (turn + 1) * GIFT.size;
   if (isCalm()) at = Math.min(target, end);
   if (at < Math.min(target, end)) {
     drawBar();
@@ -117,9 +128,11 @@ function arrived(end: number): void {
   });
 }
 
+/** When the first figure starts to fall. */
+const LANDS = 200;
 const fig = (gift: Gift) =>
   gift.kinds
-    .map((kind, i) => `<span class="fig">${dropPiece(kind, { falls: true, order: i, wait: 700, gap: 420 })}<span class="small">${castName(kind)}</span></span>`)
+    .map((kind, i) => `<span class="fig">${dropPiece(kind, { falls: true, order: i, wait: LANDS, gap: 420 })}<span class="small">${castName(kind)}</span></span>`)
     .join('');
 
 /** Opens a gift that was not seen here yet, and goes on when it is closed. */
@@ -127,49 +140,95 @@ function openGift(n: number, then: () => void): void {
   if (!snap) return;
   const { data } = snap;
   const gift = giftOf(data, n);
-  const when = Math.max(0, ...data.pieces.filter((p) => p.id.startsWith(`g${n}-`)).map((p) => p.earnedAt));
+  const when = arrivedAt(n);
   if (when <= seenUpTo(place('regalo'))) return then();
+  const show = () => present(gift, when, then);
+  if (when <= seenUpTo(place('despues'))) return waits(show);
   timer = window.setTimeout(
     () => {
       timer = 0;
       if (!resting() || document.hidden) return;
-      markSeen(place('regalo'), when);
-      present(gift, then);
+      show();
     },
     data.state.kind === 'break' ? AFTER_ARRIVAL : 350,
   );
 }
 
-function present(gift: Gift, then: () => void): void {
+/** Left for later: it stays at the end of the bar, and touching it there brings it back. */
+function waits(show: () => void): void {
+  if (!bar || bar.querySelector('button')) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.title = S.gift.open;
+  button.setAttribute('aria-label', S.gift.open);
+  button.addEventListener('click', () => !dialog && resting() && show());
+  bar.append(button);
+}
+
+/** First it arrives closed; whoever it is for opens it. */
+function present(gift: Gift, when: number, then: () => void): void {
   const el = document.createElement('dialog');
+  let opened = false;
+  let opening = 0;
   dialog = el;
-  el.className = 'gift';
+  el.className = 'gift closed';
+  el.tabIndex = -1;
   el.setAttribute('aria-labelledby', 'gift-title');
+  el.innerHTML = `<button type="button" class="present" data-open aria-label="${S.gift.open}"><svg width="160" height="160" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><g class="rays">${rays()}</g><g class="box">${giftBox(10, 10)}</g></svg></button>
+    <h2 class="title" id="gift-title">${S.gift.arrived}</h2><p class="small muted">${S.gift.touch}</p>
+    <button type="button" class="chip" data-close>${S.gift.later}</button>`;
+  const open = () => {
+    if (opened) return;
+    opened = true;
+    markSeen(place('regalo'), when);
+    if (isCalm()) return reveal(el, gift);
+    el.classList.add('opening');
+    setTimeout(() => sparks(el, el.clientWidth / 2, 80, 24, 90), 450);
+    opening = window.setTimeout(() => reveal(el, gift), OPENING_MS);
+  };
+  el.addEventListener('click', (event) => {
+    const on = event.target as HTMLElement;
+    if (on.closest('[data-open]')) return open();
+    if (on.closest('[data-see]')) toCollection();
+    if (on === el || on.closest('[data-close], [data-see]')) el.close();
+  });
+  el.addEventListener('close', () => {
+    clearTimeout(opening);
+    el.remove();
+    dialog = null;
+    document.documentElement.classList.remove('has-gift');
+    if (opened) return then();
+    // A session that starts closes it too, and that is not leaving it for later.
+    if (resting()) {
+      markSeen(place('despues'), when);
+      // Next time the bar only takes its last step, not the whole way again.
+      if (host) markSeen(place('barra'), at - GIFT.size / LONG);
+    }
+    run();
+  });
+  document.documentElement.classList.add('has-gift');
+  document.body.append(el);
+  el.showModal();
+  // The dialog itself takes the focus, so the gift arrives without a frame around it.
+  el.focus();
+  // It lands with a little dust.
+  setTimeout(() => el.classList.contains('closed') && !opened && sparks(el, el.clientWidth / 2, 130, 10, 50), 480);
+}
+
+/** What it brings: the background, if any, and the figures falling one by one. */
+function reveal(el: HTMLDialogElement, gift: Gift): void {
   const scene = gift.scene >= 0 ? sceneData(gift.scene) : null;
+  el.className = 'gift';
   el.innerHTML = `<svg class="present" width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${giftBox()}</svg>
     <h2 class="title" id="gift-title">${S.gift.title}</h2>
     ${scene ? `<div class="new-scene"><img src="../escenas/${scene.id}/fondo.webp" alt="" draggable="false"><p class="small"><strong>${S.gift.scene(scene.name)}</strong> ${S.gift.sceneHint}</p></div>` : ''}
     <div class="figs">${fig(gift)}</div>
     ${gift.tracks.map((t) => `<p class="small opened">${S.music.opened(S.music.tracks[t].name)}</p>`).join('')}
     <div class="row"><button type="button" class="primary" data-close>${S.gift.thanks}</button><button type="button" class="chip" data-see>${S.gift.see}</button></div>`;
-  el.addEventListener('click', (event) => {
-    const on = event.target as HTMLElement;
-    if (on.closest('[data-see]')) toCollection();
-    if (on === el || on.closest('[data-close], [data-see]')) el.close();
-  });
-  el.addEventListener('close', () => {
-    el.remove();
-    dialog = null;
-    document.documentElement.classList.remove('has-gift');
-    then();
-  });
-  document.documentElement.classList.add('has-gift');
-  document.body.append(el);
-  el.showModal();
+  el.querySelector<HTMLElement>('.primary')!.focus();
   if (isCalm()) return;
-  // Sparks when the lid flies, and one little burst as each one lands.
-  setTimeout(() => sparks(el, el.clientWidth / 2, 50, 16, 60), 420);
-  el.querySelectorAll<HTMLElement>('.fig').forEach((f, i) => setTimeout(() => sparks(f, f.clientWidth / 2, 62, 8, 26), 700 + i * 420 + 370));
+  // One little burst as each one lands.
+  el.querySelectorAll<HTMLElement>('.fig').forEach((f, i) => setTimeout(() => sparks(f, f.clientWidth / 2, 62, 8, 26), LANDS + i * 420 + 370));
 }
 
 document.addEventListener('visibilitychange', run);

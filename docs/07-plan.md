@@ -36,11 +36,11 @@ No es un juego para completar.
 - [x] **8. Medallas.** Brújulas dibujadas como los escenarios, varias y fáciles, que no se pierden. Para empezar: bronce, la primera
   sesión; plata, cumplir el tiempo de un día; oro, una sesión Profunda.
 - [x] **9. Arreglos y Pantalla desde el bloqueo.**
-  - Jardín: el cuadro junto a la tarima se mete debajo de ella y la tapa a medias; deja de usarse.
-  - Teatro: los dos cuadros detrás de los atriles esconden la cara de quien se pone ahí; dejan de usarse. En ambos casos, quien
-    esté parado ahí pasa solo a un lugar libre.
+  - Jardín y teatro: la tarima, los atriles y el resto del decorado se recortan pegados al dibujo, sin pasto ni fondo alrededor.
   - "Esto puede esperar" suma un botón Pantalla, junto a "Necesito salir". Se abre en otra pestaña; la del sitio sigue volviendo
     sola a su página al terminar.
+- [x] **9b. Detalles.** Volumen pequeño en la música de la colección, Ajustes a un toque desde Pantalla y la colección, barra con los
+  colores de la bandera LGBT y un regalo que llega cerrado y se abre al tocarlo.
 - [ ] **10. Los minutos siempre suman.** Hoy ya suman al día aunque la sesión se corte, pero no se nota. Al salir de una sesión, el
   botón ofrece seguir con lo que falta ("Seguir 24 min") y al completarla vale como una entera. El popup dice cuánto llevas y cuánto
   queda de tu tiempo del día. Propuesta: lo pendiente dura ese día, y elegir otro tipo de sesión empieza una nueva.

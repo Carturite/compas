@@ -55,10 +55,11 @@ que llegan en regalos. Se elige por su imagen en ajustes, en el carrusel "Tus fo
 la pantalla, y es el mismo en el popup y en la pantalla. Con un fondo de dos colores activo, los personajes
 siguen llegando a la última escena elegida.
 
-**La barra y sus regalos.** En la esquina del popup hay una barrita de pixel art, con los colores vivos de las escenas, que termina
+**La barra y sus regalos.** En la esquina del popup hay una barrita de pixel art, con los colores de la bandera LGBT, que termina
 en una cajita. También está en Ajustes, junto a Guardar, y en el panel de la colección. Sube con chispitas la primera vez que se
 prueba cada cosa (elegir el tiempo, cada fondo, los colores, la música, el modo estricto, acomodar la pantalla…), con cada sitio
-nuevo que se bloquea y con cada sesión completa, dure lo que dure. Al llenarse se abre un regalo: un fondo, si falta alguno, y tres
+nuevo que se bloquea y con cada sesión completa, dure lo que dure. Al llenarse llega un regalo cerrado, que se abre al
+tocarlo (o después, desde la barra): un fondo, si falta alguno, y tres
 piezas al azar que caen una por una. Después vuelve a empezar. Las primeras veces suben rápido, para que explorar se sienta bien;
 luego basta con las sesiones.
 

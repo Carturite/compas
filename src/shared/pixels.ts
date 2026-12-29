@@ -9,8 +9,8 @@ export function pixels(rows: readonly string[], colours: Record<string, string>,
     .join('');
 }
 
-/** The colours of the scenes, for the few things that stand out: the bar, its gift and their sparks. */
-export const BRIGHT = ['#f0697f', '#f79256', '#f8c84e', '#7cc576', '#4fb3bf'] as const;
+/** The colours of the pride flag, in its order: the bar, the light of its gift and their sparks. */
+export const BRIGHT = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787'] as const;
 
 const BOX = { o: 'var(--night)', a: '#f0697f', b: '#c94a68', c: '#f8c84e', d: '#e0a52e' };
 const LID = ['  ooo  ooo  ', ' occco ccco ', ' oo occo oo ', 'oooooooooooo', 'oaaaaccaaaao', 'oooooooooooo'];
@@ -19,6 +19,15 @@ const BODY = [' oaaaccaaao ', ' oaaaccaaao ', ' oaaaccaaao ', ' obbbddbbbo ', ' 
 /** The gift, 12 by 12 pixels, with its lid apart so it can open. */
 export const giftBox = (x = 0, y = 0): string =>
   `<g class="lid">${pixels(LID, BOX, x, y)}</g><g>${pixels(BODY, BOX, x, y + 6)}</g>`;
+
+/** A pixel burst, 32 by 32, that comes out behind the gift when it opens: one ray of each colour, twice. */
+export const rays = (): string =>
+  Array.from({ length: BRIGHT.length * 2 }, (_, i) => {
+    const angle = (i * Math.PI) / BRIGHT.length;
+    return [8, 9.5, 11, 12.5, 14]
+      .map((far, n) => `<rect x="${Math.round(15.5 + Math.cos(angle) * far)}" y="${Math.round(15.5 + Math.sin(angle) * far)}" width="1" height="1" fill="${BRIGHT[i % BRIGHT.length]}" style="--n:${n}"/>`)
+      .join('');
+  }).join('');
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const isCalm = (): boolean => calm.matches;

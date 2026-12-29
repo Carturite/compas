@@ -1,9 +1,11 @@
-/* The bar and its gift: the one thing drawn in pixels, with the colours of the scenes (gift.ts). */
-.progress { position: relative; width: 114px; height: 26px; flex: none; }
+/* The bar and its gift: the one thing drawn in pixels, with the colours of the pride flag (gift.ts). */
+.progress { position: relative; width: 118px; height: 26px; flex: none; }
 .progress svg { display: block; overflow: visible; }
 .progress .box { transform-box: fill-box; transform-origin: 50% 100%; }
 .progress.full .box { animation: wiggle 700ms steps(1) infinite; }
 @keyframes wiggle { 0%, 100% { transform: none; } 25% { transform: translate(-1px, 0); } 50% { transform: translate(0, -1px); } 75% { transform: translate(1px, 0); } }
+
+.progress > button { position: absolute; inset: -9px 0; padding: 0; background: transparent; }
 
 .spark { position: absolute; z-index: 3; width: 4px; height: 4px; margin: -2px; pointer-events: none; animation: spark 520ms steps(7) forwards; }
 @keyframes spark {
@@ -29,17 +31,32 @@
 .gift[open] { display: grid; justify-items: center; gap: 10px; animation: fade 180ms var(--ease); }
 .gift::backdrop { background: color-mix(in srgb, var(--shade) 45%, transparent); }
 .gift:focus { outline: 0; }
-.present { overflow: visible; margin-top: 14px; }
-.present .lid { animation: lid 600ms steps(8) 250ms both; }
-@keyframes lid { 30% { transform: translateY(1px); } 100% { transform: translate(2px, -3px); } }
-.present .lid { transform: translate(2px, -3px); }
+svg.present { overflow: visible; margin-top: 14px; }
+svg.present .lid { transform: translate(2px, -3px); }
+
+/* Closed: it falls, lands and waits, moving a little now and then. Touched: it trembles, the lid flies and light comes out. */
+button.present { padding: 0; background: transparent; border-radius: var(--radius); }
+button.present svg { display: block; overflow: visible; }
+button.present .box { transform-box: fill-box; transform-origin: 50% 100%; animation: land 480ms steps(12) both, call 3.2s steps(1) 1.4s infinite; }
+button.present:hover .box { animation: land 480ms steps(12) both, wiggle-big 600ms steps(1) infinite; }
+.rays { opacity: 0; }
+@keyframes land { 0% { transform: translateY(-26px); opacity: 0; } 20% { opacity: 1; } 60% { transform: none; } 72% { transform: translateY(1px) scale(1.12, 0.86); } 86% { transform: translateY(-2px); } 100% { transform: none; } }
+@keyframes call { 0%, 24%, 100% { transform: none; } 6%, 18% { transform: translate(-0.6px, 0) rotate(-4deg); } 12% { transform: translate(0.6px, 0) rotate(4deg); } }
+@keyframes wiggle-big { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.opening .present { pointer-events: none; }
+.opening .present .box { animation: wiggle-big 110ms steps(1) 4; }
+.opening .lid { animation: lid 620ms steps(14) 440ms both; }
+.opening .rays { opacity: 1; }
+.opening .rays rect { opacity: 0; animation: ray 420ms steps(4) calc(480ms + var(--n) * 60ms); }
+@keyframes lid { 30% { transform: translate(1px, -9px) rotate(8deg); opacity: 1; } 100% { transform: translate(5px, -15px) rotate(40deg); opacity: 0; } }
+@keyframes ray { 0%, 100% { opacity: 0; } 25%, 75% { opacity: 1; } }
 .new-scene { width: 100%; }
 .new-scene img { display: block; width: 100%; height: 76px; object-fit: cover; border-radius: 9px; margin-bottom: 4px; image-rendering: pixelated; }
 .figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
 .fig { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; line-height: 1.2; }
 .fig .drop { height: 64px; }
 /* Each name comes with its owner. */
-.fig .small { animation: fade 180ms 1070ms var(--ease) both; }
-.fig:nth-child(2) .small { animation-delay: 1490ms; }
-.fig:nth-child(3) .small { animation-delay: 1910ms; }
+.fig .small { animation: fade 180ms 570ms var(--ease) both; }
+.fig:nth-child(2) .small { animation-delay: 990ms; }
+.fig:nth-child(3) .small { animation-delay: 1410ms; }
 .gift .row > button { padding: 10px 14px; font-size: 14px; }
