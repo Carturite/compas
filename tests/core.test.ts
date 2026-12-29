@@ -1065,6 +1065,7 @@ test('with the keyboard: a step passes over others, and every place with room is
 
 // ---- Medals ----
 
+import { DESIGNS } from '../src/core/poster.js';
 import { giveMedals, joinMedals, MEDALS, medalsFrom, medalsSince } from '../src/core/medals.js';
 
 const DAY = 24 * 60 * MINUTE;
@@ -1120,7 +1121,21 @@ test('medals travel between devices and keep their first date', () => {
   assert.equal(hasNews(merge(a, shared), toSynced(merge(a, shared))), false);
   assert.deepEqual(merge(a, { ...shared, medals: null }).medals, a.medals);
   assert.deepEqual(joinMedals({}, { nada: 3 } as never), {});
-  assert.equal(MEDALS.length, 12);
+  assert.equal(MEDALS.length, 15);
+});
+
+test('taking things apart and a session over a composition of one\'s own have their medals', () => {
+  assert.ok(giveMedals(noteTried(fresh(), 'piezas'), T0).medals.piezas);
+  assert.ok(giveMedals(noteTried(fresh(), 'reloj'), T0).medals.reloj);
+  const d = saveSettings(fresh(), { background: 'rayos' });
+  const later = T0 + 5 * 60 * MINUTE;
+  assert.ok(!('obra' in advance(start(d, T0, false, ['franjas']), later).medals), 'another design is the one arranged');
+  assert.ok(!('obra' in cancel(start(d, T0, false, ['rayos']), T0 + MINUTE).medals), 'only when it is completed');
+  for (const id of DESIGNS) {
+    const mine = start(saveSettings(fresh(), { background: id }), T0, false, [id]);
+    const { endsAt } = mine.state as { endsAt: number };
+    assert.equal(advance(mine, later).medals.obra, endsAt, id);
+  }
 });
 
 // ---- The typeface of the clock ----

@@ -273,7 +273,15 @@ function takePiece(id: string, piece: string): void {
   const [bx, by] = centreOf(c, piece);
   items = takeOff(items, id, piece, [bx - ax, by - ay]);
   selected = piece;
+  tried('reloj');
   dress();
+}
+
+/** Takes a piece off its figure: the compass or a set of arcs. */
+function pullOff(id: string): void {
+  if (clusterOf(items, id).length < 2) return;
+  items = toFront(detach(items, id), id);
+  tried('piezas');
 }
 
 /** The typeface on the screen: the one before stays until the chosen one is ready, so the time never jumps. */
@@ -534,7 +542,7 @@ canvas.addEventListener('pointerdown', (event) => {
       setHint({ id: found.id, pull: true, ...(piece && { piece }) }, 9);
       holdTimer = window.setTimeout(() => {
         if (piece) takePiece(found.id, piece);
-        else items = toFront(detach(items, found.id), found.id);
+        else pullOff(found.id);
         const up = (piece === DATE ? 4.5 : -4.5) * found.s;
         const [dx, dy] = piece ? [-up * Math.sin(found.r), up * Math.cos(found.r)] : lean(found, 9 * found.s);
         items = move(items, selected!, dx, dy);
@@ -698,7 +706,7 @@ function separate(id: string): void {
   const c = readClock();
   const loose = looseNow();
   const piece = c?.letters.reduceRight<string | null>((found, l) => found ?? pieceAt(id, l.path, c.letters, loose), null);
-  if (!piece) return void (items = detach(items, id));
+  if (!piece) return pullOff(id);
   takePiece(id, piece);
   const one = items.find((i) => i.id === piece)!;
   items = move(items, piece, 0, (piece === DATE ? 12 : -12) * one.s);

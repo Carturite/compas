@@ -18,7 +18,7 @@ function metADay({ history, settings: { dailyMinutes } }: Data): boolean {
   return [...days.values()].some((minutes) => minutes >= dailyMinutes);
 }
 
-/** In the order they are shown, three of each metal, and at the end one for each track that comes in a gift. `recreo` has no rule here: the end of a break gives it (`rested`). */
+/** In the order they are shown: three of each metal, those of the screen, and one for each track that comes in a gift. `recreo` and `obra` have no rule here: the end of a break and of a session give them. */
 const RULES = {
   primera: (d) => completed(d).length >= 1,
   recreo: () => false,
@@ -29,6 +29,9 @@ const RULES = {
   profunda: (d) => completed(d).some((r) => r.profile === 'deep'),
   regalo: (d) => d.progress.given >= 1,
   diez: (d) => completed(d).length >= 10,
+  piezas: (d) => d.progress.done.includes('piezas'),
+  reloj: (d) => d.progress.done.includes('reloj'),
+  obra: () => false,
   jardin: (d) => 'jardin' in d.progress.tracks,
   caja: (d) => 'caja' in d.progress.tracks,
   telon: (d) => 'telon' in d.progress.tracks,
@@ -54,6 +57,8 @@ export function giveMedals(data: AppData, now: number): AppData {
 
 /** A break enjoyed until its end has its own. */
 export const rested = (medals: Medals, at: number): Medals => ('recreo' in medals ? medals : { ...medals, recreo: at });
+/** A session completed over a design arranged by the person. */
+export const composed = (medals: Medals, at: number): Medals => ('obra' in medals ? medals : { ...medals, obra: at });
 
 /** What was already deserved by data from before there were medals. */
 export const medalsFrom = (data: Data): Medals => earn({}, data, BEFORE);

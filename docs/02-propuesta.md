@@ -68,10 +68,11 @@ luego basta con las sesiones.
 - Nunca interrumpe: durante una sesión no se ve, y un regalo listo espera al recreo.
 - Es un adorno que acompaña, no un juego para completar.
 
-**Medallas.** Brújulas de bronce, plata y oro, dibujadas como los escenarios, que guardan un buen momento. Son doce y fáciles: la
+**Medallas.** Brújulas de bronce, plata y oro, dibujadas como los escenarios, que guardan un buen momento. Son quince y fáciles: la
 primera sesión, un recreo entero, acomodar la pantalla (bronce); llegar al tiempo de un día, una sesión a tu medida, tres días, los
-que sean (plata); una sesión Profunda, el primer regalo, diez sesiones (oro). Y una por cada pista
-que llega en un regalo. Están al final de la colección, desde que llega la primera. Cuando llega una, se cuenta una vez, en una línea, en el recreo o al volver.
+que sean (plata); una sesión Profunda, el primer regalo, diez sesiones (oro). Tres son de la pantalla: desarmar una figura (bronce),
+desarmar la hora (plata) y, la mejor, completar una sesión sobre una composición propia en cualquiera de los cuatro diseños (oro).
+Y una por cada pista que llega en un regalo. Están al final de la colección, desde que llega la primera. Cuando llega una, se cuenta una vez, en una línea, en el recreo o al volver.
 
 - Nunca se pierden: ni al cambiar la meta, ni por no volver.
 - Ninguna pide días seguidos, y descansar también tiene la suya.

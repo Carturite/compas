@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  carrierOf, clusterOf, contains, detach, DESIGNS, fromSaved, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, loopsOf, move,
+  carrierOf, clusterOf, contains, detach, DESIGNS, fromSaved, goHome, gripAt, holdAt, homeOf, isHome, isOwn, isSeen, keep, loopsOf, move,
   pivotOf, refit, reshape, takeOff, toCentre, toFront, toSaved, type Item, type Point,
 } from '../src/core/poster.js';
 import { holderOf, lettersOf, pieceAt } from '../src/core/clock.js';
@@ -221,4 +221,16 @@ test('the pieces of the clock survive saving; what is not a piece is left out', 
   const row = { x: 1, y: 1, r: 0, s: 2 };
   const bad = fromSaved([{ id: 'hora/t/9', ...row }, { id: 'hora/x', ...row }, { id: 'hora/f/0', ...row, x: 'no' }, { id: 'hora/f/2', ...row }, { id: 'hora/f/2', ...row }], home);
   assert.deepEqual(bad.filter((i) => i.shape === 'letra').map((i) => i.id), ['hora/f/2']);
+});
+
+test('a composition is one\'s own when something moved, was put away or came apart', () => {
+  for (const id of DESIGNS) {
+    const home = homeOf(id);
+    assert.equal(isOwn(home, home), false);
+    assert.equal(isOwn(fromSaved(toSaved(home), home), home), false);
+    assert.equal(isOwn(move(home, 'aro', 20, 0), home), true);
+    assert.equal(isOwn(keep(home, 'hora', true), home), true);
+    assert.equal(isOwn(takeOff(home, 'hora', 'hora/f', [0, 38]), home), true);
+    assert.equal(isOwn(goHome(move(home, 'aro', 20, 0), 'aro', home), home), false);
+  }
 });

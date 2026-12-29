@@ -100,7 +100,9 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   Guardada la fecha, nada la quita. `giveMedals` las da en el fondo, nunca durante una sesión; la del recreo la da la máquina de
   estados cuando el descanso termina solo. Viajan en la sincronización (`m`) y al juntar equipos queda la primera fecha. Quien viene
   de antes recibe las que ya merecía, sin aviso. `shared/medal.ts` las cuenta una vez (popup, tarjeta del recreo o una frase en
-  Pantalla) y `screen/medals.ts` las muestra en el panel (`#medallas`).
+  Pantalla) y `screen/medals.ts` las muestra en el panel (`#medallas`). `piezas` y `reloj` llegan con `tried`. Para `obra`, la página
+  que empieza la sesión dice qué diseños están arreglados por la persona (`ownDesigns`, porque la composición vive en ese equipo) y
+  la sesión lo recuerda (`own`): así llega aunque la página se cierre.
 - **Lo que falta no se muestra:** ni en el panel (`reached`, `hasAny`) ni en Ajustes. Para verlo como en la tienda, el modo de prueba.
 - **Una carpeta por escena** en `img/escenas/<id>/`: `fondo.png`, una o más hojas de personajes y `escena.json`:
   - `nombre`, `orden`, `desbloqueo` (personajes que lo abrían antes de los regalos; 0 = abierto desde el principio), `fondo`, `hojas` (cada una con `archivo` y `celda`: cuántos píxeles de la hoja mide un cuadrito,

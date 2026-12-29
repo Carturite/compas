@@ -11,6 +11,9 @@ export const medalArt = (id: MedalId): string => `<img class="medal" src="../med
 
 /** The ones this page is telling: they stay while it is open, and fall into place only the first time. */
 let telling: MedalId[] = [];
+/** Two that arrive one right after the other are told together. */
+const TOGETHER = 5000;
+let told = -TOGETHER;
 let fell = 0;
 
 /** A gift that is still closed here: what it brings is not told before opening it. */
@@ -22,7 +25,10 @@ function look(data: AppData): void {
   // A hidden page tells nobody: another one will.
   if (document.hidden || giftWaits(data)) return;
   const fresh = medalsSince(medals, seenUpTo(PLACE));
-  if (fresh.length) telling = fresh;
+  if (fresh.length) {
+    telling = performance.now() - told < TOGETHER ? [...telling, ...fresh] : fresh;
+    told = performance.now();
+  }
   markSeen(PLACE, newestMedal(medals));
 }
 

@@ -48,7 +48,7 @@ function serialized<T>(fn: () => Promise<T>): Promise<T> {
 function applyCommand(data: AppData, cmd: Command, now: number): AppData {
   switch (cmd.type) {
     case 'start':
-      return start(data, now, cmd.fresh === true);
+      return start(data, now, cmd.fresh === true, Array.isArray(cmd.own) ? cmd.own : []);
     case 'cancel':
       return cancel(data, now);
     case 'postpone':

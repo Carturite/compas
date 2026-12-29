@@ -3,6 +3,7 @@ import { minutesLeft, needleAngle } from '../core/time.js';
 import type { PaletteId, Tone } from '../core/palette.js';
 import type { State } from '../core/types.js';
 import { send } from '../platform/messaging.js';
+import { ownDesigns } from '../platform/poster.js';
 import { NOTE } from './icons.js';
 import type { Snapshot } from './snapshot.js';
 import { S } from './strings.js';
@@ -96,10 +97,10 @@ export function bindActions(
     let snap: Snapshot | null = null;
     switch (action) {
       case 'start':
-        snap = await send({ type: 'start' });
+        snap = await send({ type: 'start', own: ownDesigns() });
         break;
       case 'fresh':
-        snap = await send({ type: 'start', fresh: true });
+        snap = await send({ type: 'start', fresh: true, own: ownDesigns() });
         break;
       case 'cancel':
         snap = await send({ type: 'cancel' });
@@ -109,7 +110,7 @@ export function bindActions(
         break;
       case 'refocus':
         await send({ type: 'endBreak' });
-        snap = await send({ type: 'start' });
+        snap = await send({ type: 'start', own: ownDesigns() });
         break;
       case 'goal':
         snap = await send({ type: 'saveSettings', settings: { dailyMinutes: Number(el.dataset.value) } });

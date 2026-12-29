@@ -1,4 +1,4 @@
-import { fromSaved, homeOf, toSaved, type Item, type View } from '../core/poster.js';
+import { DESIGNS, fromSaved, homeOf, isOwn, toSaved, type Item, type View } from '../core/poster.js';
 
 /** Where the figures and the clock are on the screen, for each background. They stay in this browser: every screen has its own size and taste. */
 const KEY = 'compaz:pantalla';
@@ -19,6 +19,9 @@ function read(): Stored {
 }
 
 export const loadItems = (background: string): Item[] => fromSaved(read().sets?.[background], homeOf(background));
+
+/** The designs this person has arranged in their own way. */
+export const ownDesigns = (): string[] => DESIGNS.filter((id) => isOwn(loadItems(id), homeOf(id)));
 
 /** The screen it was arranged on; unknown for what was saved before this was stored. */
 export function loadView(background: string): View | null {

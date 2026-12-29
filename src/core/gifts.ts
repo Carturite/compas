@@ -18,7 +18,7 @@ export const GIFT = { size: 100, pieces: 3 } as const;
 export const POINTS = { first: 10, site: 5, session: 25, step: 5 } as const;
 
 /** What pages tell the background that was used; the rest is noticed in what changes. */
-export const TRIED = ['pantalla', 'coleccion', 'completa', 'acomodar'] as const;
+export const TRIED = ['pantalla', 'coleccion', 'completa', 'acomodar', 'piezas', 'reloj'] as const;
 export type Tried = (typeof TRIED)[number];
 
 /** A site is remembered by a short mark, not by its name: taking it off the list should also forget it. */

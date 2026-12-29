@@ -1,7 +1,7 @@
 import { isFace } from './face.js';
 import { awardPiece } from './board.js';
 import { isBackground } from './backgrounds.js';
-import { rested } from './medals.js';
+import { composed, rested } from './medals.js';
 import { isTrack } from './music.js';
 import { isPalette } from './palette.js';
 import { sceneIndex } from './scenes.js';
@@ -58,8 +58,8 @@ function leave(data: AppData, state: Focus, now: number, outcome: Outcome): Omit
   return { ...data, history: record(data, now, outcome, state.profile, spent), pending };
 }
 
-/** Starts a session, or goes on with the one left today unless a `fresh` one is wanted. */
-export function start(data: AppData, now: number, fresh = false): AppData {
+/** Starts a session, or goes on with the one left today unless a `fresh` one is wanted. `own`: designs arranged by the person. */
+export function start(data: AppData, now: number, fresh = false, own: readonly string[] = []): AppData {
   if (data.state.kind !== 'idle') return data;
   const { id, focusMinutes: focus, breakMinutes: chosen } = sessionOf(data.settings);
   const left = fresh ? null : resumable(data, now);
@@ -76,6 +76,7 @@ export function start(data: AppData, now: number, fresh = false): AppData {
       focus,
       rest,
       ...(done && { done }),
+      ...(own.includes(data.settings.background) && { own: true }),
     },
   };
 }
@@ -146,6 +147,7 @@ function step(data: AppData, now: number): AppData {
         ...data,
         history,
         pending: undefined,
+        medals: state.own ? composed(data.medals, state.endsAt) : data.medals,
         pieces: awardPiece(data.pieces, state.endsAt, sceneIndex(data.settings.scene)),
         state: {
           kind: 'break',

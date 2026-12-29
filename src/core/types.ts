@@ -48,7 +48,7 @@ export type State =
    * `focus` and `rest`: the minutes it started with, so changing settings in the middle never changes it.
    * `done`: how many of them were already spent and counted before, when it goes on with one that was left.
    */
-  | { kind: 'focus'; startedAt: number; endsAt: number; profile: ProfileId; focus?: number; rest?: number; done?: number }
+  | { kind: 'focus'; startedAt: number; endsAt: number; profile: ProfileId; focus?: number; rest?: number; done?: number; /** Over a design arranged by the person. */ own?: boolean }
   | { kind: 'break'; startedAt: number; endsAt: number }
   | { kind: 'waiting'; startedAt: number; endsAt: number };
 
@@ -156,7 +156,8 @@ export interface Stamps {
 /** Versioned message protocol shared by extension pages, background and (stage 2) native host. */
 export type Command =
   /** `fresh`: a whole one, even if another was left halfway. */
-  | { type: 'start'; fresh?: boolean }
+  /** `own`: the designs this device has arranged in another way (platform/poster.ts). */
+  | { type: 'start'; fresh?: boolean; own?: string[] }
   | { type: 'cancel' }
   | { type: 'postpone'; minutes: number }
   | { type: 'endBreak' }

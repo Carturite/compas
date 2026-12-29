@@ -257,6 +257,10 @@ export const isHome = (items: readonly Item[], id: string, home: readonly Item[]
     return start !== undefined && near(i, start);
   });
 
+/** Whether a person arranged it: something is out of its place, put away or taken apart. */
+export const isOwn = (items: readonly Item[], home: readonly Item[]): boolean =>
+  items.some((i) => i.kept || !isHome(items, i.id, home));
+
 // ---- The clock, taken apart (core/clock.ts) ----
 
 const looseOf = (items: readonly Item[]) => new Set(items.map((i) => i.id));
