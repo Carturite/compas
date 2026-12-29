@@ -258,6 +258,32 @@ def is_ground(r: int, g: int, b: int) -> bool:
     return (0.13 < h < 0.30 and v > 0.42) or (s < 0.35 and v > 0.62)
 
 
+def is_leaf(r: int, g: int, b: int) -> bool:
+    """Any green, in the sun or in the shade."""
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    return 0.16 < h < 0.48 and s > 0.25
+
+
+def is_wood(r: int, g: int, b: int) -> bool:
+    """The brown and orange boards around the flowers."""
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    return 0.03 < h < 0.115 and s > 0.55
+
+
+def clear_from_edge(crop: Image.Image, mask: Image.Image, test) -> None:
+    """Leaves out what passes the test and touches the outside, so the same colour inside the drawing stays."""
+    px, mp, (w, h) = crop.load(), mask.load(), crop.size
+    out = lambda x, y: not (0 <= x < w and 0 <= y < h) or not mp[x, y]
+    near = lambda x, y: ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+    todo = [(x, y) for y in range(h) for x in range(w) if mp[x, y] and any(out(*n) for n in near(x, y))]
+    while todo:
+        x, y = todo.pop()
+        if out(x, y) or not test(*px[x, y][:3]):
+            continue
+        mp[x, y] = 0
+        todo += [n for n in near(x, y) if not out(*n)]
+
+
 def cut_prop(original: Image.Image, spec: dict) -> tuple[Image.Image, tuple[int, int, int, int]]:
     k = original.width / BG_WIDTH
     poly = [tuple(p) for p in spec["poligono"]]
@@ -267,13 +293,18 @@ def cut_prop(original: Image.Image, spec: dict) -> tuple[Image.Image, tuple[int,
     crop = original.crop(tuple(round(v * k) for v in box)).convert("RGBA")
     mask = Image.new("L", crop.size, 0)
     ImageDraw.Draw(mask).polygon([((x - box[0]) * k, (y - box[1]) * k) for x, y in poly], fill=255)
-    if spec.get("llave"):
+    key = spec.get("llave")
+    if key in ("madera", "pasto"):
+        clear_from_edge(crop, mask, is_wood if key == "madera" else is_ground)
+    elif key:
         px, mp = crop.load(), mask.load()
         for y in range(crop.height):
             for x in range(crop.width):
-                if mp[x, y] and is_ground(*px[x, y][:3]):
+                if mp[x, y] and is_leaf(*px[x, y][:3]):
                     mp[x, y] = 0
-        mask = mask.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))
+        # Loose dots go: first the holes, then what was left alone outside.
+        for size in (ImageFilter.MaxFilter, ImageFilter.MinFilter, ImageFilter.MinFilter, ImageFilter.MaxFilter):
+            mask = mask.filter(size(3))
     crop.putalpha(mask)
     crop = crop.resize((box[2] - box[0], box[3] - box[1]), Image.Resampling.LANCZOS)
     return crop, box

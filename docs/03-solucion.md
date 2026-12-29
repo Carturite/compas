@@ -85,7 +85,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
     esperan en la colección y no suman a la barra. Sí cuentan para abrir pistas de música.
   - **Datos de antes:** la barra parte en cero (`progressFrom`) y quien ya tenía un fondo abierto lo conserva; para eso queda `desbloqueo`.
   - **Dibujo** (`shared/gift.ts`, `gift.css`, `pixels.ts`): la barra avanza desde lo último que se vio en ese equipo
-    (`platform/seen.ts`) y el regalo es un `<dialog>` que se muestra una vez. Con "reducir movimiento" no hay chispitas ni caídas.
+    (`platform/seen.ts`) y el regalo es un `<dialog>`: llega cerrado, se toca y se abre, una sola vez. Con "Después" espera en la
+    barra llena, sin volver a insistir, y se abre tocándola ahí. Los colores son los de la bandera LGBT (`BRIGHT`). Con "reducir movimiento" no hay chispitas ni caídas.
 - **Medallas** (`core/medals.ts`, puro): cada una es una regla sobre el historial y la barra; `AppData.medals` guarda cuándo llegó.
   Guardada la fecha, nada la quita. `giveMedals` las da en el fondo, nunca durante una sesión; la del recreo la da la máquina de
   estados cuando el descanso termina solo. Viajan en la sincronización (`m`) y al juntar equipos queda la primera fecha. Quien viene
@@ -100,14 +101,15 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
     parpadeo). Una hoja con pergamino se puede retocar a mano: se guarda transparente y el original queda en `originales/`.
   - `pisos`: superficies donde se paran los personajes, cada una con `cols` × `rows` celdas y sus 4 `esquinas` sobre el
     fondo (fondo-izquierda, fondo-derecha, frente-derecha, frente-izquierda, en píxeles de 1280 de ancho). El primero es
-    el suelo principal. `bloqueadas`: celdas ocupadas por el decorado, o que quedan detrás de él y esconderían la cara (junto a la tarima, tras los atriles). `sobre`: el objeto que lo sostiene.
+    el suelo principal. `bloqueadas`: celdas ocupadas por el decorado. `sobre`: el objeto que lo sostiene.
     Un `punto` (`[x, y]`) es un piso de 1 cuadrito: un gancho del árbol, del perchero, un nudo de cuerda. `suelo` es la fila
     de la imagen donde su objeto toca el suelo (la base del árbol, de la cuerda): de ahí salen su tamaño (el ancho de un
     cuadrito del piso principal a esa profundidad, igual hacia arriba) y su orden de dibujo. Con `piso` (id de otro piso,
     por ejemplo la plataforma bajo una cuerda) toma el tamaño exacto de ese piso. `celda` en px lo fuerza.
     `colgar`: los personajes que cuelgan (`cuelga`, como el perico) cuelgan de ahí en vez de pararse.
-  - `objetos`: decorado recortado del fondo (polígono, `base` = fila donde toca el suelo, `llave` para quitar pasto
-    y piedras por color) que se vuelve a dibujar entre los personajes para tapar a los que están detrás.
+  - `objetos`: decorado recortado del fondo (polígono, `base` = fila donde toca el suelo, `llave` para limpiar
+    lo que el contorno arrastra: `verde` quita todo lo verde; `pasto` y `madera` quitan ese fondo solo desde el borde hacia
+    adentro, sin agujerear hojas ni flores). El contorno va pegado al dibujo: lo que sobre taparía a quien esté detrás. Es decorado que se vuelve a dibujar entre los personajes para tapar a los que están detrás.
   - `personajes`: id → `recorte` (`hoja.png#n`), `ancho` (1 a 3 cuadritos) y `nombre`; opcional `encima` (altura de su
     dibujo, 0 = arriba, donde puede pararse otro personaje: mesa, tambor, sombrero), `cuelga`, `escala` (si en la hoja
     lo dibujaron más grande o más chico que el resto, como la bailarina del jardín, 0,75), `tipo: "objeto"` (para el
