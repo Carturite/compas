@@ -637,6 +637,8 @@ function session(): void {
   const box = $('session');
   const hadFocus = box.contains(document.activeElement) && !(document.activeElement as HTMLElement).closest('#sound, #palette, #full, #settings');
   box.dataset.state = state.kind;
+  // Focusing, only what accompanies: the way out is right beside.
+  $('settings').hidden = state.kind === 'focus';
   [$('panel').innerHTML, $('main').innerHTML] = sessionView(snap);
   if (state.kind === 'break') markSeen(BREAK_PLACE, state.startedAt);
   if (hadFocus || leaving) box.querySelector<HTMLElement>('.primary, .pill')?.focus();

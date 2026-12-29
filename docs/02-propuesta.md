@@ -94,8 +94,8 @@ Una pantalla completa que cada persona compone, con el fondo activo en grande y 
 plano. Ahí el botón de color los recorre de a uno, los ocho: azul, terracota, morado, amarillo, verde, naranjo, blanco y negro. Cada
 uno es parte de su par, y ese par queda en el resto de Compaz. Durante una sesión la escena y sus personajes siguen ahí, quietos.
 
-**La letra de la hora y la fecha** también se elige: la de siempre, pixel, redonda, clásica o de cartel. Al tocar la hora aparece un
-punto con una "A" que las recorre.
+**La letra de la hora y la fecha** también se elige: la del equipo, Pixelify Sans, Fredoka, Fraunces o Limelight. Al tocar la
+hora aparece un punto con una "A" que las recorre y dice su nombre.
 
 **Con un diseño de dos colores** no hay cuadrícula ni piezas. Solo dos colores, y donde dos figuras se cruzan se ve el negativo. Las figuras son grandes y pueden salirse de la pantalla:
 

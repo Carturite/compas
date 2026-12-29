@@ -249,9 +249,9 @@ export const S = {
 
   /** The typeface of the clock. */
   face: {
-    change: (name: string) => `Letra: ${name}. Toca para cambiar`,
-    chosen: (name: string) => `Letra ${name}.`,
-    names: { sistema: 'de siempre', pixel: 'pixel', redonda: 'redonda', clasica: 'clásica', cartel: 'de cartel' } satisfies Record<FaceId, string>,
+    change: (name: string) => `Tipografía: ${name}. Toca para cambiar`,
+    chosen: (name: string) => name,
+    names: { sistema: 'La de tu equipo', pixel: 'Pixelify Sans', redonda: 'Fredoka', clasica: 'Fraunces', cartel: 'Limelight' } satisfies Record<FaceId, string>,
   },
 
   screen: {

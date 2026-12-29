@@ -123,7 +123,7 @@ function shell(s: Snapshot): string {
   // While focusing nothing invites to look around.
   return `${calm ? `<header>${brand()}</header>` : windowFor(s)}
     <main class="fade">${viewFor(s)}</main>
-    <nav>${item('screen', SCREEN, S.screen.open)}${calm ? '' : item('sites', LOCK, S.options.sitesNav, ` aria-pressed="${sitesOpen}"`)}${item('options', TUNE, S.settings)}${donate}</nav>`;
+    <nav>${item('screen', SCREEN, S.screen.open)}${calm ? '' : item('sites', LOCK, S.options.sitesNav, ` aria-pressed="${sitesOpen}"`)}${s.data.state.kind === 'focus' ? '' : item('options', TUNE, S.settings)}${donate}</nav>`;
 }
 
 function keyFor(s: Snapshot): string {
