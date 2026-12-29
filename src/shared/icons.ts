@@ -9,8 +9,6 @@ export const LOCK = icon('<rect x="4" y="9" width="12" height="8.500" rx="2.600"
 export const CLOCK = icon('<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>');
 export const RING = icon('<path d="M13 4a6.700 6.700 0 1 0 3 3"/>');
 export const PAUSE = icon('<path d="M7.500 5v10M12.500 5v10"/>');
-export const LEFT = icon('<path d="M12.500 4.500L7 10l5.500 5.500"/>');
-export const RIGHT = icon('<path d="M7.500 4.500L13 10l-5.500 5.500"/>');
 export const PLAY = icon('<path d="M7 4.800v10.400l8-5.200z"/>');
 export const SYNC = icon('<path d="M4 8.500a6.300 6.300 0 0 1 11.500-2M16 11.500a6.300 6.300 0 0 1-11.500 2M15.800 3v3.700h-3.700M4.200 17v-3.700h3.700"/>');
 /** The two colours in use, half and half. */

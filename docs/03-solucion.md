@@ -153,7 +153,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   demás que no está en la escena está en la colección, el panel que abre + (`#drawer`), así nada se pierde. Al abrirse, los
   controles de abajo se corren (`--side`). Un toque pone la pieza cerca del centro, sin tapar a otras (`roomFor`); también se
   arrastra, y soltar una pieza en el panel la devuelve.
-- **Rueda** (`shared/wheel.ts`): las filas de abajo, a ambos lados, y "Tus fondos" en ajustes. Si no caben, giran en línea recta y se achican hacia el lado
+- **Rueda** (`shared/wheel.ts`): las filas de abajo, a ambos lados, y "Tus fondos" en ajustes, donde
+  se arrastra, se desliza o se toca un vecino, y el que queda al medio es el elegido. Si no caben, giran en línea recta y se achican hacia el lado
   por donde salen; nada se desvanece.
 - **Guardado:** no hay que confirmar. Cada cambio manda la disposición de esa escena al background (`saveBoard`), que la valida
   entera con `core/` (o no aplica nada); su respuesta es la que queda. Lo que llega mientras se mueve una pieza espera a que se suelte.

@@ -41,8 +41,9 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, monospace; 
 .arc .rest { fill: var(--accent); opacity: 0.45; stroke: none; }
 /* The backgrounds turn sideways, with the chosen one in the middle. The card under the pointer comes forward. */
 #carousel { margin: 0 -14px; }
-#turn { justify-content: center; margin-top: -8px; }
-#scene-pick { --card: 190px; gap: 0; padding: 14px calc(50% - var(--card) / 2) 12px; margin: -10px 0 0; overscroll-behavior: contain auto; }
+#scene-pick { --card: 190px; gap: 0; padding: 14px calc(50% - var(--card) / 2) 12px; margin: -10px 0 0; overscroll-behavior: contain auto; cursor: grab; }
+#scene-pick:active { cursor: grabbing; }
+#scene-pick .scene { cursor: inherit; user-select: none; -webkit-user-select: none; }
 .scene { width: var(--card); padding: 6px 6px 10px; background: var(--surface); }
 .scene :is(img, .poster) { transition: transform 200ms var(--ease); }
 @media (hover: hover) {

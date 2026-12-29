@@ -10,7 +10,7 @@ import { originsFor } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
 import { backgroundToShow, designSvg } from '../shared/board.js';
 import '../shared/palette.js';
-import { CLOCK, LEFT, LOCK, NOTE, PAUSE, RIGHT, RING, SCREEN, SYNC } from '../shared/icons.js';
+import { CLOCK, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { wheelOf } from '../shared/wheel.js';
@@ -46,9 +46,13 @@ const turnBackgrounds = wheelOf(pick, { zone: 110, least: 0.4, inPage: true });
 let drawnScenes = '';
 /** The background chosen here and not saved yet. */
 let picked: string | null = null;
+let statusTimer = 0;
+/** The one in use. */
+let active = '';
 
 /** Every background as a small picture, first the designs that come with Compaz; the closed scenes say when they open. */
-function showBackgrounds(open: readonly string[], active: string): void {
+function showBackgrounds(open: readonly string[], shown: string): void {
+  active = shown;
   if (picked === active || (picked && !open.includes(picked))) picked = null;
   if (drawnScenes !== open.join()) {
     drawnScenes = open.join();
@@ -58,7 +62,7 @@ function showBackgrounds(open: readonly string[], active: string): void {
     const scenes = SCENES.map(({ id, name, unlock }) => {
       const closed = !open.includes(id);
       return `<label class="choice scene"><input type="radio" name="scene" value="${id}"${closed ? ' disabled' : ''} />
-        <img src="../escenas/${id}/fondo.webp" alt="" />
+        <img src="../escenas/${id}/fondo.webp" alt="" draggable="false" />
         <span><strong>${name}</strong>${closed ? `<br><span class="small muted">${S.pieces.opensWith(unlock)}</span>` : ''}</span></label>`;
     });
     pick.innerHTML = [...designs, ...scenes].join('');
@@ -78,20 +82,55 @@ function toMiddle(input: HTMLInputElement, behavior: ScrollBehavior): void {
 
 function choose(input: HTMLInputElement): void {
   input.checked = true;
-  picked = input.value;
-  toMiddle(input, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
+  picked = input.value === active ? null : input.value;
+  clearTimeout(statusTimer);
+  status.textContent = picked ? S.pieces.pickHint : '';
+  toMiddle(input, smoothly());
 }
+const smoothly = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
 
-/** The next open one in that direction, coming back to the start after the last. */
-function step(way: 1 | -1): void {
-  const open = [...pick.querySelectorAll<HTMLInputElement>('input:enabled')];
-  const at = open.findIndex((i) => i.checked);
-  const next = open[(at + way + open.length) % open.length];
-  if (next) choose(next);
+/** Moved sideways, the row rests on the nearest one, and that is the chosen one, if it is open. */
+function settle(): void {
+  if (dragging) return;
+  const middle = pick.scrollLeft + pick.clientWidth / 2;
+  const far = (i: HTMLInputElement) => Math.abs(i.parentElement!.offsetLeft + i.parentElement!.offsetWidth / 2 - middle);
+  const [near] = [...pick.querySelectorAll('input')].sort((a, b) => far(a) - far(b));
+  if (!near) return;
+  if (!near.disabled && !near.checked) choose(near);
+  else if (far(near) > 1) toMiddle(near, smoothly());
 }
-$('previous').addEventListener('click', () => step(-1));
-$('following').addEventListener('click', () => step(1));
+pick.addEventListener('scrollend', settle);
 pick.addEventListener('change', (event) => choose(event.target as HTMLInputElement));
+
+// The mouse drags the row, like a finger does by itself. A press that hardly moves is still a click.
+let dragging = false;
+let from: { x: number; left: number } | null = null;
+pick.addEventListener('pointerdown', (event) => {
+  dragging = false;
+  if (event.pointerType === 'mouse' && event.button === 0) from = { x: event.clientX, left: pick.scrollLeft };
+});
+pick.addEventListener('pointermove', (event) => {
+  if (!from) return;
+  if (!dragging && Math.abs(event.clientX - from.x) > 6) {
+    dragging = true;
+    pick.setPointerCapture(event.pointerId);
+  }
+  if (dragging) pick.scrollLeft = from.left - (event.clientX - from.x);
+});
+addEventListener('pointerup', () => {
+  from = null;
+  if (!dragging) return;
+  // After the click that ends the drag, which chooses nothing by itself.
+  setTimeout(() => {
+    dragging = false;
+    settle();
+  });
+});
+pick.addEventListener('pointercancel', () => {
+  from = null;
+  dragging = false;
+});
+pick.addEventListener('click', (event) => dragging && event.preventDefault(), true);
 
 // ---- The time of the day, and a session of one's own ----
 
@@ -170,12 +209,6 @@ function setText(): void {
   $('volume-label').textContent = S.music.volume;
   $('save').textContent = o.save;
   pick.setAttribute('aria-label', S.pieces.background);
-  $('scene-pick-hint').textContent = S.pieces.pickHint;
-  for (const [id, art, text] of [['previous', LEFT, S.pieces.previous], ['following', RIGHT, S.pieces.following]] as const) {
-    $(id).innerHTML = art;
-    $(id).title = text;
-    $(id).setAttribute('aria-label', text);
-  }
   $('goals').innerHTML = [...GOALS.map((g) => [String(g), o.hours(g / 60)]), ['other', o.otherTime]]
     .map(([value, text]) => `<label class="choice goal"><input type="radio" name="goal" value="${value}" /><strong>${text}</strong></label>`)
     .join('');
@@ -267,7 +300,8 @@ form.addEventListener('submit', async (event) => {
   fill(snap);
   showPieces(snap);
   status.textContent = granted ? S.options.saved : S.options.permissionDenied;
-  setTimeout(() => (status.textContent = ''), 3000);
+  clearTimeout(statusTimer);
+  statusTimer = window.setTimeout(() => (status.textContent = ''), 3000);
 });
 
 // Arranging the screen is about the one in the middle: it is saved on the way there.
