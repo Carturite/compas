@@ -1,4 +1,4 @@
-import type { PaletteId } from './palette.js';
+import type { PaletteId, Tone } from './palette.js';
 import type { CastId } from './scenes.js';
 
 export type ProfileId = 'gentle' | 'medium' | 'deep';
@@ -22,6 +22,8 @@ export interface Settings {
   background: string;
   /** The two colours of every window. */
   palette: PaletteId;
+  /** Which of the two the clock and the compass wear over a scene. */
+  tone: Tone;
   /** Scene where new characters arrive: the last one chosen as background. */
   scene: string;
   /** Track that accompanies the sessions (core/music.ts). */

@@ -1,6 +1,6 @@
 import type { AdviceKey } from '../core/advice.js';
 import type { DesignId, Shape } from '../core/poster.js';
-import type { PaletteId } from '../core/palette.js';
+import type { PaletteId, Tone } from '../core/palette.js';
 import type { TrackId } from '../core/music.js';
 import type { ProfileId, StateKind } from '../core/types.js';
 
@@ -156,6 +156,15 @@ export const S = {
       verde: 'verde y naranjo',
       negro: 'blanco y negro suave',
     } satisfies Record<PaletteId, string>,
+    /** Over a scene, one by one. */
+    changeOne: (name: string) => `Hora y brújula en ${name}. Toca para cambiar`,
+    chosenOne: (name: string) => `Hora y brújula en ${name}.`,
+    tones: {
+      azul: { ink: 'azul', paper: 'terracota' },
+      morado: { ink: 'morado', paper: 'amarillo' },
+      verde: { ink: 'verde', paper: 'naranjo' },
+      negro: { ink: 'blanco', paper: 'negro' },
+    } satisfies Record<PaletteId, Record<Tone, string>>,
   },
 
   screen: {

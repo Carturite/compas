@@ -160,8 +160,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 ## Pantalla
 
 - **Fondo:** el activo. Los diseños se pintan en el `<canvas>`; una escena va detrás, en `.board-bg`, y encima solo la hora y la
-  brújula, en la misma tinta plana. En una sesión la escena no cambia: solo deja de parpadear, y ni los bordes ni el suavizado de
-  los diseños se aplican.
+  brújula, en un solo color plano. En una sesión la escena deja de parpadear y se le ponen los bordes, por debajo de la hora y la brújula;
+  no pierde color, como sí los diseños.
 - **Núcleo** (`core/poster.ts`): figuras, tamaños mínimos y máximos, composición inicial de cada diseño (`homeOf`), separar,
   volver y guardar. El centro es (0, 0) y siempre se ven al menos 1400 × 1000 unidades, así una composición cabe en
   cualquier ventana. Franjas y rayos miden mucho más que la pantalla: nunca se les ve el final.
@@ -184,6 +184,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - `shared/palette.ts`: basta importarlo. Pone `data-palette` en `<html>`, escucha los cambios y recuerda la última en
   `localStorage` para pintar de inmediato; hasta entonces la página está oculta. `onPalette` avisa a lo que CSS no alcanza: el
   `<canvas>`.
+- **Sobre una escena** la hora y la brújula usan uno de los dos colores: `Settings.tone` (`ink` o `paper`, sincronizado). El botón
+  avanza con `nextColour` (ocho pasos); sobre un diseño, con `nextPalette` (cuatro) y sin tocar `tone`.
 - La barra del navegador no cambia: ahí el color dice el estado.
 
 ## Música

@@ -16,7 +16,8 @@ No es un juego para completar.
 - [x] **1. Interacción y popup.** Los íconos se levantan al pasar el mouse. Un círculo más en Círculos. El jardín es una
   cesta de picnic. En el popup: Pantalla, Bloqueo (los sitios se editan ahí mismo) y Ajustes.
 - [x] **2. Paletas.** Un botón entre la música y la pantalla completa cambia entre cuatro: azul y terracota, amarillo y morado,
-  verde y naranjo, blanco y un negro suave. Vale para todo Compaz, también el reloj y la brújula; las escenas conservan sus colores.
+  verde y naranjo, blanco y un negro suave. Vale para todo Compaz, también el reloj y la brújula, que sobre una escena van en uno solo de los ocho colores; las escenas
+  conservan los suyos.
   Ajustes tiene siempre el fondo de la paleta. Popup, Ajustes y las demás ventanas toman los controles de Pantalla.
 - [ ] **3. Escenas editables en Pantalla.** Las piezas se mueven ahí mismo, por cuadros, sin otro editor. "Guardar" las deja
   abajo, en una rueda si son muchas; una × las devuelve a la colección.

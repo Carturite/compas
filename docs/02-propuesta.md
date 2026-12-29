@@ -63,8 +63,9 @@ o desde ajustes.
 
 Una pantalla completa que cada persona compone, con el fondo activo en grande y la hora y la brújula donde quiera.
 
-**Con una escena** (jardín, circo, teatro) se ve a todo color, con sus personajes, y la hora y la brújula van en un solo color plano, el de tu
-paleta. Durante una sesión todo se queda igual, quieto: la escena, los personajes, la hora y la brújula.
+**Con una escena** (jardín, circo, teatro) se ve a todo color, con sus personajes, y la hora y la brújula van en un solo color
+plano. Ahí el botón de color los recorre de a uno, los ocho: azul, terracota, morado, amarillo, verde, naranjo, blanco y negro. Cada
+uno es parte de su par, y ese par queda en el resto de Compaz. Durante una sesión la escena y sus personajes siguen ahí, quietos.
 
 **Con un diseño de dos colores** no hay cuadrícula ni piezas. Solo dos colores, y donde dos figuras se cruzan se ve el negativo. Las figuras son grandes y pueden salirse de la pantalla:
 
@@ -80,7 +81,7 @@ paleta. Durante una sesión todo se queda igual, quieto: la escena, los personaj
 - **Nada se pierde:** lo que queda fuera de la vista deja una flecha en el borde que lo trae al centro.
 - **En una sesión no se toca:** queda quieta y más suave, con los minutos que faltan.
 
-**Modo enfoque.** Desde esa misma pantalla, "Empezar" inicia la sesión y llena la pantalla con un solo toque. Con un diseño de dos colores, los bordes se
+**Modo enfoque.** Desde esa misma pantalla, "Empezar" inicia la sesión y llena la pantalla con un solo toque. Con cualquier fondo, los bordes se
 oscurecen y difuminan, sin moverse, y el mouse se esconde cuando nadie lo usa. "Necesito salir" y el botón de pantalla
 completa están siempre a la vista (también F y Esc); salir de pantalla completa no termina la sesión. Al terminar, la pieza
 ganada cae ahí mismo y se puede volver a enfocar o jugar con las figuras durante el recreo.

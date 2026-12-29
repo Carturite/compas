@@ -10,6 +10,9 @@ export const PAUSE = icon('<path d="M7.500 5v10M12.500 5v10"/>');
 export const SYNC = icon('<path d="M4 8.500a6.300 6.300 0 0 1 11.500-2M16 11.500a6.300 6.300 0 0 1-11.500 2M15.800 3v3.700h-3.700M4.200 17v-3.700h3.700"/>');
 /** The two colours in use, half and half. */
 export const HALVES = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a7 7 0 0 1 0 14z" style="fill:var(--paper)"/><path d="M10 3a7 7 0 0 0 0 14z" style="fill:var(--ink)"/><circle cx="10" cy="10" r="7"/></svg>';
+/** Only one of them. */
+export const ONE = (tone: 'ink' | 'paper'): string =>
+  `<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" style="fill:var(--${tone})"/></svg>`;
 export const CLOSE = icon('<path d="M6 6l8 8M14 6l-8 8"/>');
 export const BOOK = icon('<path d="M10 5c-2-1.500-4.500-1.500-7-1v11c2.500-.5 5-.5 7 1 2-1.500 4.500-1.500 7-1V4c-2.500-.5-5-.5-7 1zM10 5v11"/>');
 export const NOTE = icon('<path d="M8 15V4.500l8-1.500v10.500"/><circle cx="5.800" cy="15" r="2.200"/><circle cx="13.800" cy="13.500" r="2.200"/>');

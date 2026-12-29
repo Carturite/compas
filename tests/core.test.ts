@@ -811,7 +811,7 @@ test('a device from before, that only knows the scene, still changes the backgro
 // ---- Colours ----
 
 import { readFileSync } from 'node:fs';
-import { nextPalette, PALETTES } from '../src/core/palette.js';
+import { nextColour, nextPalette, PALETTES, type PaletteId, type Tone } from '../src/core/palette.js';
 
 test('four palettes, one after another, and the chosen one travels between devices', () => {
   assert.equal(PALETTES.length, 4);
@@ -850,4 +850,19 @@ test('every palette can be read: AA for texts, and figures that stand out from t
     at('icon on its point', dotInk, dot, 4.5);
     at('figures', ink, paper, 3);
   }
+});
+
+test('over a scene, eight flat colours one after another, each one from its own pair', () => {
+  const seen: string[] = [];
+  let at: { palette: PaletteId; tone: Tone } = { palette: 'azul', tone: 'ink' };
+  for (let i = 0; i < 8; i++) {
+    seen.push(`${at.palette}-${at.tone}`);
+    at = nextColour(at.palette, at.tone);
+  }
+  assert.equal(new Set(seen).size, 8);
+  assert.deepEqual(at, { palette: 'azul', tone: 'ink' });
+  const d = saveSettings(fresh(), { palette: 'morado', tone: 'paper' });
+  assert.equal(decode(encode(toSynced(d)))!.settings.tone, 'paper');
+  assert.equal(saveSettings(d, { background: 'arcos' }).settings.palette, 'morado');
+  assert.equal(saveSettings(d, { tone: 'otro' as never }).settings.tone, 'ink');
 });

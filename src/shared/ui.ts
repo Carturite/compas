@@ -1,6 +1,6 @@
 import { PROFILES } from '../core/config.js';
 import { minutesLeft, needleAngle } from '../core/time.js';
-import type { PaletteId } from '../core/palette.js';
+import type { PaletteId, Tone } from '../core/palette.js';
 import type { State } from '../core/types.js';
 import { send } from '../platform/messaging.js';
 import { NOTE } from './icons.js';
@@ -115,7 +115,10 @@ export function bindActions(
         snap = await send({ type: 'saveSettings', settings: { musicOn: el.getAttribute('aria-pressed') !== 'true' } });
         break;
       case 'palette':
-        snap = await send({ type: 'saveSettings', settings: { palette: el.dataset.value as PaletteId } });
+        snap = await send({
+          type: 'saveSettings',
+          settings: { palette: el.dataset.value as PaletteId, ...(el.dataset.tone && { tone: el.dataset.tone as Tone }) },
+        });
         break;
       case 'collection':
         await chrome.tabs.create({ url: chrome.runtime.getURL('collection/collection.html') });

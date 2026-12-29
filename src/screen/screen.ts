@@ -3,7 +3,7 @@ import {
   reshape, toCentre, toFront, type Item, type Point, type Shape,
 } from '../core/poster.js';
 import { musicFor } from '../core/music.js';
-import { nextPalette } from '../core/palette.js';
+import { nextColour, nextPalette } from '../core/palette.js';
 import { minutesLeft } from '../core/time.js';
 import { openBackgrounds } from '../core/backgrounds.js';
 import { viewOf } from '../core/board.js';
@@ -18,7 +18,7 @@ import { markSeen } from '../platform/seen.js';
 import { arrival, BREAK_PLACE } from '../shared/arrival.js';
 import { backgroundToShow, mountBackground } from '../shared/board.js';
 import { isEditing, open as openEditor, setupEditor, updateEditor } from '../shared/editor.js';
-import { ARRANGE, BACK, BACKGROUND_ICONS, BOOK, HALVES, icon, NOTE } from '../shared/icons.js';
+import { ARRANGE, BACK, BACKGROUND_ICONS, BOOK, HALVES, icon, NOTE, ONE } from '../shared/icons.js';
 import { colour, onPalette } from '../shared/palette.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
@@ -26,7 +26,8 @@ import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, 
 
 /**
  * The full screen: the background in use, with the clock and the compass wherever each person puts them. Over a scene
- * (a garden, a circus) they are drawn in the same ink as over the two-colour designs. Figures are painted with "xor": where two cross, the paper shows again. Every
+ * (a garden, a circus) they wear one flat colour, either of the two in use. Figures are painted with "xor": where two
+ * cross, the paper shows again. Every
  * control is a white point: one beside the figure in hand (turns and resizes it) with its two companions (back home,
  * put away), and two piles at the bottom. While a session is on nothing can be moved: it only accompanies, with its
  * edges faded and the way out always in sight. When it ends, the piece it brought arrives right here.
@@ -96,7 +97,7 @@ function draw(): void {
   ctx.clearRect(0, 0, w, h);
   const open = hint ? new Set(clusterOf(items, hint.id).map((i) => i.id)) : null;
   ctx.globalCompositeOperation = 'xor';
-  ctx.fillStyle = colour('ink');
+  ctx.fillStyle = colour(isDesign(ground) ? 'ink' : (snap?.data.settings.tone ?? 'ink'));
   for (const i of shown()) {
     const amount = open?.has(i.id) && open.size > 1 ? opened * (hint?.pull && i.id !== hint.id ? 0 : i.s) : 0;
     const [lx, ly] = amount ? lean(i, amount) : [0, 0];
@@ -561,7 +562,11 @@ function accept(next: Snapshot | null): void {
   session();
   sound(next);
   paletteDot(next);
-  if (before && before.settings.palette !== next.data.settings.palette) say(S.palette.chosen(S.palette.names[next.data.settings.palette]));
+  const { palette, tone } = next.data.settings;
+  if (!before) return;
+  if (isDesign(ground)) {
+    if (before.settings.palette !== palette) say(S.palette.chosen(S.palette.names[palette]));
+  } else if (before.settings.palette !== palette || before.settings.tone !== tone) say(S.palette.chosenOne(S.palette.tones[palette][tone]));
 }
 
 bindActions($('session'), {
@@ -588,10 +593,15 @@ function sound(s: Snapshot): void {
 }
 
 const colours = $<HTMLButtonElement>('palette');
-colours.innerHTML = HALVES;
+/** Over a design it goes pair by pair; over a scene, colour by colour. */
 function paletteDot({ data: { settings } }: Snapshot): void {
-  const text = S.palette.change(S.palette.names[settings.palette]);
-  colours.dataset.value = nextPalette(settings.palette);
+  const { palette, tone } = settings;
+  const pairs = isDesign(ground);
+  const text = pairs ? S.palette.change(S.palette.names[palette]) : S.palette.changeOne(S.palette.tones[palette][tone]);
+  const next = pairs ? { palette: nextPalette(palette), tone: '' } : nextColour(palette, tone);
+  colours.innerHTML = pairs ? HALVES : ONE(tone);
+  colours.dataset.value = next.palette;
+  colours.dataset.tone = next.tone;
   colours.setAttribute('aria-label', text);
   colours.title = text;
 }
@@ -655,6 +665,7 @@ function show(next: string): void {
   drawBoard();
   selected = null;
   $('say').textContent = '';
+  if (snap) paletteDot(snap);
   settle();
 }
 

@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS: Settings = {
   syncEnabled: true,
   background: 'jardin',
   palette: 'azul',
+  tone: 'ink',
   scene: 'jardin',
   music: 'jardin',
   musicOn: false,
