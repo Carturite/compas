@@ -9,7 +9,14 @@ import { renderLoop } from './synth.js';
 const FADE = 1.2;
 const loops = new Map<TrackId, Promise<AudioBuffer>>();
 let ctx: AudioContext | null = null;
-let now: { track: TrackId; source: AudioBufferSourceNode; gain: GainNode } | null = null;
+/** What is sounding, with the slope its volume is on: from one level to another, between two moments. */
+interface Slope {
+  from: number;
+  to: number;
+  start: number;
+  end: number;
+}
+let now: { track: TrackId; source: AudioBufferSourceNode; gain: GainNode; slope: Slope } | null = null;
 let wanted: MusicOrder | null = null;
 
 const TURN = 'compaz:sonido';
@@ -39,16 +46,24 @@ function withResolver(): { promise: Promise<void>; resolve: () => void } {
 /** Ears hear in curves: the middle of the control should sound like the middle. */
 const level = (volume: number) => (volume / 100) ** 1.6 * 1.6;
 
-function slide(gain: GainNode, to: number, seconds: number): void {
+/**
+ * Where the volume is comes from the slope, never from `gain.value`: Firefox does not answer there what is sounding, and
+ * a track that had to come in from silence came in at full volume.
+ */
+function slide(one: NonNullable<typeof now>, to: number, seconds: number): void {
   const t = ctx!.currentTime;
-  gain.gain.cancelScheduledValues(t);
-  gain.gain.setValueAtTime(gain.gain.value, t);
-  gain.gain.linearRampToValueAtTime(to, t + seconds);
+  const { from, to: goal, start, end } = one.slope;
+  const at = t >= end ? goal : from + ((goal - from) * Math.max(0, t - start)) / (end - start);
+  one.slope = { from: at, to, start: t, end: t + seconds };
+  const { gain } = one.gain;
+  gain.cancelScheduledValues(0);
+  gain.setValueAtTime(at, t);
+  gain.linearRampToValueAtTime(to, t + seconds);
 }
 
 function fadeOut(): void {
   if (!now) return;
-  slide(now.gain, 0, FADE);
+  slide(now, 0, FADE);
   now.source.stop(ctx!.currentTime + FADE + 0.05);
   now = null;
 }
@@ -76,7 +91,7 @@ export async function setMusic(order: MusicOrder | null): Promise<void> {
     return;
   }
   if (now?.track === order.track) {
-    slide(now.gain, level(order.volume), 0.3);
+    slide(now, level(order.volume), 0.3);
     return;
   }
   const buffer = await loopOf(order.track);
@@ -93,10 +108,9 @@ export async function setMusic(order: MusicOrder | null): Promise<void> {
   const source = ctx.createBufferSource();
   source.buffer = buffer;
   source.loop = true;
-  const gain = ctx.createGain();
-  gain.gain.value = 0;
+  const gain = new GainNode(ctx, { gain: 0 });
   source.connect(gain).connect(ctx.destination);
+  now = { track: order.track, source, gain, slope: { from: 0, to: 0, start: 0, end: 0 } };
+  slide(now, level(wanted.volume), FADE);
   source.start();
-  now = { track: order.track, source, gain };
-  slide(gain, level(wanted.volume), FADE);
 }

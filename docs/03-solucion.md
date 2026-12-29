@@ -250,6 +250,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Quién está abierto** (`platform/presence.ts`): Pantalla y Ajustes sostienen un candado compartido del navegador
   (`navigator.locks`) mientras viven; se suelta solo al cerrarlas. La página oculta espera a que no quede ninguno y despierta al
   service worker para que decida. Sin página oculta, otro candado deja sonar a una sola pestaña y pasa a la siguiente al cerrarla.
+- **Volumen:** cada subida o bajada parte de lo que el propio reproductor calculó (`slide`), nunca de `gain.value`: Firefox no
+  devuelve ahí lo que suena, y cada pista entraba a todo volumen.
 - **Una sola fuente:** antes de sonar, `platform/player.ts` toma un turno del navegador (`navigator.locks`, `steal`) y la página que
   lo tenía se calla. Vale también para escuchar un tema desde la colección en dos pestañas.
 - `musicOn` y `musicVolume` son de cada equipo y no se sincronizan; `music` (la pista) sí.
