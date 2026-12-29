@@ -6,15 +6,18 @@ import { nextColour, nextPalette } from '../core/palette.js';
 import { minutesLeft } from '../core/time.js';
 import { openBackgrounds } from '../core/backgrounds.js';
 import { sceneData, sceneIndex } from '../core/scenes.js';
-import { isDevBuild } from '../platform/env.js';
+import { opensAll } from '../platform/env.js';
 import { canFill, enterFull, isFull, leaveFull } from '../platform/fullscreen.js';
 import { send } from '../platform/messaging.js';
 import { loadItems, loadView, savePoster } from '../platform/poster.js';
 import { keepCompany } from '../platform/presence.js';
 import { markSeen } from '../platform/seen.js';
+import { shelfOfTrial } from '../platform/shelf.js';
+import { tried } from '../platform/tried.js';
 import { arrival, BREAK_PLACE } from '../shared/arrival.js';
 import { backgroundToShow } from '../shared/board.js';
 import { BACK, BACKGROUND_ICONS, BOOK, HALVES, icon, NOTE, ONE } from '../shared/icons.js';
+import { onCollection, showProgress } from '../shared/gift.js';
 import { colour, onPalette } from '../shared/palette.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
@@ -212,7 +215,7 @@ const turnDesigns = wheelOf($('designs'));
 const turnShelf = wheelOf($('shelf'));
 let pilesKey = '';
 function piles(): void {
-  const open = openBackgrounds(snap?.data.pieces ?? [], isDevBuild());
+  const open = snap ? openBackgrounds(snap.data, opensAll(snap.data)) : [];
   const dot = (attr: string, text: string, art: string) =>
     `<button type="button" class="dot" ${attr} aria-label="${text}" title="${text}">${art}</button>`;
   // Drawn only when they change, so the wheel stays where it was turned to.
@@ -254,6 +257,7 @@ function store(): void {
   if (!ground) return;
   left = { items, view: view() };
   savePoster(ground, items, left.view);
+  tried('acomodar');
 }
 
 /** The figures as they go on a screen of this shape. */
@@ -579,6 +583,9 @@ function session(): void {
 function accept(next: Snapshot | null): void {
   if (!next) return;
   const before = snap?.data;
+  // Another collection altogether (development): the page begins again with it.
+  if (before && before.trial !== next.data.trial) return location.reload();
+  if (next.data.trial) shelfOfTrial(next.data.trial);
   const { state } = next.data;
   snap = next;
   if (state.kind !== 'focus') leaving = false;
@@ -608,6 +615,7 @@ function accept(next: Snapshot | null): void {
   piles();
   points();
   session();
+  progress();
   sound(next);
   paletteDot(next);
   const { palette, tone } = next.data.settings;
@@ -616,6 +624,12 @@ function accept(next: Snapshot | null): void {
     if (before.settings.palette !== palette) say(S.palette.chosen(S.palette.names[palette]));
   } else if (before.settings.palette !== palette || before.settings.tone !== tone) say(S.palette.chosenOne(S.palette.tones[palette][tone]));
 }
+
+/** The bar lives in the collection. A gift is shown over whatever there is, but never takes something out of the hand. */
+function progress(): void {
+  if (snap && !dragging && !turning && !stage.isBusy()) showProgress(snap, stage.isOpen() ? $('gift-bar') : null);
+}
+onCollection(() => stage.openCollection());
 
 bindActions($('session'), {
   onSnapshot: accept,
@@ -667,7 +681,10 @@ function fullDot(): void {
 }
 full.hidden = !canFill();
 full.addEventListener('click', toggleFull);
-document.addEventListener('fullscreenchange', fullDot);
+document.addEventListener('fullscreenchange', () => {
+  fullDot();
+  if (isFull()) tried('completa');
+});
 document.addEventListener('visibilitychange', session);
 document.addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() === 'f' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat) toggleFull();
@@ -723,6 +740,7 @@ function tick(): void {
   const state = snap?.data.state;
   if (!state) return;
   tickTimers($('session'), state);
+  progress();
   if (isTimed(state) && remaining(state) <= 0) void refresh();
 }
 
@@ -766,6 +784,7 @@ fullDot();
 wake();
 keepCompany();
 void refresh().then(() => {
+  tried('pantalla');
   // Settings and the popup lead here: to the collection, or to who just arrived. Only the first time, not on reload.
   const to = location.hash;
   if (to) history.replaceState(null, '', location.pathname);

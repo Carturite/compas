@@ -2,13 +2,14 @@ import { GOALS } from '../core/config.js';
 import { send } from '../platform/messaging.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { companionOf, nextUnlock } from '../core/board.js';
+import { companionOf } from '../core/board.js';
 import { parseSiteList } from '../core/sites.js';
 import { dayKey } from '../core/time.js';
 import { originsFor } from '../platform/blocking.js';
 import { artUrl, mountActive } from '../shared/board.js';
 import { arrivalPiece, arrivalText, BREAK_PLACE } from '../shared/arrival.js';
 import { CLOSE, LOCK, SCREEN, TUNE } from '../shared/icons.js';
+import { showProgress } from '../shared/gift.js';
 import '../shared/palette.js';
 import { markSeen } from '../platform/seen.js';
 import {
@@ -94,12 +95,6 @@ function viewFor(s: Snapshot): string {
   }
 }
 
-/** Corner note: how many characters until the next background opens. */
-function unlockNote(s: Snapshot): string {
-  const next = nextUnlock(s.data.pieces);
-  return next ? `<span class="tab unlock" title="${S.pieces.next(next.left)}">${S.pieces.nextShort(next.left)}</span>` : '';
-}
-
 /** The window to your scene, with someone standing on its edge: who just arrived, or today's companion. */
 function windowFor(s: Snapshot): string {
   const { state, pieces } = s.data;
@@ -110,7 +105,7 @@ function windowFor(s: Snapshot): string {
       : kind
         ? `<img class="companion" src="${artUrl(kind)}" alt="" draggable="false">`
         : '';
-  return `<header class="window"><span class="tab">${brand()}</span>${unlockNote(s)}${someone}</header>`;
+  return `<header class="window"><span class="tab">${brand()}${s.data.trial ? ` · ${S.trial.mark}` : ''}</span><span class="tab gifts"></span>${someone}</header>`;
 }
 
 function shell(s: Snapshot): string {
@@ -130,7 +125,7 @@ function keyFor(s: Snapshot): string {
   const { state, settings } = s.data;
   // Stored objects come back with their keys in another order: sort them, or the same view would be drawn twice.
   const flat = (o: object) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
-  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.suggestion, leaving, sitesOpen, siteNote, s.data.pieces.length]);
+  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.suggestion, leaving, sitesOpen, siteNote, s.data.pieces.length, s.data.trial]);
 }
 
 function render(force = false): void {
@@ -147,6 +142,7 @@ function render(force = false): void {
   } else {
     tickTimers(app, snap.data.state);
   }
+  showProgress(snap, app.querySelector('.gifts'));
 }
 
 function accept(next: Snapshot | null): void {

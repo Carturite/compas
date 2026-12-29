@@ -58,7 +58,7 @@ parche termina siendo el personaje completo: pesa más y en cada parpadeo se not
 
 ## En el calibrador
 
-1. **Escena:** nombre, orden, con cuántos personajes ganados se abre y, por hoja, la `celda` (cuántos píxeles de la hoja mide un cuadrito; más grande = personajes más chicos).
+1. **Escena:** nombre, orden, si viene abierta desde el principio (0) o llega en un regalo (cualquier otro número) y, por hoja, la `celda` (cuántos píxeles de la hoja mide un cuadrito; más grande = personajes más chicos).
 2. **Pisos:** "+ Punto" y un clic para un lugar de 1 cuadrito (gancho, nudo, barra; marca "colgar" si algo puede colgar de ahí).
    Arrastra su línea punteada hasta donde su objeto toca el suelo: así toma el tamaño de la malla a esa profundidad.
    Si su objeto se apoya en otro piso (una cuerda sobre una plataforma), elige ese piso y toma su mismo tamaño.

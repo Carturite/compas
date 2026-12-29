@@ -1,8 +1,9 @@
 import { DEV_PREFIX, firstFit, fits, normalizePieces, sceneAt, viewOf, withView } from './board.js';
 import { HISTORY_LIMIT, isProfile } from './config.js';
+import { joinProgress, normalizeProgress, progressFrom, progressHasNews } from './gifts.js';
 import { saveSettings } from './machine.js';
 import { dayKey } from './time.js';
-import type { AppData, Outcome, Piece, Placement, ProfileId, SessionRecord, Settings } from './types.js';
+import type { AppData, Outcome, Piece, Placement, ProfileId, Progress, SessionRecord, Settings } from './types.js';
 
 /**
  * What travels between devices through the browser's own sync: settings, history and pieces.
@@ -17,6 +18,8 @@ export interface Synced {
   settingsAt: number;
   history: SessionRecord[];
   pieces: Piece[];
+  /** Null when it was shared by a version from before the bar. */
+  progress: Progress | null;
   boardAt: number;
 }
 
@@ -34,6 +37,7 @@ export function toSynced(data: AppData): Synced {
     settingsAt: data.stamps.settings,
     history: data.history,
     pieces: shared(data.pieces),
+    progress: data.progress,
     boardAt: data.stamps.board,
   };
 }
@@ -67,6 +71,7 @@ const recordKey = (r: SessionRecord) => `${r.at}|${r.outcome}`;
  */
 export function hasNews(local: AppData, remote: Synced): boolean {
   if (local.stamps.board > remote.boardAt || local.stamps.settings > remote.settingsAt) return true;
+  if (progressHasNews(local.progress, remote.progress)) return true;
   const pieceIds = new Set(remote.pieces.map((p) => p.id));
   if (shared(local.pieces).some((p) => !pieceIds.has(p.id))) return true;
   const records = new Set(remote.history.map(recordKey));
@@ -112,6 +117,7 @@ export function merge(local: AppData, remote: Synced): AppData {
     ...data,
     history,
     pieces,
+    progress: joinProgress(local.progress, remote.progress ?? progressFrom(remote.pieces)),
     stamps: {
       settings: Math.max(local.stamps.settings, remote.settingsAt),
       board: Math.max(local.stamps.board, remote.boardAt),
@@ -167,6 +173,8 @@ export function encode(s: Synced): string {
     k: Object.fromEntries(
       s.pieces.flatMap((p) => p.spots.flatMap((sp) => (sp.size ? [[zKey(p.id, sp.scene), sp.size]] : []))),
     ),
+    // The bar: since when, gifts given, open backgrounds and what was tried.
+    g: s.progress && [s.progress.since, s.progress.given, s.progress.scenes, s.progress.done],
     ba: s.boardAt,
   });
 }
@@ -199,7 +207,7 @@ function legacyRow(row: unknown[], kittens: boolean): Record<string, unknown> {
 
 /** Parses what another device wrote. Anything malformed is dropped rather than trusted. */
 export function decode(text: string): Synced | null {
-  let raw: { v?: unknown; s?: unknown; sa?: unknown; h?: unknown; p?: unknown; ba?: unknown; z?: unknown; k?: unknown };
+  let raw: { v?: unknown; s?: unknown; sa?: unknown; h?: unknown; p?: unknown; ba?: unknown; z?: unknown; k?: unknown; g?: unknown };
   try {
     raw = JSON.parse(text);
   } catch {
@@ -244,11 +252,14 @@ export function decode(text: string): Synced | null {
     typeof raw.s === 'object' && raw.s !== null ? { ...(raw.s as Partial<SyncedSettings>) } : {};
   if (settings.profile && !isProfile(settings.profile)) delete settings.profile;
 
+  const [since, given, scenes, done] = Array.isArray(raw.g) ? (raw.g as unknown[]) : [];
+
   return {
     settings: settings as SyncedSettings,
     settingsAt: typeof raw.sa === 'number' ? raw.sa : 0,
     history,
     pieces: normalizePieces(pieceObjects),
+    progress: Array.isArray(raw.g) ? normalizeProgress({ since, given, scenes, done }) : null,
     boardAt: typeof raw.ba === 'number' ? raw.ba : 0,
   };
 }

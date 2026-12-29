@@ -4,7 +4,7 @@ import type { Point } from '../core/perspective.js';
 import { homeOf as compositionOf, loopsOf, type DesignId } from '../core/poster.js';
 import { blinkOf, footOf, hangs, homeOf, layerOf, lookSize, topOf } from '../core/scenes.js';
 import type { AppData, PieceKind, Placed, Placement } from '../core/types.js';
-import { isDevBuild } from '../platform/env.js';
+import { opensAll } from '../platform/env.js';
 import { projection, type Projection } from './scene.js';
 
 /**
@@ -267,15 +267,17 @@ export function designSvg(design: DesignId): string {
   return `<svg class="board poster" viewBox="-700 -500 1400 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill-rule="evenodd" d="${d}"></path></svg>`;
 }
 
+type Shown = Pick<AppData, 'pieces' | 'progress' | 'settings' | 'trial'>;
+
 /** The scene where characters arrive (every scene is available in development builds). */
-export function sceneToShow(data: Pick<AppData, 'pieces' | 'settings'>): number {
-  return backgroundScene(data, isDevBuild());
+export function sceneToShow(data: Shown): number {
+  return backgroundScene(data, opensAll(data));
 }
 
-export const backgroundToShow = (data: Pick<AppData, 'pieces' | 'settings'>) => activeBackground(data, isDevBuild());
+export const backgroundToShow = (data: Shown) => activeBackground(data, opensAll(data));
 
 /** Draws the background in use behind the page. */
-export function mountActive(data: Pick<AppData, 'pieces' | 'settings'>): void {
+export function mountActive(data: Shown): void {
   const active = backgroundToShow(data);
   if (active.kind === 'scene') return mountBackground(viewOf(data.pieces, active.scene), { scene: active.scene });
   const host = document.querySelector<HTMLElement>('.board-bg');

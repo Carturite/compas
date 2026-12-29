@@ -1,6 +1,6 @@
-import { arrivedAt, justOpened } from '../core/board.js';
-import { trackJustOpened } from '../core/music.js';
-import { castName, sceneData } from '../core/scenes.js';
+import { arrivedAt } from '../core/board.js';
+import { trackOpenedAt } from '../core/music.js';
+import { castName } from '../core/scenes.js';
 import { seenUpTo } from '../platform/seen.js';
 import { dropPiece } from './drop.js';
 import type { Snapshot } from './snapshot.js';
@@ -20,20 +20,15 @@ export function arrivalPiece(s: Snapshot, at: number): string {
 export function arrivalText(s: Snapshot, at: number): string {
   const piece = arrivedAt(s.data.pieces, at);
   const title = piece ? S.break.piece(castName(piece.kind), piece.count) : S.break.title;
-  return `<p class="title">${title}</p>${piece ? openedNote(s) : `<p class="small muted">${S.break.complete}</p>`}`;
+  return `<p class="title">${title}</p>${piece ? openedNote(s, at) : `<p class="small muted">${S.break.complete}</p>`}`;
 }
 
 export function arrival(s: Snapshot, at: number): string {
   return `<div class="stack arrival">${arrivalPiece(s, at)}<div>${arrivalText(s, at)}</div></div>`;
 }
 
-/** Right after the character that opened a new background or track: say so, once, in the break. */
-function openedNote(s: Snapshot): string {
-  const scene = justOpened(s.data.pieces);
-  const track = trackJustOpened(s.data.pieces);
-  const notes = [
-    scene >= 0 ? S.pieces.opened(sceneData(scene).name) : '',
-    track ? S.music.opened(S.music.tracks[track].name) : '',
-  ];
-  return notes.map((n) => (n ? `<p class="small opened">${n}</p>` : '')).join('');
+/** The track that opened with it, if any: said once, in the break. Backgrounds come in gifts (gift.ts). */
+function openedNote(s: Snapshot, at: number): string {
+  const track = trackOpenedAt(s.data.pieces, at);
+  return track ? `<p class="small opened">${S.music.opened(S.music.tracks[track].name)}</p>` : '';
 }

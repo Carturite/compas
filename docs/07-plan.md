@@ -28,7 +28,7 @@ No es un juego para completar.
   4 horas, o los minutos que se quiera. Sesión propia de 5 a 90 minutos; las muy cortas dicen, con amabilidad, que son para probar.
 - [x] **6. Música.** Un módulo después de los sitios, con pista y volumen general. Apagada al principio; encendida, suena mientras
   haya una pantalla de Compaz abierta, una sola vez aunque haya muchas pestañas.
-- [ ] **7. Barra y regalos.** Reemplaza a "Fondo nuevo en N". Pixel art, con chispitas al avanzar. Suma la primera vez que se usa
+- [x] **7. Barra y regalos.** Reemplaza a "Fondo nuevo en N". Pixel art, con chispitas al avanzar. Suma la primera vez que se usa
   cada opción, cada sesión completa y cada sitio nuevo guardado (el mismo, una sola vez). Al llenarse regala un fondo, si falta
   alguno, y 3 figuritas al azar que caen una por una; después vuelve a empezar. Nunca baja ni interrumpe una sesión. Cada sesión
   sigue trayendo su figurita, y los fondos se abren solo con regalos. En desarrollo, un modo de prueba permite empezar de cero y

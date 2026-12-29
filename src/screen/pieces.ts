@@ -2,10 +2,12 @@ import {
   adjustPiece, fits, floorOf, floorsOf, holds, layoutOf, placementOf, placePiece, placesFor, roomFor, sceneOfPiece, shapeSize,
   chapterOf, sizeOf, SIZES, stepPiece, unplacePiece, viewOf,
 } from '../core/board.js';
+import { isGiftPiece } from '../core/gifts.js';
 import { castName, homeOf, isObject, layerOf, sceneData, SCENES } from '../core/scenes.js';
 import type { Piece, Placed, Placement } from '../core/types.js';
 import { send } from '../platform/messaging.js';
 import { markSeen, seenUpTo } from '../platform/seen.js';
+import { tried } from '../platform/tried.js';
 import { loadShelf, saveShelf } from '../platform/shelf.js';
 import { BREAK_PLACE } from '../shared/arrival.js';
 import { mountBackground, pieceThumb } from '../shared/board.js';
@@ -267,9 +269,9 @@ export function openCollection(): void {
   if (!locked) setOpen(true);
 }
 
-/** Meets the last one to arrive: chosen, if it is standing in this scene; otherwise, in the collection. */
+/** Meets the last one a session brought: chosen, if it is standing in this scene; otherwise, in the collection. */
 export function meet(): void {
-  const last = everything.reduce<Piece | null>((a, p) => (p.earnedAt > (a?.earnedAt ?? 0) ? p : a), null);
+  const last = everything.reduce<Piece | null>((a, p) => (!isGiftPiece(p) && p.earnedAt > (a?.earnedAt ?? 0) ? p : a), null);
   if (locked) return;
   if (!last || !standing().includes(last.id)) return setOpen(true);
   choose(last.id);
@@ -286,6 +288,7 @@ export function arrivedHere(): string {
 
 function setOpen(next: boolean): void {
   open = next;
+  if (open) tried('coleccion');
   drawOut();
   drawPoints();
 }

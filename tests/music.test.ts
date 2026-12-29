@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { awardPiece } from '../src/core/board.js';
 import { createInitialData } from '../src/core/config.js';
 import { saveSettings, start } from '../src/core/machine.js';
-import { chosenTrack, musicFor, scoreOf, trackJustOpened, TRACKS, trackSlots } from '../src/core/music.js';
+import { chosenTrack, musicFor, scoreOf, trackOpenedAt, TRACKS, trackSlots } from '../src/core/music.js';
 import { decode, encode, merge, toSynced } from '../src/core/sync.js';
 import type { Piece } from '../src/core/types.js';
 
@@ -30,8 +30,8 @@ test('tracks open with earned pieces, say when, and never close', () => {
   assert.deepEqual(trackSlots([]).map((t) => t.open), [true, false, false, false, false]);
   const pieces = earn(10);
   assert.deepEqual(trackSlots(pieces)[1], { id: 'caja', unlock: 10, open: true, since: 10_000 });
-  assert.equal(trackJustOpened(pieces), 'caja');
-  assert.equal(trackJustOpened(earn(11)), null);
+  assert.equal(trackOpenedAt(pieces, 10_000), 'caja');
+  assert.equal(trackOpenedAt(earn(11), 11_000), null);
   assert.ok(trackSlots([], true).every((t) => t.open));
 });
 

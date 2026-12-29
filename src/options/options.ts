@@ -1,17 +1,18 @@
 import { breakFor, GOALS, OWN, PROFILE_ORDER, PROFILES } from '../core/config.js';
-import { nextUnlock, PIECE_KINDS, viewOf } from '../core/board.js';
+import { PIECE_KINDS, viewOf } from '../core/board.js';
 import { openBackgrounds } from '../core/backgrounds.js';
 import { DESIGNS } from '../core/poster.js';
 import { SCENES } from '../core/scenes.js';
-import { isDevBuild } from '../platform/env.js';
+import { isDevBuild, opensAll } from '../platform/env.js';
 import { parseSiteList } from '../core/sites.js';
-import type { ProfileId, Settings } from '../core/types.js';
+import type { Command, ProfileId, Settings } from '../core/types.js';
 import { chosenTrack, trackSlots } from '../core/music.js';
 import { hasHiddenPage } from '../platform/music.js';
 import { keepCompany } from '../platform/presence.js';
 import { originsFor } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
 import { backgroundToShow, designSvg } from '../shared/board.js';
+import { showProgress } from '../shared/gift.js';
 import '../shared/palette.js';
 import { CLOCK, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
@@ -53,7 +54,7 @@ let statusTimer = 0;
 /** The one in use. */
 let active = '';
 
-/** Every background as a small picture, first the designs that come with Compaz; the closed scenes say when they open. */
+/** Every background as a small picture, first the designs that come with Compaz; the closed scenes say how they open. */
 function showBackgrounds(open: readonly string[], shown: string): void {
   active = shown;
   if (picked === active || (picked && !open.includes(picked))) picked = null;
@@ -62,11 +63,11 @@ function showBackgrounds(open: readonly string[], shown: string): void {
     const designs = DESIGNS.map(
       (id) => `<label class="choice scene"><input type="radio" name="scene" value="${id}" />${designSvg(id)}<span><strong>${S.screen.designs[id]}</strong></span></label>`,
     );
-    const scenes = SCENES.map(({ id, name, unlock }) => {
+    const scenes = SCENES.map(({ id, name }) => {
       const closed = !open.includes(id);
       return `<label class="choice scene"><input type="radio" name="scene" value="${id}"${closed ? ' disabled' : ''} />
         <img src="../escenas/${id}/fondo.webp" alt="" draggable="false" />
-        <span><strong>${name}</strong>${closed ? `<br><span class="small muted">${S.pieces.opensWith(unlock)}</span>` : ''}</span></label>`;
+        <span><strong>${name}</strong>${closed ? `<br><span class="small muted">${S.gift.closed}</span>` : ''}</span></label>`;
     });
     pick.innerHTML = [...designs, ...scenes].join('');
   }
@@ -181,11 +182,37 @@ function showPieces(snap: Snapshot): void {
   // Pieces not placed yet in the scene in the background.
   const waiting = active.kind === 'scene' ? viewOf(pieces, active.scene).filter((p) => !p.placed).length : 0;
   const lines = pieces.length ? [S.pieces.summary(distinct, PIECE_KINDS.length, waiting)] : [S.pieces.none];
-  const next = nextUnlock(pieces);
-  if (next) lines.push(S.pieces.next(next.left));
   $('pieces-summary').innerHTML = lines.map((l) => `<span class="block">${l}</span>`).join('');
-  showBackgrounds(openBackgrounds(pieces, isDevBuild()), active.id);
+  showBackgrounds(openBackgrounds(snap.data, opensAll(snap.data)), active.id);
+  showProgress(snap, $('bar'));
+  showTrial(snap);
 }
+
+// ---- A collection from scratch, to try the gifts (development builds) ----
+
+let trial: number | undefined;
+function showTrial({ data }: Snapshot): void {
+  if (!isDevBuild()) return;
+  trial = data.trial;
+  $('trial').hidden = false;
+  const busy = data.state.kind === 'focus' || data.state.kind === 'waiting';
+  const acts = data.trial ? (['step', 'fill', 'session', 'start', 'stop'] as const) : (['start'] as const);
+  $('trial-hint').textContent = data.trial ? S.trial.on : busy ? S.trial.busy : S.trial.hint;
+  const html = acts
+    .map((act) => `<button type="button" class="chip" data-act="${act}"${busy ? ' disabled' : ''}>${act === 'start' && data.trial ? S.trial.again : S.trial[act]}</button>`)
+    .join('');
+  if ($('trial-acts').dataset.html === html) return;
+  $('trial-acts').dataset.html = html;
+  $('trial-acts').innerHTML = html;
+}
+$('trial-acts').addEventListener('click', async (event) => {
+  const act = (event.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+  if (!act) return;
+  const snap = await send({ type: 'trial', act } as Command);
+  // Another collection, with its own settings: the page begins again.
+  if (snap.data.trial !== trial) location.reload();
+  else showPieces(snap);
+});
 
 /** The name of a section, with its icon. */
 function head(id: string, art: string, text: string): void {
@@ -202,6 +229,7 @@ function setText(): void {
   head('profile-label', RING, o.profile);
   head('sites-label', LOCK, o.sites);
   $('sites-hint').textContent = o.sitesHint;
+  head('trial-label', RING, S.trial.title);
   head('strict-label', PAUSE, o.strict);
   $('strict-hint').textContent = o.strictHint;
   $('wait-label').textContent = o.wait;
@@ -269,7 +297,7 @@ let drawnTracks = '';
 let volumeTimer = 0;
 /** The music: what is chosen here is heard at once, so nothing waits for the button to save. */
 function showMusic({ data }: Snapshot): void {
-  const slots = trackSlots(data.pieces, isDevBuild());
+  const slots = trackSlots(data.pieces, opensAll(data));
   const key = slots.map((t) => t.open).join();
   if (key !== drawnTracks) {
     drawnTracks = key;
@@ -279,7 +307,7 @@ function showMusic({ data }: Snapshot): void {
       .join('');
   }
   const { musicOn, musicVolume } = data.settings;
-  $('tracks').querySelector<HTMLInputElement>(`[value="${chosenTrack(data, isDevBuild())}"]`)!.checked = true;
+  $('tracks').querySelector<HTMLInputElement>(`[value="${chosenTrack(data, opensAll(data))}"]`)!.checked = true;
   music.checked = musicOn;
   musicRow.hidden = !musicOn;
   if (document.activeElement !== volume && !volumeTimer) volume.value = String(musicVolume);

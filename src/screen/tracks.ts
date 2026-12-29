@@ -1,5 +1,5 @@
 import { chosenTrack, trackSlots, type TrackId } from '../core/music.js';
-import { isDevBuild } from '../platform/env.js';
+import { opensAll } from '../platform/env.js';
 import { send } from '../platform/messaging.js';
 import { ownMusic } from '../platform/presence.js';
 import { setMusic } from '../platform/player.js';
@@ -23,8 +23,8 @@ let seen = 0;
 let drawn = '';
 let on: { snapshot(s: Snapshot): void; say(text: string): void };
 
-const slots = () => trackSlots(snap?.data.pieces ?? [], isDevBuild());
-const newest = () => Math.max(...slots().map((t) => t.since));
+const slots = () => (snap ? trackSlots(snap.data.pieces, opensAll(snap.data)) : []);
+const newest = () => Math.max(0, ...slots().map((t) => t.since));
 
 /** A track opened and the panel has not shown it yet. */
 export const hasNew = (): boolean => newest() > (showing ? seen : seenUpTo(PLACE));
@@ -38,7 +38,7 @@ function hear(track: TrackId | null): void {
 function draw(): void {
   if (!snap || !showing) return;
   const all = slots();
-  const chosen = chosenTrack(snap.data, isDevBuild());
+  const chosen = chosenTrack(snap.data, opensAll(snap.data));
   const { musicOn } = snap.data.settings;
   const key = JSON.stringify([all, chosen, hearing, seen, musicOn]);
   if (key === drawn) return;

@@ -6,6 +6,7 @@
     <title>compaz · ajustes</title>
     <link rel="icon" href="../icons/marca-32.png" />
     <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="../shared/gift.css" />
     <link rel="stylesheet" href="options.css" />
   </head>
   <body data-state="idle">
@@ -81,7 +82,14 @@
           <p id="sync-hint" class="small muted"></p>
         </section>
 
+        <section class="card stack" id="trial" hidden>
+          <span id="trial-label" class="label"></span>
+          <p id="trial-hint" class="small muted"></p>
+          <div class="inline wrap" id="trial-acts"></div>
+        </section>
+
         <div class="actions">
+          <span id="bar"></span>
           <span id="status" class="small muted" role="status"></span>
           <button class="primary" id="save" type="submit"></button>
         </div>

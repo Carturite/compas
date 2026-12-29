@@ -27,7 +27,7 @@ export interface FloorData {
 export interface SceneData {
   id: string;
   name: string;
-  /** Characters earned in total that open this scene as a background (0 = open from the start). */
+  /** Characters that opened it before gifts did (0 = open from the start): who had that many keeps it open. */
   unlock: number;
   width: number;
   height: number;

@@ -74,12 +74,20 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Fondo activo** (`Settings.background`, sincronizado; `core/backgrounds.ts`): el id de un diseño de dos colores o de una escena.
   Elegir una escena también cambia `Settings.scene`. `mountActive` lo dibuja en el popup; un diseño, como un solo trazo SVG
   (`designSvg`, `evenodd`). Datos de antes usan su escena como fondo.
-- **Fondos desbloqueables:** cada escena dice con cuántos personajes ganados se abre (`desbloqueo` en su `escena.json`;
-  el jardín 0, el circo 15, el teatro 40). Se cuentan los ganados en total, que nunca bajan, así un fondo abierto no se cierra.
-  El popup avisa en una esquina cuántos faltan ("Fondo nuevo en 7") y, en el recreo en que se abre, lo anuncia una vez.
-  Ajustes muestra lo mismo. En la versión de desarrollo todas las escenas están abiertas para probarlas.
+- **Barra y regalos** (`core/gifts.ts`, puro): la barra mide 100 puntos. Suman 10 cada primera vez, 5 cada sitio nuevo y 25 cada
+  sesión completa. No se guarda un total: se calcula de `AppData.progress` (`done`, lo ya probado; `since`, desde cuándo cuentan las
+  sesiones; `given`, regalos dados; `scenes`, fondos abiertos) y de las piezas que trajeron las sesiones. Como todo eso solo crece,
+  la barra no baja y dos equipos se juntan sin repetir regalos.
+  - `noteChanges` compara los ajustes antes y después de cada cambio de la persona; lo que solo ve una página (abrir Pantalla o la
+    colección, pantalla completa, mover figuras) llega con el mensaje `tried`. Un sitio se recuerda por una marca corta, no por su
+    nombre; los que vienen de fábrica no suman.
+  - `giveGifts` da lo que esté listo, nunca durante una sesión ni una espera: el siguiente fondo cerrado y 3 piezas (`g<n>-<i>`), que
+    esperan en la colección y no suman a la barra. Sí cuentan para abrir pistas de música.
+  - **Datos de antes:** la barra parte en cero (`progressFrom`) y quien ya tenía un fondo abierto lo conserva; para eso queda `desbloqueo`.
+  - **Dibujo** (`shared/gift.ts`, `gift.css`, `pixels.ts`): la barra avanza desde lo último que se vio en ese equipo
+    (`platform/seen.ts`) y el regalo es un `<dialog>` que se muestra una vez. Con "reducir movimiento" no hay chispitas ni caídas.
 - **Una carpeta por escena** en `img/escenas/<id>/`: `fondo.png`, una o más hojas de personajes y `escena.json`:
-  - `nombre`, `orden`, `desbloqueo` (personajes ganados que abren este fondo), `fondo`, `hojas` (cada una con `archivo` y `celda`: cuántos píxeles de la hoja mide un cuadrito,
+  - `nombre`, `orden`, `desbloqueo` (personajes que lo abrían antes de los regalos; 0 = abierto desde el principio), `fondo`, `hojas` (cada una con `archivo` y `celda`: cuántos píxeles de la hoja mide un cuadrito,
     así los personajes de una hoja mantienen su tamaño relativo). Opcionales por hoja: `papel` (hoja dibujada sobre
     pergamino, con marco y figuras juntas: si sigue opaca el script borra el pergamino, las líneas de la cuadrícula y el
     borde blanco tipo sticker, y separa las figuras más fino), `borrar` (rectángulos de la hoja que se limpian antes de
@@ -245,7 +253,10 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   sigue siendo el anterior y descarta los ajustes que no conoce (así se perdía la casilla de la música).
 - En las compilaciones locales (`npm run build`, marca `DEV` en `platform/build.ts`) están abiertas todas las escenas y la
   colección tiene una pieza de cada tipo (`withCatalog`, ids `dev-…`). Esas piezas no se sincronizan ni cuentan para
-  abrir fondos. Ya no hay botón para completar sesiones.
+  llenar la barra.
+- **Modo de prueba** (Ajustes, solo en compilaciones locales): empieza una colección de cero, con botones para sumar un poquito,
+  llenar la barra o completar una sesión. La real se guarda aparte (`compaz:real`), sin tocarla, y vuelve igual con "Volver a mi
+  colección". Mientras dura (`AppData.trial`) no se sincroniza nada y los fondos se ven cerrados, como en la tienda.
 
 ## Publicación
 

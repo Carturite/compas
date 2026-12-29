@@ -56,9 +56,9 @@ export function trackSlots(pieces: readonly Piece[], all = false): TrackSlot[] {
   }));
 }
 
-/** The track that opened with the last piece, if any. */
-export const trackJustOpened = (pieces: readonly Piece[]): TrackId | null =>
-  TRACKS.find((t) => t.unlock > 0 && t.unlock === earnedDates(pieces).length)?.id ?? null;
+/** The track that opened with the piece that arrived at `at`, if any. */
+export const trackOpenedAt = (pieces: readonly Piece[], at: number): TrackId | null =>
+  trackSlots(pieces).find((t) => t.since > 0 && t.since === at)?.id ?? null;
 
 /** The chosen track, or the first one while the chosen is still closed here. */
 export function chosenTrack(data: Pick<AppData, 'pieces' | 'settings'>, all = false): TrackId {

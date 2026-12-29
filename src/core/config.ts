@@ -53,6 +53,7 @@ export function createInitialData(): AppData {
     state: { kind: 'idle' },
     history: [],
     pieces: [],
+    progress: { since: 0, done: [], given: 0, scenes: {} },
     stamps: { settings: 0, board: 0 },
   };
 }

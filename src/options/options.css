@@ -81,7 +81,10 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, monospace; 
 input[type='range'] { flex: 1; accent-color: var(--accent); }
 
 /* Always at hand: what is chosen above stays when it is saved. */
-.actions { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin: 0 -8px; padding: 12px 8px; background: var(--paper); }
+.actions { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 12px; margin: 0 -8px; padding: 12px 8px; background: var(--paper); }
+
+#status { flex: 1; text-align: right; }
+#trial[hidden] { display: none; }
 
 #pieces-card { margin-bottom: 12px; }
 .inline.wrap { flex-wrap: wrap; }

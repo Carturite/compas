@@ -1,6 +1,6 @@
 import { musicFor, type MusicOrder } from '../core/music.js';
 import type { AppData } from '../core/types.js';
-import { isDevBuild } from './env.js';
+import { opensAll } from './env.js';
 import { send } from './messaging.js';
 import { hasHiddenPage } from './music.js';
 import { setMusic } from './player.js';
@@ -44,7 +44,7 @@ export function keepCompany(): void {
   const asked = navigator.locks.query().then(() => send({ type: 'getSnapshot' }));
   if (hasHiddenPage()) return;
   const play = (data: AppData) => {
-    const next = musicFor(data, isDevBuild(), true);
+    const next = musicFor(data, opensAll(data), true);
     if (JSON.stringify(next) === JSON.stringify(order)) return;
     order = next;
     if (isPlayer) void setMusic(order);

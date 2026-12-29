@@ -21,7 +21,7 @@ import type { AppData, Piece, PieceKind, Placed, Placement, SessionRecord } from
  * an arch, a flower box): others share their cells, and they are drawn behind or in front of them.
  * Most functions work on one scene at a time: `viewOf` shows the pieces as they are in that scene, and
  * `withView` stores a changed view back.
- * Scenes open as pieces are earned (each says how many); development builds open them all.
+ * Scenes open with gifts (core/gifts.ts); development builds open them all.
  * Pieces are never lost: nothing is cleared and nothing is taken away for cancelling.
  * Pure: no browser APIs, no clock. Scene data comes from core/scenes.gen.ts.
  */
@@ -297,19 +297,16 @@ export function stepPiece(pieces: Placed[], id: string, dx: number, dy: number):
 }
 
 /**
- * Scenes available as background: each opens once enough pieces were earned (pieces are never
- * lost, so a scene never closes again), or if something already stands in it. `all` opens every scene
- * (development builds).
+ * Scenes available as background: the first one, those a gift opened (core/gifts.ts), or any where something already
+ * stands. None closes again. `all` opens every scene (development builds).
  */
-export function openScenes(pieces: readonly Piece[], all = false): number[] {
+export function openScenes({ pieces, progress }: Pick<AppData, 'pieces' | 'progress'>, all = false): number[] {
   const used = new Set(pieces.flatMap((p) => p.spots.filter((s) => s.on === undefined).map(sceneAt)));
-  return SCENES.flatMap((s, i) => (all || i === 0 || earned(pieces) >= s.unlock || used.has(i) ? [i] : []));
+  return SCENES.flatMap((s, i) => (all || i === 0 || s.id in progress.scenes || used.has(i) ? [i] : []));
 }
 
 /** Pieces really earned (not the ones development builds add). */
 const really = (pieces: readonly Piece[]) => pieces.filter((p) => !p.id.startsWith(DEV_PREFIX));
-const earned = (pieces: readonly Piece[]) => really(pieces).length;
-export const earnedCount = earned;
 /** When each piece was earned, oldest first. */
 export const earnedDates = (pieces: readonly Piece[]): number[] =>
   really(pieces)
@@ -326,26 +323,10 @@ export function companionOf(pieces: readonly Piece[], day: string): PieceKind | 
   return kinds[Math.floor(Date.parse(day) / 86_400_000) % kinds.length]!;
 }
 
-/** The next scene to open and how many pieces are still missing for it, or null when all are open. */
-export function nextUnlock(pieces: readonly Piece[]): { scene: number; left: number } | null {
-  const open = new Set(openScenes(pieces));
-  let next: { scene: number; left: number } | null = null;
-  SCENES.forEach((s, i) => {
-    const left = s.unlock - earned(pieces);
-    if (!open.has(i) && (!next || left < next.left)) next = { scene: i, left };
-  });
-  return next;
-}
-
-/** The scene that the last earned piece just opened, or -1. */
-export function justOpened(pieces: readonly Piece[]): number {
-  return SCENES.findIndex((s, i) => i > 0 && s.unlock > 0 && s.unlock === earned(pieces));
-}
-
 /** The scene drawn behind the pages: the one chosen in settings if it is open; otherwise the first. */
-export function backgroundScene(data: Pick<AppData, 'pieces' | 'settings'>, all = false): number {
+export function backgroundScene(data: Pick<AppData, 'pieces' | 'progress' | 'settings'>, all = false): number {
   const chosen = sceneIndex(data.settings.scene);
-  return openScenes(data.pieces, all).includes(chosen) ? chosen : 0;
+  return openScenes(data, all).includes(chosen) ? chosen : 0;
 }
 
 /** Deterministic hash, so the core stays testable without randomness. */

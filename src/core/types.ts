@@ -1,4 +1,5 @@
 import type { PaletteId, Tone } from './palette.js';
+import type { Tried } from './gifts.js';
 import type { CastId } from './scenes.js';
 
 export type ProfileId = 'gentle' | 'medium' | 'deep' | 'own';
@@ -104,8 +105,23 @@ export interface AppData {
   state: State;
   history: SessionRecord[];
   pieces: Piece[];
+  progress: Progress;
+  /** Development only: when this collection from scratch began, apart from the real one, to see how it feels to begin. */
+  trial?: number;
   /** When synced parts last changed on this device, for "last edit wins" when merging. */
   stamps: Stamps;
+}
+
+/** What fills the bar (core/gifts.ts). Everything here only grows. */
+export interface Progress {
+  /** Sessions count from after this moment: when the bar started (0 = not yet). */
+  since: number;
+  /** What was already tried, once each. */
+  done: string[];
+  /** How many gifts were given. */
+  given: number;
+  /** Backgrounds that are open, and which gift brought each one (0 = it was open from before). */
+  scenes: Record<string, number>;
 }
 
 export interface Stamps {
@@ -121,6 +137,10 @@ export type Command =
   | { type: 'endBreak' }
   | { type: 'getSnapshot' }
   | { type: 'saveSettings'; settings: Partial<Settings> }
+  /** Something that only pages see was used: the screen, the collection, full screen. */
+  | { type: 'tried'; what: Tried }
+  /** Development only: the collection from scratch (start, stop), and moving it forward (step, fill, session). */
+  | { type: 'trial'; act: 'start' | 'stop' | 'step' | 'fill' | 'session' }
   /** The screen, after moving pieces: every position of a scene at once, per scene id. */
   | { type: 'saveBoard'; layouts: Record<string, Record<string, Placement | null>> };
 

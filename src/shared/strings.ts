@@ -161,6 +161,33 @@ export const S = {
     } satisfies Record<TrackId, { name: string; about: string }>,
   },
 
+  gift: {
+    bar: 'Tu próximo regalo',
+    hint: 'Tu próximo regalo. Se llena a tu ritmo y nunca baja.',
+    title: 'Un regalo para ti',
+    scene: (name: string) => `Fondo nuevo: ${name}.`,
+    sceneHint: 'Ya puedes elegirlo.',
+    /** Under a background that is still closed. */
+    closed: 'Llega en un regalo',
+    thanks: 'Gracias',
+    see: 'Ver mi colección',
+  },
+
+  /** Development builds only. */
+  trial: {
+    title: 'Modo de prueba',
+    hint: 'Solo en desarrollo. Empieza una colección de cero, aparte: la tuya queda guardada y vuelve igual.',
+    on: 'Estás probando una colección de cero. La tuya te espera guardada.',
+    busy: 'Hay una sesión en curso. Cuando termine, puedes empezar la prueba.',
+    start: 'Empezar de cero',
+    again: 'Empezar otra vez',
+    step: 'Sumar un poquito',
+    fill: 'Llenar la barra',
+    session: 'Completar una sesión',
+    stop: 'Volver a mi colección',
+    mark: 'prueba',
+  },
+
   palette: {
     change: (name: string) => `Colores: ${name}. Toca para cambiar`,
     chosen: (name: string) => `Ahora en ${name}, en todo compaz.`,
@@ -221,10 +248,6 @@ export const S = {
     /** How many different characters of all casts you have. */
     summary: (have: number, total: number, inTray: number) =>
       `Tienes ${have} de ${total} piezas${inTray > 0 ? ` · ${inTray} por poner en esta escena` : ''}.`,
-    next: (left: number) => `Te ${left === 1 ? 'falta 1 personaje' : `faltan ${left} personajes`} para abrir un fondo nuevo.`,
-    /** Small corner note in the popup. */
-    nextShort: (left: number) => `Fondo nuevo en ${left}`,
-    opened: (scene: string) => `¡Se abrió un fondo nuevo: ${scene}! Elígelo en ajustes.`,
     background: 'Fondo activo',
     pickHint: 'El que dejes elegido queda al guardar.',
     opensWith: (n: number) => `Se abre con ${n}`,

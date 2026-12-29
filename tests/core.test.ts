@@ -486,7 +486,7 @@ test('development builds have every piece at hand, and those pieces never travel
   assert.equal(withCatalog(all).length, all.length, 'added once');
   const dev = { ...d, pieces: all };
   assert.deepEqual(toSynced(dev).pieces, d.pieces, 'only real pieces are shared');
-  assert.equal(nextUnlock(all)?.left, nextUnlock(d.pieces)?.left, 'and only real ones open scenes');
+  assert.equal(pointsOf({ ...d, pieces: all }), pointsOf(d), 'and only real ones fill the bar');
 });
 
 import { applyBoard, layoutOf } from '../src/core/board.js';
@@ -541,7 +541,10 @@ test('a parallelogram needs no foreshortening', () => {
 
 // ---- Floors ----
 
-import { backgroundScene, floorsOf, justOpened, nextUnlock, openScenes } from '../src/core/board.js';
+import { backgroundScene, floorsOf, openScenes } from '../src/core/board.js';
+import {
+  GIFT, giftOf, giveGifts, noteChanges, noteTried, POINTS, pointsOf, progressFrom, pushBar,
+} from '../src/core/gifts.js';
 
 const FLOORS = floorsOf(0);
 
@@ -586,26 +589,98 @@ test('floor and scene travel between devices', () => {
 
 // ---- Scenes ----
 
-test('backgrounds open with pieces earned; development opens them all', () => {
-  assert.deepEqual(openScenes([]), [0]);
-  assert.deepEqual(openScenes([], true), [0, 1, 2]);
+const withPieces = (pieces: Piece[]): AppData => ({ ...fresh(), pieces, progress: progressFrom(pieces) });
+
+test('who had backgrounds open before the gifts keeps them, and the bar starts from there', () => {
+  assert.deepEqual(openScenes(fresh()), [0]);
+  assert.deepEqual(openScenes(fresh(), true), [0, 1, 2], 'development opens them all');
   let pieces: Piece[] = [];
   for (let i = 0; i < 14; i++) pieces = awardPiece(pieces, T0 + i * MINUTE);
-  assert.deepEqual(openScenes(pieces), [0]);
-  assert.deepEqual(nextUnlock(pieces), { scene: 1, left: 1 });
-  assert.equal(justOpened(pieces), -1);
+  assert.deepEqual(openScenes(withPieces(pieces)), [0]);
   pieces = awardPiece(pieces, T0 + 20 * MINUTE);
-  assert.deepEqual(openScenes(pieces), [0, 1], 'the 15th piece opens the circus');
-  assert.equal(justOpened(pieces), 1, 'and says so once');
-  pieces = awardPiece(pieces, T0 + 21 * MINUTE);
-  assert.equal(justOpened(pieces), -1);
+  const before = withPieces(pieces);
+  assert.deepEqual(openScenes(before), [0, 1]);
+  assert.equal(pointsOf(before), 0, 'old sessions are not paid again');
+  assert.equal(giveGifts(before, T0 + 30 * MINUTE), before);
 });
 
-test('every background can be reached', () => {
+// ---- The bar and its gifts ----
+
+/** What the background does with a change of the person. */
+const change = (d: AppData, patch: Partial<AppData['settings']>, now = T0) => giveGifts(noteChanges(d, saveSettings(d, patch)), now);
+
+test('trying something adds once, and each new site adds once too', () => {
+  let d = change(createInitialData(), { dailyMinutes: 60 });
+  assert.equal(pointsOf(d), POINTS.first);
+  d = change(d, { dailyMinutes: 120 });
+  assert.equal(pointsOf(d), POINTS.first, 'the second time it is just a setting');
+  d = change(d, { background: 'arcos' });
+  d = change(d, { background: 'rayos' });
+  assert.equal(pointsOf(d), 3 * POINTS.first, 'each background has its first time');
+  const sites = d.settings.blockedSites;
+  d = change(d, { blockedSites: [...sites, 'reddit.com'] });
+  const once = pointsOf(d);
+  assert.equal(once, 3 * POINTS.first + POINTS.site);
+  d = change(change(d, { blockedSites: [] }), { blockedSites: [...sites, 'reddit.com'] });
+  assert.equal(pointsOf(d), once, 'taking it off and back, or the ones that come with Compaz, add nothing');
+  assert.ok(!JSON.stringify(d.progress).includes('reddit'), 'its name is not kept');
+  assert.equal(noteTried(d, 'otra cosa'), d);
+  assert.equal(pointsOf(noteTried(noteTried(d, 'pantalla'), 'pantalla')), once + POINTS.first);
+});
+
+test('a full bar gives a background, while one is closed, and three pieces; then it starts again', () => {
+  let d = giveGifts(pushBar(fresh(), true), T0);
+  assert.equal(d.progress.given, 1);
+  assert.equal(pointsOf(d), GIFT.size);
+  assert.deepEqual(openScenes(d), [0, 1]);
+  const gift = giftOf(d, 1);
+  assert.equal(gift.scene, 1);
+  assert.equal(gift.kinds.length, GIFT.pieces);
+  assert.ok(d.pieces.every((p) => p.spots.length === 0), 'they wait in the collection');
+  assert.equal(giveGifts(d, T0 + 1), d, 'only once');
+  for (let n = 2; n <= 4; n++) d = giveGifts(pushBar(d, true), T0 + n * MINUTE);
+  assert.deepEqual(openScenes(d), [0, 1, 2]);
+  assert.equal(giftOf(d, 4).scene, -1);
+  assert.equal(giftOf(d, 4).kinds.length, 3, 'without a closed background, the pieces keep coming');
+  assert.equal(pointsOf(d), 4 * GIFT.size, 'its own pieces do not fill the bar');
+});
+
+test('a gift waits for the session to end, and each session brings it closer', () => {
+  let d = giveGifts(pushBar(start(fresh(), T0), true), T0);
+  assert.equal(d.progress.given, 0, 'nothing interrupts');
+  d = giveGifts(advance(d, T0 + 25 * MINUTE), T0 + 25 * MINUTE);
+  assert.equal(d.state.kind, 'break');
+  assert.equal(d.progress.given, 1);
+  assert.equal(pointsOf(d), GIFT.size + POINTS.session);
+  assert.equal(d.pieces.length, 1 + GIFT.pieces, 'the session still brings its own');
+  assert.ok(arrivedAt(d.pieces, T0 + 25 * MINUTE));
+});
+
+test('two devices join their bars without going back or giving twice', () => {
+  const base = noteTried(fresh(), 'pantalla');
+  const a = giveGifts(pushBar(base, true), T0);
+  const b = giveGifts(pushBar(base, true), T0 + MINUTE);
+  const shared = decode(encode(toSynced(b)))!;
+  assert.deepEqual(shared.progress, b.progress);
+  const joined = merge(a, shared);
+  assert.equal(joined.progress.given, 1);
+  assert.equal(joined.pieces.length, GIFT.pieces);
+  assert.ok(pointsOf(joined) >= pointsOf(a));
+  assert.equal(giveGifts(joined, T0 + 2 * MINUTE).progress.given, 1);
+  // A new device takes the date of the old one: what was earned before the bar is not paid.
   let pieces: Piece[] = [];
-  for (let i = 0; i < 40; i++) pieces = awardPiece(pieces, T0 + i * MINUTE);
-  assert.deepEqual(openScenes(pieces), SCENES.map((_, i) => i));
-  assert.equal(nextUnlock(pieces), null);
+  for (let i = 0; i < 20; i++) pieces = awardPiece(pieces, T0 + i * MINUTE);
+  assert.equal(pointsOf(merge(createInitialData(), toSynced(withPieces(pieces)))), 0);
+  // The same if it had already begun on its own, or if the old one does not know about the bar yet.
+  const begun = giveGifts(noteTried(createInitialData(), 'pantalla'), T0);
+  const old = toSynced(withPieces(pieces));
+  for (const remote of [old, { ...old, progress: null }]) {
+    assert.equal(giveGifts(merge(begun, remote), T0 + 60 * MINUTE).progress.given, 0);
+    assert.equal(giveGifts(merge(createInitialData(), remote), T0 + 60 * MINUTE).progress.given, 0);
+  }
+  // One that shares from before the bar takes nothing away.
+  assert.deepEqual(merge(a, { ...shared, progress: null }).progress, a.progress);
+  assert.equal(hasNews(a, { ...toSynced(a), progress: null }), true);
 });
 
 test('the whole collection can always be completed, never with two repeats in a row before that', () => {
@@ -658,7 +733,7 @@ test('new pieces arrive in the chosen scene, and the background follows settings
   const [p] = awardPiece([], T0, CIRCUS);
   assert.equal(p!.spots[0]?.scene, 'circo');
   assert.equal(inGarden([p!])[0]!.placed, null, 'and wait in the garden tray');
-  const data = { pieces: [], settings: { ...fresh().settings, scene: 'circo' } };
+  const data = { ...fresh(), settings: { ...fresh().settings, scene: 'circo' } };
   assert.equal(backgroundScene(data), 0, 'the circus is still closed');
   assert.equal(backgroundScene(data, true), 1, 'development shows it');
 });
@@ -811,7 +886,7 @@ test('a size is kept per scene, on top of others too, and travels between device
 import { activeBackground, openBackgrounds } from '../src/core/backgrounds.js';
 
 test('designs come with Compaz and scenes open later; exactly one is in use', () => {
-  assert.deepEqual(openBackgrounds([]), ['franjas', 'circulos', 'arcos', 'rayos', 'jardin']);
+  assert.deepEqual(openBackgrounds(fresh()), ['franjas', 'circulos', 'arcos', 'rayos', 'jardin']);
   const d = saveSettings(fresh(), { background: 'rayos' });
   assert.deepEqual(activeBackground(d), { kind: 'design', id: 'rayos' });
   assert.equal(d.settings.scene, 'jardin', 'characters keep arriving in the last scene');

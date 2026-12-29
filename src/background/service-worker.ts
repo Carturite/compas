@@ -2,6 +2,7 @@ import { applyBoards, withCatalog } from '../core/board.js';
 import {
   advance,
   cancel,
+  completeNow,
   endBreak,
   isBlocking,
   postpone,
@@ -9,15 +10,16 @@ import {
   start,
 } from '../core/machine.js';
 import { decode, encode, hasNews, merge, restamp, toSynced, touch } from '../core/sync.js';
+import { giveGifts, noteChanges, noteTried, pushBar } from '../core/gifts.js';
 import { musicFor } from '../core/music.js';
 import { badgeText } from '../core/time.js';
 import type { AppData, Command, StateKind } from '../core/types.js';
 import { applyBlocking, clearBlocking } from '../platform/blocking.js';
-import { isDevBuild } from '../platform/env.js';
+import { isDevBuild, opensAll } from '../platform/env.js';
 import { isMessage } from '../platform/messaging.js';
 import { orderMusic } from '../platform/music.js';
 import { isPageOpen } from '../platform/presence.js';
-import { loadData, saveData } from '../platform/storage.js';
+import { loadData, saveData, startTrial, stopTrial } from '../platform/storage.js';
 import { readSynced, writeSynced } from '../platform/sync.js';
 import { buildSnapshot, type Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
@@ -52,9 +54,15 @@ function applyCommand(data: AppData, cmd: Command, now: number): AppData {
     case 'endBreak':
       return endBreak(data);
     case 'saveSettings':
-      return saveSettings(data, cmd.settings);
+      return noteChanges(data, saveSettings(data, cmd.settings));
     case 'saveBoard':
-      return { ...data, pieces: applyBoards(data.pieces, cmd.layouts) };
+      return noteChanges(data, { ...data, pieces: applyBoards(data.pieces, cmd.layouts) });
+    case 'tried':
+      return noteTried(data, cmd.what);
+    case 'trial':
+      // Only the collection being tried can be pushed forward.
+      if (!data.trial) return data;
+      return cmd.act === 'session' ? completeNow(data, now) : cmd.act === 'step' || cmd.act === 'fill' ? pushBar(data, cmd.act === 'fill') : data;
     case 'getSnapshot':
       return data;
   }
@@ -63,18 +71,23 @@ function applyCommand(data: AppData, cmd: Command, now: number): AppData {
 /** Loads, advances time, applies an optional command, persists and syncs the browser. */
 async function process(cmd?: Command, forceBlockingSync = false): Promise<Snapshot> {
   const now = Date.now();
-  const loaded = await loadData();
+  let loaded = await loadData();
+  const swaps = cmd?.type === 'trial' && (cmd.act === 'start' || cmd.act === 'stop');
+  // Another collection never takes the place of a session that is on. And only local builds know about it.
+  if (cmd?.type === 'trial' && cmd.act === 'start' && isDevBuild() && !isBlocking(loaded.state)) await startTrial(now);
+  else if (loaded.trial && ((cmd?.type === 'trial' && cmd.act === 'stop') || !isDevBuild())) await stopTrial();
+  if (swaps || loaded.trial) loaded = await loadData();
   // Development builds have every piece at hand (those extra pieces never travel to other devices).
-  const before = isDevBuild() ? { ...loaded, pieces: withCatalog(loaded.pieces) } : loaded;
+  const before = opensAll(loaded) ? { ...loaded, pieces: withCatalog(loaded.pieces) } : loaded;
   const advanced = advance(before, now);
-  const local = touch(before, cmd ? applyCommand(advanced, cmd, now) : advanced, now);
+  const local = touch(before, giveGifts(cmd ? applyCommand(advanced, cmd, now) : advanced, now), now);
   const after = await syncWithOtherDevices(local, now);
   if (after !== before) await saveData(after);
 
   const kindChanged = before.state.kind !== after.state.kind;
   const sitesChanged = before.settings.blockedSites.join() !== after.settings.blockedSites.join();
-  await syncBrowser(after, now, kindChanged || sitesChanged || forceBlockingSync);
-  orderMusic(musicFor(after, isDevBuild(), await isPageOpen()));
+  await syncBrowser(after, now, kindChanged || sitesChanged || swaps || forceBlockingSync);
+  orderMusic(musicFor(after, opensAll(after), await isPageOpen()));
   await notifyTransitions(before, advanced, now);
   return buildSnapshot(after, now);
 }
@@ -85,7 +98,7 @@ async function process(cmd?: Command, forceBlockingSync = false): Promise<Snapsh
  * saved settings, or a session that ended. Never breaks a session if sync fails.
  */
 async function syncWithOtherDevices(data: AppData, now: number): Promise<AppData> {
-  if (!data.settings.syncEnabled) return data;
+  if (!data.settings.syncEnabled || data.trial) return data;
   try {
     const remoteText = await readSynced();
     if (remoteText === encode(toSynced(data))) return data;

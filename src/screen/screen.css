@@ -55,6 +55,7 @@ body { --side: 0px; }
 #drawer[hidden] { display: none; }
 @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
 #drawer header { position: sticky; top: 0; z-index: 2; height: 108px; margin: 0 -16px; padding: 0 16px; background: var(--paper); box-shadow: inset 2px 0 0 var(--ink); }
+#gift-bar { margin-left: auto; }
 #drawer .bar { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 #worlds { display: flex; gap: 4px; margin-left: -4px; }
 #drawer h3 { position: sticky; top: 108px; z-index: 1; display: flex; align-items: center; gap: 4px; margin: 0 0 4px -8px; padding: 4px 0; font-size: 14px; background: var(--paper); }

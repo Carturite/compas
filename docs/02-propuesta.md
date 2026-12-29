@@ -42,7 +42,7 @@ Cada sesión completa regala una pieza al azar: un objeto, un personaje o un per
 de época, pájaros de circo, músicos del teatro y su utilería). Desde el primer día puede salir cualquiera, de cualquier
 escena. A veces se repite, pero nunca dos veces seguidas mientras falte alguna: la colección siempre se puede completar. Se acomoda sola, en perspectiva: los de adelante se ven más grandes y tapan a los
 de atrás; los personajes también pueden subirse a bancos, tarimas o trapecios, y a una mesa, un tambor o una caja (un objeto nunca va sobre otro). Cada pieza se puede poner una vez en cada escena.
-Los fondos se van abriendo con los personajes que ganas (el circo, con 15; el teatro, con 40); una esquina del popup avisa cuántos faltan.
+Los fondos cerrados llegan en regalos.
 Se acomodan en la misma pantalla, sin otro editor: los arrastras de cuadro en cuadro. El elegido lleva un punto blanco: lo
 agranda y lo achica un poco, y llevado al otro lado lo gira para que mire hacia allá. Ocupa los cuadros que corresponden a su
 tamaño, y siempre puede volver al suyo. "Guardar" lo deja abajo, a mano, en una rueda si son muchos; su × lo devuelve a la
@@ -50,9 +50,20 @@ colección. El + abre la colección en un panel a la derecha, separada en Jardí
 ese fondo. Abajo solo queda lo que la persona ya sacó y guardó, como un portapapeles. Todo queda guardado solo.
 
 **Un solo fondo activo.** Los fondos son una lista: primero los de dos colores, que vienen con Compaz, y después las escenas,
-que se van abriendo. Se elige por su imagen en ajustes, en el carrusel "Tus fondos", y queda al guardar (los cerrados dicen con cuántos personajes se abren) o por su ícono en
+que llegan en regalos. Se elige por su imagen en ajustes, en el carrusel "Tus fondos", y queda al guardar (los cerrados dicen que llegan en un regalo) o por su ícono en
 la pantalla, y es el mismo en el popup y en la pantalla. Con un fondo de dos colores activo, los personajes
 siguen llegando a la última escena elegida.
+
+**La barra y sus regalos.** En la esquina del popup hay una barrita de pixel art, con los colores vivos de las escenas, que termina
+en una cajita. También está en Ajustes, junto a Guardar, y en el panel de la colección. Sube con chispitas la primera vez que se
+prueba cada cosa (elegir el tiempo, cada fondo, los colores, la música, el modo estricto, acomodar la pantalla…), con cada sitio
+nuevo que se bloquea y con cada sesión completa, dure lo que dure. Al llenarse se abre un regalo: un fondo, si falta alguno, y tres
+piezas al azar que caen una por una. Después vuelve a empezar. Las primeras veces suben rápido, para que explorar se sienta bien;
+luego basta con las sesiones.
+
+- Nunca baja, no hay niveles ni metas, y no pasa nada por no volver.
+- Nunca interrumpe: durante una sesión no se ve, y un regalo listo espera al recreo.
+- Es un adorno que acompaña, no un juego para completar.
 
 **Tu colección** es el panel que abre + en la pantalla, con cualquier fondo. Tiene tres mundos (Jardín, Circo y Teatro) y la
 música, con un ícono arriba para saltar a cada uno. En cada mundo va primero lo que ya llegó y, debajo, lo que falta, como
