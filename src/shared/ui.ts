@@ -1,14 +1,19 @@
-import { PROFILES } from '../core/config.js';
-import { formatClock } from '../core/time.js';
+import { sessionOf } from '../core/config.js';
+import { minutesLeft, needleAngle } from '../core/time.js';
+import type { PaletteId, Tone } from '../core/palette.js';
 import type { State } from '../core/types.js';
-import { isDevBuild } from '../platform/env.js';
 import { send } from '../platform/messaging.js';
+import { ownDesigns } from '../platform/poster.js';
+import { NOTE } from './icons.js';
 import type { Snapshot } from './snapshot.js';
 import { S } from './strings.js';
 
 export const POSTPONE_MINUTES = 10;
 /** Leave empty until there is a real donation page; the link hides itself. */
 export const DONATE_URL = '';
+
+/** The name, small, with its compass: it takes the color of the text around it. */
+export const brand = () => `<span class="brand"><span class="logo" aria-hidden="true"></span>${S.appName}</span>`;
 
 export type Timed = Extract<State, { endsAt: number }>;
 
@@ -20,45 +25,55 @@ export function remaining(state: Timed): number {
   return state.endsAt - Date.now();
 }
 
-export function clockText(state: Timed): string {
-  return formatClock(remaining(state));
+/** "18 min": minutes, never seconds. */
+export function minutesText(state: Timed): string {
+  return S.focus.minutes(minutesLeft(remaining(state)));
 }
 
-/** Circular progress (the "relojito"). */
-export function ring(state: Timed, size = 132): string {
-  const r = size / 2 - 6;
-  const c = 2 * Math.PI * r;
-  const total = state.endsAt - state.startedAt;
-  const done = Math.min(1, Math.max(0, 1 - remaining(state) / total));
-  return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
-    <circle class="track" cx="${size / 2}" cy="${size / 2}" r="${r}"></circle>
-    <circle class="fill" cx="${size / 2}" cy="${size / 2}" r="${r}"
-      stroke-dasharray="${c}" stroke-dashoffset="${c * done}"
-      transform="rotate(-90 ${size / 2} ${size / 2})"></circle>
+/** What the time that is left means, in one sentence. */
+export function leftLine(state: Timed): string {
+  return S[state.kind].left(minutesLeft(remaining(state)));
+}
+
+const turn = (state: Timed) => `rotate(${needleAngle(state.startedAt, state.endsAt, Date.now()).toFixed(2)} 64 64)`;
+
+/** The logo telling the time: its needle turns towards the opening and gets there when the time is over. */
+export function compass(state: Timed, size: number): string {
+  return `<svg class="compass" width="${size}" height="${size}" viewBox="0 0 128 128" aria-hidden="true">
+    <path d="M75.9 19.6A46 46 0 1 0 108.4 52.1" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"></path>
+    <g class="needle" transform="${turn(state)}">
+      <path d="M91 37 73.5 73.5 54.5 54.5Z" fill="currentColor"></path>
+      <path d="M41 87 54.5 54.5 73.5 73.5Z" fill="currentColor" fill-opacity="0.5"></path>
+    </g>
   </svg>`;
 }
 
 /** The kind panel shown when someone wants to leave a focus session. */
 export function leavingPanel(snap: Snapshot): string {
   const { settings } = snap.data;
-  const strict = settings.strictMode
-    ? `<p class="small muted">${S.leaving.strictNote(settings.strictWaitMinutes)}</p>`
-    : '';
+  const strict = settings.strictMode ? ` ${S.leaving.strictNote(settings.strictWaitMinutes)}` : '';
   return `<div class="card stack fade" role="dialog" aria-label="${S.leaving.title}">
     <h2 style="font-size:15px">${S.leaving.title}</h2>
     <p>${S.advice[snap.leavingAdvice]}</p>
-    ${strict}
+    <p class="small muted">${S.leaving.counts}${strict}</p>
     <button class="primary" data-action="stay">${S.leaving.stay}</button>
     <div class="row">
-      <button class="ghost" data-action="postpone">${S.leaving.postpone(POSTPONE_MINUTES)}</button>
-      <button class="ghost" data-action="cancel">${S.leaving.cancel}</button>
+      <button class="chip" data-action="postpone">${S.leaving.postpone(POSTPONE_MINUTES)}</button>
+      <button class="chip" data-action="cancel">${S.leaving.cancel}</button>
     </div>
   </div>`;
 }
 
-export function focusMinutes(snap: Snapshot): number {
-  return PROFILES[snap.data.settings.profile].focusMinutes;
+/** Turns the music of the sessions on or off. */
+export function musicToggle(on: boolean): string {
+  const text = on ? S.music.off : S.music.on;
+  return `<button type="button" class="dot big" data-action="music" aria-pressed="${on}" aria-label="${text}" title="${text}">${NOTE}</button>`;
 }
+
+/** A whole session, as chosen. */
+export const startText = (snap: Snapshot): string => S.idle.start(sessionOf(snap.data.settings).focusMinutes);
+/** What the main button does: go on with the one left today, or start. */
+export const goText = (snap: Snapshot): string => (snap.resume ? S.idle.resume(snap.resume) : startText(snap));
 
 /**
  * Wires the shared actions. Returns the snapshot after each action
@@ -66,7 +81,14 @@ export function focusMinutes(snap: Snapshot): number {
  */
 export function bindActions(
   root: HTMLElement,
-  handlers: { onSnapshot: (s: Snapshot) => void; onLocal: (action: string, el: HTMLElement) => void },
+  handlers: {
+    onSnapshot: (s: Snapshot) => void;
+    onLocal: (action: string, el: HTMLElement) => void;
+    /** Touching who just arrived, where they can be shown right there. Elsewhere it opens the screen. */
+    onArrival?: () => void;
+    /** The same with the medals. */
+    onMedals?: () => void;
+  },
 ): void {
   root.addEventListener('click', async (event) => {
     const el = (event.target as HTMLElement).closest<HTMLElement>('[data-action]');
@@ -75,7 +97,10 @@ export function bindActions(
     let snap: Snapshot | null = null;
     switch (action) {
       case 'start':
-        snap = await send({ type: 'start' });
+        snap = await send({ type: 'start', own: ownDesigns() });
+        break;
+      case 'fresh':
+        snap = await send({ type: 'start', fresh: true, own: ownDesigns() });
         break;
       case 'cancel':
         snap = await send({ type: 'cancel' });
@@ -85,7 +110,7 @@ export function bindActions(
         break;
       case 'refocus':
         await send({ type: 'endBreak' });
-        snap = await send({ type: 'start' });
+        snap = await send({ type: 'start', own: ownDesigns() });
         break;
       case 'goal':
         snap = await send({ type: 'saveSettings', settings: { dailyMinutes: Number(el.dataset.value) } });
@@ -96,8 +121,25 @@ export function bindActions(
           settings: { profile: el.dataset.value as Snapshot['data']['settings']['profile'] },
         });
         break;
-      case 'devComplete':
-        snap = await send({ type: 'devComplete' });
+      case 'music':
+        snap = await send({ type: 'saveSettings', settings: { musicOn: el.getAttribute('aria-pressed') !== 'true' } });
+        break;
+      case 'palette':
+        snap = await send({
+          type: 'saveSettings',
+          settings: { palette: el.dataset.value as PaletteId, ...(el.dataset.tone && { tone: el.dataset.tone as Tone }) },
+        });
+        break;
+      case 'collection':
+        if (handlers.onArrival) handlers.onArrival();
+        else await chrome.tabs.create({ url: chrome.runtime.getURL('screen/screen.html#llegada') });
+        break;
+      case 'medals':
+        if (handlers.onMedals) handlers.onMedals();
+        else await chrome.tabs.create({ url: chrome.runtime.getURL('screen/screen.html#medallas') });
+        break;
+      case 'screen':
+        await chrome.tabs.create({ url: chrome.runtime.getURL('screen/screen.html') });
         break;
       case 'options':
         await chrome.runtime.openOptionsPage();
@@ -109,23 +151,16 @@ export function bindActions(
   });
 }
 
-/** Updates only the clocks and ring in place, so buttons keep focus between seconds. */
+/** Updates only the time in place, so buttons keep focus; text is touched only when its minute changes. */
 export function tickTimers(root: HTMLElement, state: State): void {
   if (!isTimed(state)) return;
-  root.querySelectorAll<HTMLElement>('[data-clock]').forEach((el) => (el.textContent = clockText(state)));
-  const fill = root.querySelector<SVGCircleElement>('.ring .fill');
-  if (fill) {
-    const c = Number(fill.getAttribute('stroke-dasharray'));
-    const done = Math.min(1, Math.max(0, 1 - remaining(state) / (state.endsAt - state.startedAt)));
-    fill.setAttribute('stroke-dashoffset', String(c * done));
-  }
-}
-
-/** Development builds only: a quiet button to finish a session without waiting. */
-export function devButton(): string {
-  return isDevBuild()
-    ? `<button class="ghost small dev" data-action="devComplete">${S.dev.complete}</button>`
-    : '';
+  const write = (selector: string, text: string) =>
+    root.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+      if (el.textContent !== text) el.textContent = text;
+    });
+  write('[data-minutes]', minutesText(state));
+  write('[data-left]', leftLine(state));
+  root.querySelector('.needle')?.setAttribute('transform', turn(state));
 }
 
 /** Ticks every second and refetches when a timer runs out or storage changes. */

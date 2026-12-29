@@ -1,34 +1,49 @@
+/*
+ * One palette at a time, the same in every window whatever the system theme: a pastel to rest the eyes on (--paper) and
+ * a deep colour to draw with (--ink). --night is the ink for reading. Everything else comes from those three.
+ */
 :root {
-  --bg: #f7f6f3;
-  --surface: #ffffff;
-  --text: #23262b;
-  --muted: #6b7079;
-  --line: #e4e2dd;
-  --focus: #2f8f83;
-  --break: #b9832a;
-  --waiting: #6d66bd;
-  --idle: #8a8f98;
-  --accent: var(--focus);
-  /* Board pieces: soft tones, never alarm red. */
+  --paper: #ffb0ab;
+  --ink: #2563d9;
+  --night: #17346f;
+  --on-ink: #ffffff;
+  /* The round controls, and what is drawn and written on them. */
+  --dot: #ffffff;
+  --dot-ink: var(--ink);
+  --dot-text: var(--night);
+  /* What darkens the edges of the screen in a session. */
+  --shade: var(--night);
+
+  --bg: var(--paper);
+  --surface: color-mix(in srgb, var(--paper) 22%, #ffffff);
+  --text: var(--night);
+  --muted: color-mix(in srgb, var(--night) 84%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 28%, transparent);
+  --accent: var(--ink);
+  --on-accent: var(--on-ink);
   --radius: 14px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17191c;
-    --surface: #202327;
-    --text: #e9e7e2;
-    --muted: #9aa0a8;
-    --line: #2e3237;
-    --focus: #5cc2b4;
-    --break: #e2b45e;
-    --waiting: #a49ef0;
-    --idle: #8a8f98;
-  }
+[data-palette='morado'] { --paper: #ffe08a; --ink: #7447c4; --night: #3f2380; }
+[data-palette='verde'] { --paper: #ffc492; --ink: #1f7a55; --night: #0f4632; }
+/* White on a soft black: the one for the night. */
+[data-palette='negro'] {
+  --paper: #2b2a31;
+  --ink: #f4ede4;
+  --night: #f4ede4;
+  --on-ink: #2b2a31;
+  --dot: #f4ede4;
+  --dot-ink: #2b2a31;
+  --dot-text: #2b2a31;
+  --shade: #121116;
+  --surface: #3a3942;
+  color-scheme: dark;
 }
+/* No page shows before knowing its colours (shared/palette.ts). */
+html:not([data-palette]) { visibility: hidden; }
+html { background: var(--paper); }
 
 * { box-sizing: border-box; }
 
@@ -40,10 +55,8 @@ body {
   line-height: 1.45;
 }
 
-[data-state='focus'] { --accent: var(--focus); }
-[data-state='break'] { --accent: var(--break); }
-[data-state='waiting'] { --accent: var(--waiting); }
-[data-state='idle'] { --accent: var(--focus); }
+/* While focusing (or waiting) the world is only two colours; the characters come back with the break. */
+[data-state='focus'] .board-bg, [data-state='waiting'] .board-bg { display: none; }
 
 h1, h2, p { margin: 0; }
 
@@ -51,7 +64,7 @@ button {
   font: inherit;
   cursor: pointer;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius);
   transition: transform 150ms var(--ease), background 150ms var(--ease), opacity 150ms var(--ease);
 }
 button:active { transform: scale(0.97); }
@@ -62,12 +75,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 .primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   padding: 12px 22px;
   font-weight: 600;
   font-size: 15px;
 }
-@media (prefers-color-scheme: dark) { .primary { color: #10201e; } }
+/* The same button without pushing: resting is fine too. */
+.primary.outline { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 2px var(--text); }
+
+/* A plain button that still looks like one: the way out is never just text. */
+.solid { background: var(--surface); color: var(--text); padding: 11px 20px; font-weight: 600; }
+.solid[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+
+.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .ghost {
   background: transparent;
@@ -82,30 +102,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   border: 1px solid var(--line);
   padding: 8px 14px;
 }
+a.chip { border-radius: var(--radius); text-decoration: none; }
 .chip:hover { border-color: var(--accent); }
 
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
-
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-[data-state='idle'] .dot { background: var(--idle); }
-
-.clock {
-  font-variant-numeric: tabular-nums;
-  font-size: 44px;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-}
 
 .card {
   background: var(--surface);
@@ -114,13 +115,58 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   padding: 14px;
 }
 
-.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.bar > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width 300ms var(--ease); }
+/* The compass as a clock: the needle turns until it reaches the opening, the way out. */
+.compass { display: block; margin: 0 auto; color: var(--ink); }
 
-.ring { display: block; margin: 0 auto; }
-.ring circle { fill: none; stroke-width: 6; }
-.ring .track { stroke: var(--line); }
-.ring .fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+/* The compass (public/icons/brujula.svg) as a mask: its two tones come from the current text color. */
+.logo {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.45em;
+  vertical-align: -0.4em;
+  background: currentColor;
+  -webkit-mask: url(../icons/brujula.svg) center / contain no-repeat;
+  mask: url(../icons/brujula.svg) center / contain no-repeat;
+}
+
+/* Every control is the same white point. Its touch area is bigger than what is seen. */
+.dot {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  color: var(--dot-ink);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.dot::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.dot svg { position: relative; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dot:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.dot[hidden] { display: none; }
+/* It rises to meet the pointer. Only the drawing moves, never the touch area, so it does not slip away from it. */
+.dot::before, .dot > svg { transition: transform 150ms var(--ease), background 150ms var(--ease); }
+@media (hover: hover) {
+  .dot:hover::before, .dot:hover > svg, button:hover > .dot::before, button:hover > .dot > svg { transform: translateY(-4px) scale(1.12); }
+}
+.dot:focus-visible::before, .dot:focus-visible > svg { transform: translateY(-4px) scale(1.12); }
+.dot[aria-pressed='true'], [aria-pressed='true'] > .dot { color: var(--dot); }
+.dot[aria-pressed='true']::before, [aria-pressed='true'] > .dot::before { background: var(--dot-ink); box-shadow: 0 0 0 2px var(--dot); }
+.dot.big { position: relative; width: 44px; height: 44px; }
+.dot.big::before { inset: 3px; }
+.dot.big > svg { width: 18px; height: 18px; }
+/* Beside a title or over a name: only the drawing, the button is around it. */
+.dot.face { position: relative; flex: none; pointer-events: none; }
+.dot:active::before, .dot:active > svg { transform: scale(0.96); }
 
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -129,7 +175,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .fade { animation: fade 180ms var(--ease); }
 @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-/* ---- Reward garden, always behind the content ---- */
+/* ---- The background in use: the window of the popup, the whole screen ---- */
 .board-bg {
   position: fixed;
   inset: 0;
@@ -137,28 +183,103 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   display: grid;
   place-items: center;
   pointer-events: none;
-  background: #6f9a4a;
-  /* In the background it only accompanies: the information stays in front. */
-  filter: blur(2.5px);
-  opacity: 0.32;
-  transition: filter 200ms var(--ease), opacity 200ms var(--ease);
+  background: var(--paper);
 }
-@media (prefers-color-scheme: dark) { .board-bg { opacity: 0.22; } }
 .board-bg .board { display: block; width: 100%; height: 100%; }
 /* Zero specificity, so pages can still position their own layers. */
 :where(body > :not(.board-bg)) { position: relative; z-index: 1; }
 
 .board image { image-rendering: pixelated; }
+/* A two-colour design as a picture. */
+.poster { background: var(--paper); fill: var(--ink); }
 /* The grid only shows while arranging kittens. */
 .board .cell { fill: none; stroke: none; }
 .board .scene, .board .prop { pointer-events: none; }
+/* The piece in hand and its old spot never catch the pointer: clicks go to what is under them. */
+.board .lifted, .board .ghost { pointer-events: none; }
 .board .lifted { opacity: 0.3; }
 .board .ghost { opacity: 0.8; }
 .board .ghost.no-fit { opacity: 0.35; }
 .board .spot { fill: rgb(255 255 255 / 0.28); stroke: #fff; stroke-width: 3; }
 .board .spot.no-fit { fill: none; stroke: #fff; stroke-dasharray: 12 10; }
-.board .cursor { fill: none; stroke: #fff; stroke-width: 5; }
+/* Blinking: the closed eyes show for a blink at the end of each cycle; the page sets each one's pace. */
+.board .blink { opacity: 0; pointer-events: none; animation: blink 45s step-end infinite; }
+.board .blink.twice { animation-name: blink-twice; }
+@keyframes blink { 0% { opacity: 0; } 99.65% { opacity: 1; } }
+@keyframes blink-twice { 0% { opacity: 0; } 99.2% { opacity: 1; } 99.45% { opacity: 0; } 99.7% { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* A row, or a wheel to turn when they do not fit (wheel.ts). Room above for what rises. */
+.wheel {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  margin-top: -14px;
+  padding-top: 14px;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  scroll-padding: 0 60px;
+}
+.wheel > * { flex: none; }
+
+/* ---- A piece arriving: falls, settles on its shadow and stays still (shared/drop.ts) ---- */
+.drop { position: relative; display: grid; place-items: end center; width: 100%; height: 100%; }
+.drop img {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform-origin: 50% 100%;
+}
+.drop::before {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -4%;
+  height: 12%;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.22);
+}
+.drop.falls > * { animation: drop 640ms var(--delay, 0ms) both; }
+.drop.falls::before { animation: drop-shadow 640ms var(--delay, 0ms) both; }
+@keyframes drop {
+  0% { opacity: 0; transform: translateY(-56px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  30% { opacity: 1; }
+  58% { transform: none; animation-timing-function: ease-out; }
+  72% { transform: scale(1.06, 0.93); animation-timing-function: ease-in-out; }
+  87% { transform: scale(0.985, 1.02); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes drop-shadow {
+  0% { opacity: 0; transform: scaleX(0.3); }
+  58%, 100% { opacity: 1; transform: none; }
+}
+
+.title { font-size: 17px; font-weight: 700; }
+
+
+/* The piece that just arrived: the only big thing in the break. */
+.arrival { gap: 10px; align-items: center; }
+.arrived { width: 104px; height: 104px; padding: 4px; background: transparent; border-radius: var(--radius); }
+
+/* A medal that just arrived, in one line. */
+.medal { display: block; image-rendering: pixelated; }
+.medal-note { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 12px 6px 8px; background: var(--surface); color: var(--text); font-weight: 600; text-align: left; }
+.medal-row { display: flex; flex: none; }
+.medal-row .drop { width: 40px; height: 40px; }
+.medal-row .drop + .drop { margin-left: -14px; }
+.medal-row .drop::before { display: none; }
+
+/* Something that just arrived: a small point, until it is touched. */
+.new { position: relative; }
+.new::after { content: ''; position: absolute; right: 4px; top: 4px; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--dot-ink); box-shadow: 0 0 0 2px var(--dot); pointer-events: none; }

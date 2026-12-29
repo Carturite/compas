@@ -1,4 +1,4 @@
-import { applyBoard } from '../core/board.js';
+import { applyBoards, withCatalog } from '../core/board.js';
 import {
   advance,
   cancel,
@@ -6,16 +6,22 @@ import {
   endBreak,
   isBlocking,
   postpone,
+  restNow,
   saveSettings,
   start,
 } from '../core/machine.js';
 import { decode, encode, hasNews, merge, restamp, toSynced, touch } from '../core/sync.js';
+import { giveGifts, noteChanges, noteTried, pushBar } from '../core/gifts.js';
+import { allMedals, giveMedals } from '../core/medals.js';
+import { musicFor } from '../core/music.js';
 import { badgeText } from '../core/time.js';
 import type { AppData, Command, StateKind } from '../core/types.js';
 import { applyBlocking, clearBlocking } from '../platform/blocking.js';
-import { isDevBuild } from '../platform/env.js';
+import { isDevBuild, opensAll } from '../platform/env.js';
 import { isMessage } from '../platform/messaging.js';
-import { loadData, saveData } from '../platform/storage.js';
+import { orderMusic } from '../platform/music.js';
+import { isPageOpen } from '../platform/presence.js';
+import { loadData, saveData, startTrial, stopTrial } from '../platform/storage.js';
 import { readSynced, writeSynced } from '../platform/sync.js';
 import { buildSnapshot, type Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
@@ -23,11 +29,12 @@ import { S } from '../shared/strings.js';
 const ALARM_TRANSITION = 'transition';
 const ALARM_TICK = 'tick';
 
+/** Same colors as the toolbar icons (scripts/icons.mjs). */
 const BADGE_COLORS: Record<StateKind, string> = {
   idle: '#8a8f98',
-  focus: '#2f8f83',
-  break: '#d9a441',
-  waiting: '#7b74c9',
+  focus: '#4a7fee',
+  break: '#e36b64',
+  waiting: '#7d92d4',
 };
 
 // Serialize all work: events can arrive while a previous one is still writing storage.
@@ -41,7 +48,7 @@ function serialized<T>(fn: () => Promise<T>): Promise<T> {
 function applyCommand(data: AppData, cmd: Command, now: number): AppData {
   switch (cmd.type) {
     case 'start':
-      return start(data, now);
+      return start(data, now, cmd.fresh === true, Array.isArray(cmd.own) ? cmd.own : []);
     case 'cancel':
       return cancel(data, now);
     case 'postpone':
@@ -49,12 +56,27 @@ function applyCommand(data: AppData, cmd: Command, now: number): AppData {
     case 'endBreak':
       return endBreak(data);
     case 'saveSettings':
-      return saveSettings(data, cmd.settings);
+      return noteChanges(data, saveSettings(data, cmd.settings));
     case 'saveBoard':
-      return { ...data, pieces: applyBoard(data.pieces, cmd.layout) };
-    case 'devComplete':
-      // Never available in a store build, even if a page asks for it.
-      return isDevBuild() ? completeNow(data, now) : data;
+      return noteChanges(data, { ...data, pieces: applyBoards(data.pieces, cmd.layouts) });
+    case 'tried':
+      return noteTried(data, cmd.what);
+    case 'trial':
+      // Only the collection being tried can be pushed forward.
+      if (!data.trial) return data;
+      switch (cmd.act) {
+        case 'step':
+        case 'fill':
+          return pushBar(data, cmd.act === 'fill');
+        case 'session':
+          return completeNow(data, now);
+        case 'rest':
+          return restNow(data, now);
+        case 'medals':
+          return allMedals(data, now);
+        default:
+          return data;
+      }
     case 'getSnapshot':
       return data;
   }
@@ -63,15 +85,23 @@ function applyCommand(data: AppData, cmd: Command, now: number): AppData {
 /** Loads, advances time, applies an optional command, persists and syncs the browser. */
 async function process(cmd?: Command, forceBlockingSync = false): Promise<Snapshot> {
   const now = Date.now();
-  const before = await loadData();
+  let loaded = await loadData();
+  const swaps = cmd?.type === 'trial' && (cmd.act === 'start' || cmd.act === 'stop');
+  // Another collection never takes the place of a session that is on. And only local builds know about it.
+  if (cmd?.type === 'trial' && cmd.act === 'start' && isDevBuild() && !isBlocking(loaded.state)) await startTrial(now);
+  else if (loaded.trial && ((cmd?.type === 'trial' && cmd.act === 'stop') || !isDevBuild())) await stopTrial();
+  if (swaps || loaded.trial) loaded = await loadData();
+  // Development builds have every piece at hand (those extra pieces never travel to other devices).
+  const before = opensAll(loaded) ? { ...loaded, pieces: withCatalog(loaded.pieces) } : loaded;
   const advanced = advance(before, now);
-  const local = touch(before, cmd ? applyCommand(advanced, cmd, now) : advanced, now);
+  const local = touch(before, giveMedals(giveGifts(cmd ? applyCommand(advanced, cmd, now) : advanced, now), now), now);
   const after = await syncWithOtherDevices(local, now);
   if (after !== before) await saveData(after);
 
   const kindChanged = before.state.kind !== after.state.kind;
   const sitesChanged = before.settings.blockedSites.join() !== after.settings.blockedSites.join();
-  await syncBrowser(after, now, kindChanged || sitesChanged || forceBlockingSync);
+  await syncBrowser(after, now, kindChanged || sitesChanged || swaps || forceBlockingSync);
+  orderMusic(musicFor(after, opensAll(after), await isPageOpen()));
   await notifyTransitions(before, advanced, now);
   return buildSnapshot(after, now);
 }
@@ -82,7 +112,7 @@ async function process(cmd?: Command, forceBlockingSync = false): Promise<Snapsh
  * saved settings, or a session that ended. Never breaks a session if sync fails.
  */
 async function syncWithOtherDevices(data: AppData, now: number): Promise<AppData> {
-  if (!data.settings.syncEnabled) return data;
+  if (!data.settings.syncEnabled || data.trial) return data;
   try {
     const remoteText = await readSynced();
     if (remoteText === encode(toSynced(data))) return data;

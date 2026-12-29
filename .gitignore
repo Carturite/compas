@@ -2,8 +2,14 @@ node_modules/
 dist/
 .test-build/
 *.zip
+paquetes/
 dist-firefox/
 
 # Previews from scripts/escenas.py --check
 img/**/_*.png
 img/**/_recortes/
+.venv/
+
+# Archivos del sistema y copias de editores
+.DS_Store
+*~

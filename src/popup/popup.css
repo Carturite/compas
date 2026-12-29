@@ -1,47 +1,48 @@
 body { width: 300px; }
+#app { display: flex; flex-direction: column; }
 
-#app {
-  display: flex;
-  flex-direction: column;
-  min-height: 260px;
-  padding: 14px 16px 8px;
-  gap: 16px;
+/* Outside a session: a window to your scene, clear, with someone standing on the edge of the paper. */
+.window { position: relative; height: 164px; }
+.board-bg {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 164px;
+  overflow: hidden;
 }
+body:not([data-state]) .board-bg { visibility: hidden; }
+/* The list of sites needs the room. */
+.listing :is(.window, .board-bg) { height: 108px; }
 
-main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.companion, .window .arrived { position: absolute; left: 0; right: 0; bottom: -10px; margin: 0 auto; }
+.companion { height: 112px; max-width: 160px; object-fit: contain; object-position: bottom; image-rendering: pixelated; }
+.window .arrived { width: 124px; height: 124px; padding: 0; }
 
-.start { padding: 16px 22px; font-size: 16px; }
+/* Two little paper tabs in the corners: the name and the bar of the next gift. */
+.tab { position: absolute; top: 0; left: 0; padding: 4px 10px; background: var(--bg); border-radius: 0 0 10px 0; font-size: 11px; }
+.tab.gifts { left: auto; right: 0; padding: 5px 8px 6px 10px; border-radius: 0 0 0 10px; }
+/* The gift needs its room. */
+.has-gift body { min-height: 440px; }
+.brand { font-size: 11px; letter-spacing: 0.08em; color: var(--muted); }
 
-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 0 -8px;
-}
+main { display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 16px; }
+.start { padding: 15px 22px; font-size: 16px; }
+.goals { flex-wrap: nowrap; }
+.goals .chip { flex: 1; padding: 10px 0; font-weight: 600; }
 
-.brand {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  opacity: 0.7;
-  padding-left: 8px;
-}
+/* During a session: only the compass and the minutes. */
+[data-state='focus'] header, [data-state='waiting'] header { padding: 12px 16px 0; }
+.time { font-size: 42px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 
-footer a { text-decoration: none; }
+/* The same round points as the screen, each with its name. */
+nav { display: flex; justify-content: center; gap: 8px; padding: 2px 12px 12px; }
+nav > :is(button, a) { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; background: transparent; color: var(--text); font-size: 12px; font-weight: 600; text-decoration: none; }
 
-.dev { align-self: center; font-size: 11px; opacity: 0.7; border: 1px dashed var(--line); }
-
-/* Small window: a bit softer so the clock always reads first. */
-.board-bg { opacity: 0.24; }
-
-/* Corner note: characters left until the next background opens. */
-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.unlock {
-  font-size: 11px;
-  color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 2px 8px;
-  background: var(--surface);
-}
-.opened { color: var(--accent); font-weight: 600; }
+/* The blocked sites, edited right here. */
+.sites { list-style: none; margin: 0; padding: 0; max-height: 124px; overflow-y: auto; }
+.sites li { display: flex; align-items: center; justify-content: space-between; min-height: 40px; overflow-wrap: anywhere; }
+.sites li + li { border-top: 1px solid var(--line); }
+.sites .dot { position: relative; flex: none; }
+#add-site { display: flex; gap: 8px; }
+#add-site input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; }
+#add-site .primary { padding: 10px 16px; font-size: 14px; }
+#site-note:empty { display: none; }

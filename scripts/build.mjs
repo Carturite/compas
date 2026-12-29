@@ -2,7 +2,7 @@
 // Only dependency: typescript.
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { join, extname, relative } from 'node:path';
+import { basename, join, extname, relative } from 'node:path';
 
 const STATIC = new Set(['.html', '.css', '.png', '.svg', '.json']);
 
@@ -19,7 +19,12 @@ function copyStatic(dir) {
   }
 }
 copyStatic('src');
-cpSync('public', 'dist', { recursive: true });
+// System files and editor backups never go into the package.
+const isJunk = (path) => basename(path) === '.DS_Store' || path.endsWith('~');
+cpSync('public', 'dist', { recursive: true, filter: (path) => !isJunk(path) });
+
+// The terms travel with the extension.
+for (const name of ['LICENSE', 'LICENCIA-ARTE.md']) cpSync(name, join('dist', name));
 
 // Firefox runs the same code; only the manifest differs.
 rmSync('dist-firefox', { recursive: true, force: true });
@@ -27,6 +32,7 @@ cpSync('dist', 'dist-firefox', { recursive: true });
 const manifest = JSON.parse(readFileSync('dist/manifest.json', 'utf8'));
 delete manifest.key; // Chrome's fixed ID; Firefox uses gecko.id instead
 delete manifest.minimum_chrome_version;
+manifest.permissions = manifest.permissions.filter((p) => p !== 'offscreen'); // Chrome only
 manifest.background = { scripts: [manifest.background.service_worker], type: 'module' };
 manifest.browser_specific_settings = {
   gecko: {

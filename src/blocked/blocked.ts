@@ -1,8 +1,9 @@
 import { send } from '../platform/messaging.js';
-import { mountScene } from '../shared/board.js';
+import { SCREEN } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
+import '../shared/palette.js';
 import { S } from '../shared/strings.js';
-import { bindActions, clockText, isTimed, leavingPanel, ring, startLoop, tickTimers } from '../shared/ui.js';
+import { bindActions, brand, compass, leavingPanel, leftLine, startLoop, tickTimers } from '../shared/ui.js';
 
 const app = document.getElementById('app')!;
 let snap: Snapshot | null = null;
@@ -21,33 +22,30 @@ function view(s: Snapshot): string {
     // Session is over: nothing to block. Go back to where the person came from.
     return `<section class="stack center fade"><p class="muted">${S.state[state.kind]}</p></section>`;
   }
-  const body = state.kind === 'focus' ? S.blocked.focusBody : S.blocked.waitingBody;
+  // A calmer place to be meanwhile. It opens in another tab: this one goes back by itself to its page at the end.
+  const screen = `<button class="solid" data-action="screen">${SCREEN}${S.screen.open}</button>`;
   const extra =
     state.kind === 'focus'
       ? leaving
         ? leavingPanel(s)
-        : `<button class="ghost" data-action="leave">${S.focus.leave}</button>`
-      : `<p class="small muted">${S.waiting.escape}</p><button class="ghost small" data-action="options">${S.settings}</button>`;
-  return `<section class="stack center fade">
-    <h1>${S.blocked.title}</h1>
-    <p class="muted">${body}</p>
-    <div class="timer">
-      ${isTimed(state) ? ring(state, 180) : ''}
-      <p class="clock" data-clock>${isTimed(state) ? clockText(state) : ''}</p>
+        : `<div class="ways">${screen}<button class="solid" data-action="leave">${S.focus.leave}</button></div>`
+      : `<p class="small muted">${S.waiting.escape}</p><div class="ways">${screen}<button class="solid" data-action="options">${S.settings}</button></div>`;
+  return `<section class="pause fade">
+    ${compass(state, 200)}
+    <div class="stack">
+      <div><h1>${S.blocked.title}</h1><p data-left>${leftLine(state)}</p></div>
+      ${extra}
     </div>
-    <p class="small muted">${S.blocked.remaining}</p>
-    ${extra}
   </section>`;
 }
 
 function render(): void {
   if (!snap) return;
-  mountScene(snap.data);
   const key = JSON.stringify([snap.data.state, snap.data.settings.strictMode, leaving]);
   if (key !== viewKey) {
     viewKey = key;
     document.body.dataset.state = snap.data.state.kind;
-    app.innerHTML = view(snap) + `<span class="brand">${S.appName}</span>`;
+    app.innerHTML = view(snap) + brand();
   } else {
     tickTimers(app, snap.data.state);
   }
