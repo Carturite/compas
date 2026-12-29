@@ -1,5 +1,5 @@
 import { DEV_PREFIX, firstFit, fits, normalizePieces, sceneAt, viewOf, withView } from './board.js';
-import { HISTORY_LIMIT, PROFILES } from './config.js';
+import { HISTORY_LIMIT, isProfile } from './config.js';
 import { saveSettings } from './machine.js';
 import { dayKey } from './time.js';
 import type { AppData, Outcome, Piece, Placement, ProfileId, SessionRecord, Settings } from './types.js';
@@ -122,7 +122,7 @@ export function merge(local: AppData, remote: Synced): AppData {
 // ---- Compact text form (browser sync allows ~100 KB total, 8 KB per item) ----
 
 const OUTCOME_CODE: Record<Outcome, string> = { completed: 'c', cancelled: 'x', postponed: 'p' };
-const PROFILE_CODE: Record<ProfileId, string> = { gentle: 'g', medium: 'm', deep: 'd' };
+const PROFILE_CODE: Record<ProfileId, string> = { gentle: 'g', medium: 'm', deep: 'd', own: 'o' };
 const invert = <K extends string>(o: Record<K, string>) =>
   Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k])) as Record<string, K | undefined>;
 const OUTCOME_OF = invert(OUTCOME_CODE);
@@ -242,7 +242,7 @@ export function decode(text: string): Synced | null {
 
   const settings: Partial<SyncedSettings> =
     typeof raw.s === 'object' && raw.s !== null ? { ...(raw.s as Partial<SyncedSettings>) } : {};
-  if (settings.profile && !(settings.profile in PROFILES)) delete settings.profile;
+  if (settings.profile && !isProfile(settings.profile)) delete settings.profile;
 
   return {
     settings: settings as SyncedSettings,

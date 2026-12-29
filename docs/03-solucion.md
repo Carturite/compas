@@ -19,7 +19,7 @@
 | `blocked/` | Pantalla que se ve al entrar a un sitio bloqueado. |
 | `screen/` | La pantalla: el fondo activo en grande, con la hora, la brújula y las figuras que se mueven, y la colección en su panel. |
 | `offscreen/` | Página oculta que hace sonar la música en Chrome. |
-| `options/` | Ajustes: tiempo diario, lista de sitios, modo estricto. |
+| `options/` | Ajustes: fondos, tiempo diario, tipo de sesión, lista de sitios, modo estricto. |
 | `platform/` | Adaptadores a APIs del navegador (storage, alarms, reglas). Permite testear `core/` y reutilizarlo en la etapa 2. |
 
 `core/` no conoce el navegador. Eso permite testearlo sin navegador y llevarlo a la app de escritorio.
@@ -50,10 +50,13 @@ Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siemp
 | Suave (por defecto) | 25 min | 5 min |
 | Medio | 50 min | 10 min |
 | Profundo | 90 min | 20 min (máximo de enfoque continuo) |
+| A tu medida | de 5 a 90 min | de 5 a 30 min; se propone cerca de un quinto del enfoque |
 
 En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cuanto más larga la sesión, con el recreo en la abertura.
 
-- El tiempo diario se reparte en sesiones del perfil elegido.
+- El tiempo diario se reparte en sesiones del perfil elegido. Se ofrecen 1, 2, 3 y 4 horas, igual que al empezar, u otro en minutos.
+- **A tu medida** (`own` en `core/config.ts`): con menos de 15 min, ajustes dice con amabilidad que es más para probar, sin
+  impedirlo. La sesión guarda sus minutos al empezar, así cambiar ajustes a la mitad no la altera. No recibe sugerencias.
 - **Ajuste gradual:** si la persona cancela seguido, se sugiere bajar de perfil;
   si completa varias seguidas sin problema, se sugiere subir. Siempre como sugerencia, nunca automático.
 
@@ -150,7 +153,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   demás que no está en la escena está en la colección, el panel que abre + (`#drawer`), así nada se pierde. Al abrirse, los
   controles de abajo se corren (`--side`). Un toque pone la pieza cerca del centro, sin tapar a otras (`roomFor`); también se
   arrastra, y soltar una pieza en el panel la devuelve.
-- **Rueda** (`screen/wheel.ts`): las filas de abajo, a ambos lados. Si no caben, giran en línea recta y se achican hacia el lado
+- **Rueda** (`shared/wheel.ts`): las filas de abajo, a ambos lados, y "Tus fondos" en ajustes. Si no caben, giran en línea recta y se achican hacia el lado
   por donde salen; nada se desvanece.
 - **Guardado:** no hay que confirmar. Cada cambio manda la disposición de esa escena al background (`saveBoard`), que la valida
   entera con `core/` (o no aplica nada); su respuesta es la que queda. Lo que llega mientras se mueve una pieza espera a que se suelte.

@@ -14,8 +14,14 @@
       <section class="card stack" id="pieces-card">
         <span id="pieces-title" class="label"></span>
         <p id="pieces-summary" class="small muted"></p>
-        <span id="scene-pick-label" class="small muted"></span>
-        <div id="scene-pick" class="choices" role="radiogroup" aria-labelledby="scene-pick-label"></div>
+        <div id="carousel">
+          <div id="scene-pick" role="radiogroup"></div>
+        </div>
+        <div class="inline" id="turn">
+          <button type="button" class="dot big" id="previous"></button>
+          <p id="scene-pick-hint" class="small muted"></p>
+          <button type="button" class="dot big" id="following"></button>
+        </div>
         <div class="inline wrap">
           <a class="chip" id="edit-board" href="../screen/screen.html" target="_blank"></a>
           <a class="chip" id="open-collection" href="../screen/screen.html#coleccion" target="_blank"></a>
@@ -23,13 +29,19 @@
       </section>
       <form id="form" class="stack" novalidate>
         <section class="card stack">
-          <label for="daily" id="daily-label"></label>
-          <div class="inline"><input id="daily" type="number" min="0" max="960" step="5" /> <span id="minutes" class="muted"></span></div>
+          <span id="daily-label" class="label"></span>
+          <div id="goals" class="goals" role="radiogroup" aria-labelledby="daily-label"></div>
+          <div class="inline" id="daily-row" hidden><input id="daily" type="number" min="5" max="960" step="5" /> <span id="minutes" class="muted"></span></div>
         </section>
 
         <section class="card stack">
           <span id="profile-label" class="label"></span>
           <div id="profiles" class="choices" role="radiogroup" aria-labelledby="profile-label"></div>
+          <div id="own" class="stack" hidden>
+            <div class="inline"><label for="own-focus" id="own-focus-label"></label><input id="own-focus" type="range" step="5" /><output id="own-focus-value" for="own-focus"></output></div>
+            <div class="inline"><label for="own-break" id="own-break-label"></label><input id="own-break" type="range" step="5" /><output id="own-break-value" for="own-break"></output></div>
+            <p id="own-note" class="small muted" role="status"></p>
+          </div>
         </section>
 
         <section class="card stack">

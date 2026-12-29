@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createInitialData } from '../src/core/config.js';
+import { breakFor, createInitialData, OWN, sessionOf } from '../src/core/config.js';
 import {
   advance,
   cancel,
@@ -96,6 +96,25 @@ test('settings are sanitized', () => {
   assert.equal(d.settings.dailyMinutes, 0);
   assert.equal(d.settings.strictWaitMinutes, 120);
   assert.equal(d.settings.profile, 'gentle');
+});
+
+test('a session of your own has kind limits, its own break, and does not change halfway', () => {
+  const own = (ownFocus: number, ownBreak: number) => saveSettings(fresh(), { profile: 'own', ownFocus, ownBreak });
+  assert.deepEqual(sessionOf(own(1, 1).settings), { id: 'own', focusMinutes: OWN.focus.min, breakMinutes: OWN.rest.min });
+  assert.deepEqual(sessionOf(own(500, 500).settings), { id: 'own', focusMinutes: OWN.focus.max, breakMinutes: OWN.rest.max });
+  assert.deepEqual([5, 25, 50, 90].map(breakFor), [5, 5, 10, 20], 'like the profiles');
+  let d = start(own(40, 15), T0);
+  d = saveSettings(d, { ownFocus: 10, ownBreak: 5 });
+  assert.equal(advance(d, T0 + 39 * MINUTE).state.kind, 'focus');
+  d = advance(d, T0 + 40 * MINUTE);
+  assert.deepEqual(d.state, { kind: 'break', startedAt: T0 + 40 * MINUTE, endsAt: T0 + 55 * MINUTE });
+  assert.equal(d.history.at(-1)?.focusedMinutes, 40);
+  const back = decode(encode(toSynced(d)))!;
+  assert.deepEqual([back.settings.profile, back.settings.ownFocus, back.history.at(-1)?.profile], ['own', 10, 'own']);
+  assert.equal(suggestProfile([1, 2, 3, 4].map(() => rec('completed', 'own')), 'own'), null);
+  // One that was running since a version from before does not say its minutes.
+  const old = { ...fresh(), state: { kind: 'focus', startedAt: T0, endsAt: T0 + 50 * MINUTE, profile: 'medium' } as const };
+  assert.equal(advance(old, T0 + 50 * MINUTE).history.at(-1)?.focusedMinutes, 50);
 });
 
 test('today progress sums focused minutes of the day', () => {

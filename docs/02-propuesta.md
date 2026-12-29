@@ -50,7 +50,7 @@ colección. El + abre la colección en un panel a la derecha, separada en Jardí
 ese fondo. Abajo solo queda lo que la persona ya sacó y guardó, como un portapapeles. Todo queda guardado solo.
 
 **Un solo fondo activo.** Los fondos son una lista: primero los de dos colores, que vienen con Compaz, y después las escenas,
-que se van abriendo. Se elige por su imagen en ajustes (los cerrados dicen con cuántos personajes se abren) o por su ícono en
+que se van abriendo. Se elige por su imagen en ajustes, en el carrusel "Tus fondos", y queda al guardar (los cerrados dicen con cuántos personajes se abren) o por su ícono en
 la pantalla, y es el mismo en el popup y en la pantalla. Con un fondo de dos colores activo, los personajes
 siguen llegando a la última escena elegida.
 

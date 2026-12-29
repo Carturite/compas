@@ -82,12 +82,20 @@ export const S = {
     gentle: { name: 'Suave', detail: '25 min y 5 de recreo', adjective: 'suaves' },
     medium: { name: 'Media', detail: '50 min y 10 de recreo', adjective: 'medias' },
     deep: { name: 'Profunda', detail: '90 min y 20 de recreo', adjective: 'profundas' },
+    own: { name: 'A tu medida', detail: 'Tú eliges los minutos', adjective: 'a tu medida' },
   } satisfies Record<ProfileId, { name: string; detail: string; adjective: string }>,
 
   options: {
     title: 'Ajustes',
     daily: 'Tiempo para hoy y los próximos días',
     minutes: 'minutos',
+    hours: (h: number) => `${h} h`,
+    otherTime: 'Otro',
+    otherLabel: 'Otro tiempo, en minutos',
+    focus: 'Enfoque',
+    rest: 'Recreo',
+    min: (n: number) => `${n} min`,
+    shortSession: 'Así de corta sirve para probar o para empezar de a poco. Para entrar en lo tuyo, 25 minutos suelen ayudar más.',
     profile: 'Tipo de sesión',
     sites: 'Sitios que se bloquean',
     sitesNav: 'Bloqueo',
@@ -206,7 +214,7 @@ export const S = {
   },
 
   pieces: {
-    title: 'Tus escenas',
+    title: 'Tus fondos',
     /** How many different characters of all casts you have. */
     summary: (have: number, total: number, inTray: number) =>
       `Tienes ${have} de ${total} piezas${inTray > 0 ? ` · ${inTray} por poner en esta escena` : ''}.`,
@@ -215,6 +223,9 @@ export const S = {
     nextShort: (left: number) => `Fondo nuevo en ${left}`,
     opened: (scene: string) => `¡Se abrió un fondo nuevo: ${scene}! Elígelo en ajustes.`,
     background: 'Fondo activo',
+    pickHint: 'El que dejes elegido queda al guardar.',
+    previous: 'Fondo anterior',
+    following: 'Fondo siguiente',
     opensWith: (n: number) => `Se abre con ${n}`,
     none: 'Cada sesión completa te regala una pieza de cualquiera de las escenas.',
     edit: 'Acomodar pantalla',

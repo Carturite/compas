@@ -22,7 +22,7 @@ Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están 
 > Eliges cuánto tiempo quieres dedicar hoy y empiezas con un clic. Mientras dura la sesión, los sitios que te distraen quedan en pausa. Al terminar, tienes tu recreo y una pieza nueva para tu colección.
 >
 > CÓMO FUNCIONA
-> • Un clic para empezar: sesiones de 25, 50 o 90 minutos, siempre con su recreo.
+> • Un clic para empezar: sesiones de 25, 50 o 90 minutos, o a tu medida, siempre con su recreo.
 > • Los sitios que tú elijas se cambian por una pantalla tranquila con el tiempo que falta.
 > • Al terminar la sesión se liberan solos y vuelves a donde ibas.
 >

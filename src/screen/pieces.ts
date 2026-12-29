@@ -14,7 +14,7 @@ import { projection } from '../shared/scene.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import * as tracks from './tracks.js';
-import { wheelOf } from './wheel.js';
+import { wheelOf } from '../shared/wheel.js';
 
 /**
  * The pieces of a scene, moved right on the screen like the figures of the designs, but from cell to cell. The chosen

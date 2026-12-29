@@ -18,8 +18,7 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, monospace; 
 .inline label { font-weight: 400; }
 
 /* Things to choose by looking: a session by its size, a background by its picture. */
-#scene-pick { grid-template-columns: repeat(4, 1fr); }
-.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .choice {
   position: relative;
   display: flex;
@@ -40,7 +39,21 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, monospace; 
 .choice:has(input:disabled) { cursor: default; }
 .arc { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
 .arc .rest { fill: var(--accent); opacity: 0.45; stroke: none; }
-.scene { padding: 6px 6px 10px; }
+/* The backgrounds turn sideways, with the chosen one in the middle. The card under the pointer comes forward. */
+#carousel { margin: 0 -14px; }
+#turn { justify-content: center; margin-top: -8px; }
+#scene-pick { --card: 190px; gap: 0; padding: 14px calc(50% - var(--card) / 2) 12px; margin: -10px 0 0; overscroll-behavior: contain auto; }
+.scene { width: var(--card); padding: 6px 6px 10px; background: var(--surface); }
+.scene :is(img, .poster) { transition: transform 200ms var(--ease); }
+@media (hover: hover) {
+  .scene:hover input:enabled ~ :is(img, .poster) { transform: translateY(-5px) scale(1.05); }
+}
+.goals { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.goal { padding: 12px 4px; }
+#own .inline label { width: 62px; }
+#own output { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+#own[hidden], #daily-row[hidden], #own-note:empty { display: none; }
+#own-arc { display: block; height: 68px; }
 .scene :is(img, .poster) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 9px; display: block; }
 .scene input:disabled ~ img { filter: grayscale(1); opacity: 0.35; }
 
@@ -61,7 +74,8 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, monospace; 
 #wait-row[hidden], #music-row[hidden] { display: none; }
 input[type='range'] { flex: 1; accent-color: var(--accent); }
 
-.actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+/* Always at hand: what is chosen above stays when it is saved. */
+.actions { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin: 0 -8px; padding: 12px 8px; background: var(--paper); }
 
 #pieces-card { margin-bottom: 12px; }
 .inline.wrap { flex-wrap: wrap; }
@@ -71,4 +85,4 @@ input[type='range'] { flex: 1; accent-color: var(--accent); }
 .card { border-color: transparent; }
 
 #pieces-summary .block { display: block; }
-@media (max-width: 480px) { #scene-pick { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 480px) { .choices { grid-template-columns: repeat(2, 1fr); } #scene-pick { --card: 160px; } }

@@ -1,7 +1,7 @@
 import type { PaletteId, Tone } from './palette.js';
 import type { CastId } from './scenes.js';
 
-export type ProfileId = 'gentle' | 'medium' | 'deep';
+export type ProfileId = 'gentle' | 'medium' | 'deep' | 'own';
 
 export interface Profile {
   id: ProfileId;
@@ -13,6 +13,9 @@ export interface Settings {
   /** Minutes the person wants to dedicate per day. 0 = not configured yet. */
   dailyMinutes: number;
   profile: ProfileId;
+  /** The session a person made for themselves, used while the profile is `own`. */
+  ownFocus: number;
+  ownBreak: number;
   blockedSites: string[];
   strictMode: boolean;
   strictWaitMinutes: number;
@@ -36,7 +39,8 @@ export interface Settings {
 
 export type State =
   | { kind: 'idle'; remindAt?: number }
-  | { kind: 'focus'; startedAt: number; endsAt: number; profile: ProfileId }
+  /** `focus` and `rest`: the minutes it started with, so changing settings in the middle never changes it. */
+  | { kind: 'focus'; startedAt: number; endsAt: number; profile: ProfileId; focus?: number; rest?: number }
   | { kind: 'break'; startedAt: number; endsAt: number }
   | { kind: 'waiting'; startedAt: number; endsAt: number };
 

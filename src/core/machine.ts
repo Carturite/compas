@@ -3,7 +3,7 @@ import { isBackground } from './backgrounds.js';
 import { isTrack } from './music.js';
 import { isPalette } from './palette.js';
 import { sceneIndex } from './scenes.js';
-import { DEFAULT_SETTINGS, HISTORY_LIMIT, PROFILES, PROFILE_ORDER } from './config.js';
+import { DEFAULT_SETTINGS, HISTORY_LIMIT, isProfile, OWN, PROFILE_ORDER, sessionOf } from './config.js';
 import { dayKey, MINUTE } from './time.js';
 import type { AppData, Outcome, ProfileId, SessionRecord, Settings, State } from './types.js';
 
@@ -25,14 +25,16 @@ function record(
 
 export function start(data: AppData, now: number): AppData {
   if (data.state.kind !== 'idle') return data;
-  const profile = PROFILES[data.settings.profile];
+  const { id, focusMinutes: focus, breakMinutes: rest } = sessionOf(data.settings);
   return {
     ...data,
     state: {
       kind: 'focus',
       startedAt: now,
-      endsAt: now + profile.focusMinutes * MINUTE,
-      profile: profile.id,
+      endsAt: now + focus * MINUTE,
+      profile: id,
+      focus,
+      rest,
     },
   };
 }
@@ -93,8 +95,10 @@ function step(data: AppData, now: number): AppData {
   switch (state.kind) {
     case 'focus': {
       if (now < state.endsAt) return data;
-      const profile = PROFILES[state.profile];
-      const history = record(data, state.endsAt, 'completed', state.profile, profile.focusMinutes);
+      // One that started in a version from before does not carry its minutes.
+      const known = sessionOf({ ...data.settings, profile: state.profile });
+      const { focus = known.focusMinutes, rest = known.breakMinutes } = state;
+      const history = record(data, state.endsAt, 'completed', state.profile, focus);
       return {
         ...data,
         history,
@@ -102,7 +106,7 @@ function step(data: AppData, now: number): AppData {
         state: {
           kind: 'break',
           startedAt: state.endsAt,
-          endsAt: state.endsAt + profile.breakMinutes * MINUTE,
+          endsAt: state.endsAt + rest * MINUTE,
         },
       };
     }
@@ -126,7 +130,9 @@ export function saveSettings(data: AppData, patch: Partial<Settings>): AppData {
   }
   const settings: Settings = {
     dailyMinutes: clamp(Math.round(merged.dailyMinutes), 0, 16 * 60),
-    profile: merged.profile in PROFILES ? merged.profile : 'gentle',
+    profile: isProfile(merged.profile) ? merged.profile : 'gentle',
+    ownFocus: clamp(Math.round(merged.ownFocus), OWN.focus.min, OWN.focus.max),
+    ownBreak: clamp(Math.round(merged.ownBreak), OWN.rest.min, OWN.rest.max),
     blockedSites: [...new Set(merged.blockedSites)],
     strictMode: Boolean(merged.strictMode),
     strictWaitMinutes: clamp(Math.round(merged.strictWaitMinutes), 1, 120),
@@ -157,9 +163,10 @@ export type Suggestion = { direction: 'lower' | 'higher'; profile: ProfileId } |
 
 /**
  * Gentle adjustment: suggest (never force) a shorter profile after repeated cancels,
- * or a longer one after a run of completed sessions.
+ * or a longer one after a run of completed sessions. A session of one's own is already a choice: nothing to suggest.
  */
 export function suggestProfile(history: SessionRecord[], current: ProfileId): Suggestion {
+  if (current === 'own') return null;
   const decided = history.filter((r) => r.outcome !== 'postponed');
   const idx = PROFILE_ORDER.indexOf(current);
   const last3 = decided.slice(-3);

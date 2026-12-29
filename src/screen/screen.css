@@ -15,21 +15,6 @@ body { --side: 0px; }
 #hand { right: calc(14px + var(--side)); }
 .side > .dot { flex: none; }
 
-/* A row, or a wheel to turn when they do not fit (wheel.ts). Room above for what rises. */
-.wheel {
-  position: relative;
-  display: flex;
-  gap: 4px;
-  min-width: 0;
-  margin-top: -14px;
-  padding-top: 14px;
-  overflow: auto hidden;
-  overscroll-behavior: contain;
-  touch-action: pan-x;
-  scrollbar-width: none;
-  scroll-padding: 0 60px;
-}
-.wheel > * { flex: none; }
 .wheel .dot { touch-action: pan-x; }
 .wheel:empty, .wheel[hidden], #more[hidden] { display: none; }
 .side .dot { position: relative; width: 44px; height: 44px; }

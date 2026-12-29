@@ -1,23 +1,27 @@
-import { PROFILE_ORDER, PROFILES } from '../core/config.js';
+import { breakFor, GOALS, OWN, PROFILE_ORDER, PROFILES } from '../core/config.js';
 import { nextUnlock, PIECE_KINDS, viewOf } from '../core/board.js';
 import { openBackgrounds } from '../core/backgrounds.js';
 import { DESIGNS } from '../core/poster.js';
 import { SCENES } from '../core/scenes.js';
 import { isDevBuild } from '../platform/env.js';
 import { parseSiteList } from '../core/sites.js';
-import type { ProfileId } from '../core/types.js';
+import type { ProfileId, Settings } from '../core/types.js';
 import { originsFor } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
 import { backgroundToShow, designSvg } from '../shared/board.js';
 import '../shared/palette.js';
-import { CLOCK, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC } from '../shared/icons.js';
+import { CLOCK, LEFT, LOCK, NOTE, PAUSE, RIGHT, RING, SCREEN, SYNC } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
+import { wheelOf } from '../shared/wheel.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const form = $<HTMLFormElement>('form');
 const daily = $<HTMLInputElement>('daily');
+const ownFocus = $<HTMLInputElement>('own-focus');
+const ownBreak = $<HTMLInputElement>('own-break');
+const pick = $('scene-pick');
 const sites = $<HTMLTextAreaElement>('sites');
 const strict = $<HTMLInputElement>('strict');
 const wait = $<HTMLInputElement>('wait');
@@ -29,9 +33,8 @@ const musicRow = $<HTMLDivElement>('music-row');
 const status = $<HTMLSpanElement>('status');
 
 /** A session as an open ring, bigger the longer it is, with its break waiting in the opening. */
-function sessionArc(id: ProfileId): string {
-  const { focusMinutes, breakMinutes } = PROFILES[id];
-  const r = 26 * Math.sqrt(focusMinutes / PROFILES.deep.focusMinutes);
+function sessionArc(focusMinutes: number, breakMinutes: number): string {
+  const r = Math.max(10, 26 * Math.sqrt(focusMinutes / PROFILES.deep.focusMinutes));
   const at = r * Math.SQRT1_2;
   return `<svg class="arc" width="68" height="68" viewBox="-34 -34 68 68" aria-hidden="true">
     <circle r="${r.toFixed(1)}" pathLength="360" stroke-dasharray="284 76" transform="rotate(-7)"></circle>
@@ -39,10 +42,14 @@ function sessionArc(id: ProfileId): string {
   </svg>`;
 }
 
-/** Every background as a small picture, first the designs that come with Compaz; the closed scenes say when they open. */
+const turnBackgrounds = wheelOf(pick, { zone: 110, least: 0.4, inPage: true });
 let drawnScenes = '';
-function showBackgrounds(open: readonly string[], shown: string): void {
-  const pick = $('scene-pick');
+/** The background chosen here and not saved yet. */
+let picked: string | null = null;
+
+/** Every background as a small picture, first the designs that come with Compaz; the closed scenes say when they open. */
+function showBackgrounds(open: readonly string[], active: string): void {
+  if (picked === active || (picked && !open.includes(picked))) picked = null;
   if (drawnScenes !== open.join()) {
     drawnScenes = open.join();
     const designs = DESIGNS.map(
@@ -56,8 +63,73 @@ function showBackgrounds(open: readonly string[], shown: string): void {
     });
     pick.innerHTML = [...designs, ...scenes].join('');
   }
-  pick.querySelector<HTMLInputElement>(`input[value="${shown}"]`)!.checked = true;
+  const input = pick.querySelector<HTMLInputElement>(`input[value="${picked ?? active}"]`)!;
+  if (input.checked) return;
+  input.checked = true;
+  toMiddle(input, 'instant');
 }
+
+/** The chosen one goes to the middle; its neighbours wait, smaller, at each side. */
+function toMiddle(input: HTMLInputElement, behavior: ScrollBehavior): void {
+  const card = input.parentElement!;
+  pick.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - pick.clientWidth / 2, behavior });
+  turnBackgrounds();
+}
+
+function choose(input: HTMLInputElement): void {
+  input.checked = true;
+  picked = input.value;
+  toMiddle(input, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
+}
+
+/** The next open one in that direction, coming back to the start after the last. */
+function step(way: 1 | -1): void {
+  const open = [...pick.querySelectorAll<HTMLInputElement>('input:enabled')];
+  const at = open.findIndex((i) => i.checked);
+  const next = open[(at + way + open.length) % open.length];
+  if (next) choose(next);
+}
+$('previous').addEventListener('click', () => step(-1));
+$('following').addEventListener('click', () => step(1));
+pick.addEventListener('change', (event) => choose(event.target as HTMLInputElement));
+
+// ---- The time of the day, and a session of one's own ----
+
+const checked = (name: string) => document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value;
+
+/** Shows the fields of "other" and of one's own session only while they are chosen. */
+function showOwn(): void {
+  $('daily-row').hidden = checked('goal') !== 'other';
+  $('own').hidden = checked('profile') !== 'own';
+  const [focus, rest] = [Number(ownFocus.value), Number(ownBreak.value)];
+  $('own-focus-value').textContent = S.options.min(focus);
+  $('own-break-value').textContent = S.options.min(rest);
+  $('own-note').textContent = focus < OWN.short ? S.options.shortSession : '';
+  $('own-arc').innerHTML = sessionArc(focus, rest);
+}
+
+/** What the person wants for the day; what cannot be read leaves it as it was. */
+function dailyMinutes(before: number): number {
+  const goal = checked('goal');
+  const minutes = Number(goal === 'other' ? daily.value : goal);
+  return minutes > 0 ? minutes : before;
+}
+
+$('goals').addEventListener('change', () => {
+  showOwn();
+  if (checked('goal') === 'other') daily.focus();
+});
+$('profiles').addEventListener('change', showOwn);
+// The break follows the session, in proportion, until it is chosen too.
+let restChosen = false;
+ownFocus.addEventListener('input', () => {
+  if (!restChosen) ownBreak.value = String(breakFor(Number(ownFocus.value)));
+  showOwn();
+});
+ownBreak.addEventListener('input', () => {
+  restChosen = true;
+  showOwn();
+});
 
 /** The pieces card: refreshed on every change, without touching the form. */
 function showPieces(snap: Snapshot): void {
@@ -97,19 +169,44 @@ function setText(): void {
   $('music-hint').textContent = S.music.hint;
   $('volume-label').textContent = S.music.volume;
   $('save').textContent = o.save;
-  $('scene-pick-label').textContent = S.pieces.background;
+  pick.setAttribute('aria-label', S.pieces.background);
+  $('scene-pick-hint').textContent = S.pieces.pickHint;
+  for (const [id, art, text] of [['previous', LEFT, S.pieces.previous], ['following', RIGHT, S.pieces.following]] as const) {
+    $(id).innerHTML = art;
+    $(id).title = text;
+    $(id).setAttribute('aria-label', text);
+  }
+  $('goals').innerHTML = [...GOALS.map((g) => [String(g), o.hours(g / 60)]), ['other', o.otherTime]]
+    .map(([value, text]) => `<label class="choice goal"><input type="radio" name="goal" value="${value}" /><strong>${text}</strong></label>`)
+    .join('');
+  daily.setAttribute('aria-label', o.otherLabel);
+  $('own-focus-label').textContent = o.focus;
+  $('own-break-label').textContent = o.rest;
+  [ownFocus.min, ownFocus.max] = [String(OWN.focus.min), String(OWN.focus.max)];
+  [ownBreak.min, ownBreak.max] = [String(OWN.rest.min), String(OWN.rest.max)];
   head('pieces-title', SCREEN, S.pieces.title);
   $('edit-board').textContent = S.pieces.edit;
   $('open-collection').textContent = S.collection.title;
-  $('profiles').innerHTML = PROFILE_ORDER.map(
-    (id) => `<label class="choice"><input type="radio" name="profile" value="${id}" />
-      ${sessionArc(id)}<span><strong>${S.profiles[id].name}</strong><br><span class="small muted">${S.profiles[id].detail}</span></span></label>`,
-  ).join('');
+  $('profiles').innerHTML = [...PROFILE_ORDER, 'own' as const].map((id) => {
+    const art = id === 'own' ? '<span id="own-arc"></span>' : sessionArc(PROFILES[id].focusMinutes, PROFILES[id].breakMinutes);
+    return `<label class="choice"><input type="radio" name="profile" value="${id}" />
+      ${art}<span><strong>${S.profiles[id].name}</strong><br><span class="small muted">${S.profiles[id].detail}</span></span></label>`;
+  }).join('');
 }
+
+/** What is stored now. */
+let current: Settings | null = null;
 
 function fill(snap: Snapshot): void {
   const s = snap.data.settings;
-  daily.value = String(s.dailyMinutes);
+  current = s;
+  const goal = GOALS.includes(s.dailyMinutes) ? String(s.dailyMinutes) : 'other';
+  // Nothing chosen yet: nothing is marked.
+  if (s.dailyMinutes) form.querySelector<HTMLInputElement>(`input[name="goal"][value="${goal}"]`)!.checked = true;
+  daily.value = s.dailyMinutes ? String(s.dailyMinutes) : '';
+  ownFocus.value = String(s.ownFocus);
+  ownBreak.value = String(s.ownBreak);
+  restChosen = s.ownBreak !== breakFor(s.ownFocus);
   sites.value = s.blockedSites.join('\n');
   strict.checked = s.strictMode;
   wait.value = String(s.strictWaitMinutes);
@@ -119,6 +216,7 @@ function fill(snap: Snapshot): void {
   volume.value = String(s.musicVolume);
   musicRow.hidden = !s.musicOn;
   form.querySelector<HTMLInputElement>(`input[name="profile"][value="${s.profile}"]`)!.checked = true;
+  showOwn();
 }
 
 strict.addEventListener('change', async () => {
@@ -151,13 +249,15 @@ form.addEventListener('submit', async (event) => {
   } catch {
     granted = false;
   }
-  const profile = (form.querySelector<HTMLInputElement>('input[name="profile"]:checked')?.value ??
-    'gentle') as ProfileId;
+  const profile = (checked('profile') ?? 'gentle') as ProfileId;
   const snap = await send({
     type: 'saveSettings',
     settings: {
-      dailyMinutes: Number(daily.value),
+      dailyMinutes: dailyMinutes(current?.dailyMinutes ?? 0),
       profile,
+      ownFocus: Number(ownFocus.value),
+      ownBreak: Number(ownBreak.value),
+      ...(picked && { background: picked }),
       blockedSites: list,
       strictMode: strict.checked,
       strictWaitMinutes: Number(wait.value),
@@ -170,8 +270,9 @@ form.addEventListener('submit', async (event) => {
   setTimeout(() => (status.textContent = ''), 3000);
 });
 
-$('scene-pick').addEventListener('change', async (event) => {
-  showPieces(await send({ type: 'saveSettings', settings: { background: (event.target as HTMLInputElement).value } }));
+// Arranging the screen is about the one in the middle: it is saved on the way there.
+$('edit-board').addEventListener('click', () => {
+  if (picked) void send({ type: 'saveSettings', settings: { background: picked } });
 });
 
 // Another page (popup, background) changed something: keep the card in sync.

@@ -1,4 +1,4 @@
-import { PROFILES } from '../core/config.js';
+import { sessionOf } from '../core/config.js';
 import { minutesLeft, needleAngle } from '../core/time.js';
 import type { PaletteId, Tone } from '../core/palette.js';
 import type { State } from '../core/types.js';
@@ -72,7 +72,7 @@ export function musicToggle(on: boolean): string {
 }
 
 export function focusMinutes(snap: Snapshot): number {
-  return PROFILES[snap.data.settings.profile].focusMinutes;
+  return sessionOf(snap.data.settings).focusMinutes;
 }
 
 /**

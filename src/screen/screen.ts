@@ -23,7 +23,7 @@ import { S } from '../shared/strings.js';
 import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
 import * as stage from './pieces.js';
 import * as tracks from './tracks.js';
-import { wheelOf } from './wheel.js';
+import { wheelOf } from '../shared/wheel.js';
 
 /**
  * The full screen: the background in use, with the clock and the compass wherever each person puts them. Over a scene

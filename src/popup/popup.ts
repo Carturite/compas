@@ -1,3 +1,4 @@
+import { GOALS } from '../core/config.js';
 import { send } from '../platform/messaging.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
@@ -32,7 +33,6 @@ let sitesOpen = false;
 let siteNote = '';
 let viewKey = '';
 
-const GOALS = [60, 120, 180, 240];
 
 /** Focusing or waiting: two colours and the compass. The rest of the time: your scene and its characters. */
 const isTwoTone = (s: Snapshot) => s.data.state.kind === 'focus' || s.data.state.kind === 'waiting';
