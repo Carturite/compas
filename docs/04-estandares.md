@@ -66,6 +66,7 @@ compaz/
   (`--ink`) para la sesión; en modo oscuro esos dos cambian de lugar. Ninguna página inventa un color propio.
 - **Botones** de esquinas suaves (`--radius`): `primary` para la acción principal, `solid` para la salida (nunca solo texto),
   `chip` para elegir y `ghost` para lo secundario.
+- **Todo ícono que se toca reacciona:** se levanta un poco al pasar el mouse o llegar con el teclado. Se mueve el dibujo, no su área.
 - **Íconos** en `shared/icons.ts`, todos del mismo trazo. Nada de emojis ni símbolos de texto como ícono.
 
 ## Privacidad

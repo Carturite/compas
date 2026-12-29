@@ -64,6 +64,8 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 #panel:empty { display: none; }
 #row { display: flex; align-items: center; gap: 6px; transition: opacity 200ms var(--ease); }
 .pill { background: #fff; color: #17346f; padding: 10px 20px; font-weight: 600; white-space: nowrap; }
+#main { display: inline-block; transition: transform 150ms var(--ease); }
+@media (hover: hover) { #main:hover .pill { transform: translateY(-3px); } #main .pill:active { transform: scale(0.97); } }
 .pill:focus-visible { outline-color: #17346f; }
 #sound, #full { position: relative; width: 44px; height: 44px; background: transparent; }
 #sound::before, #full::before { inset: 3px; }

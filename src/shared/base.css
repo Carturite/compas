@@ -148,6 +148,13 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
 .dot svg { position: relative; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dot:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .dot[hidden] { display: none; }
+/* It rises to meet the pointer. Only the drawing moves, never the touch area, so it does not slip away from it. */
+.dot::before, .dot > svg { transition: transform 150ms var(--ease), background 150ms var(--ease); }
+@media (hover: hover) {
+  .dot:hover::before, .dot:hover > svg { transform: translateY(-4px) scale(1.12); }
+}
+.dot:focus-visible::before, .dot:focus-visible > svg { transform: translateY(-4px) scale(1.12); }
+.dot:active::before, .dot:active > svg { transform: scale(0.96); }
 
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }

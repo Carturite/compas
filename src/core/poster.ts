@@ -155,8 +155,13 @@ export function homeOf(design: string): Item[] {
         clock(-120),
         ...compass(390, -40, 0.35, 5),
       ];
-    case 'circulos': // The compass is already a circle: one more is enough.
-      return [item('circulo1', 'circulo1', 'disc', 60, 270, 0, 2.2), clock(-120), ...compass(390, -40, 0.35, 5)];
+    case 'circulos': // A big one below and a small one above, each touching the compass, which is a circle too.
+      return [
+        item('circulo1', 'circulo1', 'disc', 60, 270, 0, 2.2),
+        item('circulo2', 'circulo2', 'disc', 140, -300, 0, 1.05),
+        clock(-120),
+        ...compass(390, -40, 0.35, 5),
+      ];
     case 'arcos': // The compass between a big group and a small one.
       return [...arcs(1, 660, 450, 2.6), ...arcs(2, -20, -350, 1.5), clock(80), ...compass(230, 20, 0.35, 5)];
     case 'rayos': // One opens downwards and the other upwards, without touching.
