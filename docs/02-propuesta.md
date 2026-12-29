@@ -106,7 +106,8 @@ con un relojito visible. La espera es configurable y el modo se apaga con un swi
 
 - Cuentas propias, servidores, estadísticas sociales. (La sincronización entre equipos usa la del navegador, gratis y sin servidores nuestros.)
 - Bloqueo a nivel de sistema operativo (llega con la etapa 2).
-- Gamificación con rachas, puntos o rankings. El tablero es una colección que solo crece: sin metas, sin comparación, sin pérdidas.
+- Rachas, rankings, comparaciones o castigos. Compaz puede regalar cosas (una barra que se llena, figuritas, medallas fáciles;
+  ver `07-plan.md`), pero nada baja, nada se pierde y nadie tiene que completarlo.
 - Monetización distinta de las donaciones.
 
 ## Cómo sabremos que funciona
