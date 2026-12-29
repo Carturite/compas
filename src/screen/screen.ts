@@ -21,7 +21,7 @@ import { onCollection, showProgress } from '../shared/gift.js';
 import { colour, onPalette } from '../shared/palette.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
+import { bindActions, goText, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
 import { medalNote, medalsTold, medalWords } from '../shared/medal.js';
 import * as medals from './medals.js';
 import * as stage from './pieces.js';
@@ -548,7 +548,7 @@ function sessionView(s: Snapshot): [string, string] {
   const { state } = s.data;
   switch (state.kind) {
     case 'idle':
-      return ['', pill('start', S.idle.start(focusMinutes(s)))];
+      return ['', pill('start', goText(s))];
     case 'focus':
       return leaving ? [leavingPanel(s), ''] : ['', pill('leave', S.focus.leave)];
     case 'waiting':
@@ -571,7 +571,7 @@ function sessionView(s: Snapshot): [string, string] {
 function session(): void {
   if (!snap || document.hidden) return;
   const { state } = snap.data;
-  const key = [state.kind, isTimed(state) ? state.startedAt : 0, leaving, greeted, focusMinutes(snap), Object.keys(snap.data.medals).length].join();
+  const key = [state.kind, isTimed(state) ? state.startedAt : 0, leaving, greeted, goText(snap), Object.keys(snap.data.medals).length].join();
   if (key === sessionKey) return;
   sessionKey = key;
   const box = $('session');

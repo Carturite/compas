@@ -41,8 +41,11 @@ export interface Settings {
 
 export type State =
   | { kind: 'idle'; remindAt?: number }
-  /** `focus` and `rest`: the minutes it started with, so changing settings in the middle never changes it. */
-  | { kind: 'focus'; startedAt: number; endsAt: number; profile: ProfileId; focus?: number; rest?: number }
+  /**
+   * `focus` and `rest`: the minutes it started with, so changing settings in the middle never changes it.
+   * `done`: how many of them were already spent and counted before, when it goes on with one that was left.
+   */
+  | { kind: 'focus'; startedAt: number; endsAt: number; profile: ProfileId; focus?: number; rest?: number; done?: number }
   | { kind: 'break'; startedAt: number; endsAt: number }
   | { kind: 'waiting'; startedAt: number; endsAt: number };
 
@@ -100,10 +103,21 @@ export interface Placed {
   placed: Placement | null;
 }
 
+/** A session that was left halfway: it can go on from there during the same day. Its minutes already count. */
+export interface Pending {
+  day: string;
+  profile: ProfileId;
+  focus: number;
+  rest: number;
+  done: number;
+}
+
 export interface AppData {
   version: 1;
   settings: Settings;
   state: State;
+  /** On this device only, like the session itself. */
+  pending?: Pending;
   history: SessionRecord[];
   pieces: Piece[];
   progress: Progress;
@@ -138,7 +152,8 @@ export interface Stamps {
 
 /** Versioned message protocol shared by extension pages, background and (stage 2) native host. */
 export type Command =
-  | { type: 'start' }
+  /** `fresh`: a whole one, even if another was left halfway. */
+  | { type: 'start'; fresh?: boolean }
   | { type: 'cancel' }
   | { type: 'postpone'; minutes: number }
   | { type: 'endBreak' }

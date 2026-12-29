@@ -2,6 +2,7 @@ import { normalizePieces, piecesFromHistory } from '../core/board.js';
 import { normalizeProgress, progressFrom } from '../core/gifts.js';
 import { medalsFrom, normalizeMedals } from '../core/medals.js';
 import { createInitialData, DEFAULT_SETTINGS } from '../core/config.js';
+import { normalizePending } from '../core/machine.js';
 import type { AppData } from '../core/types.js';
 
 const KEY = 'compaz';
@@ -21,6 +22,7 @@ export async function loadData(): Promise<AppData> {
     version: 1,
     settings,
     state: raw.state ?? { kind: 'idle' },
+    pending: normalizePending(raw.pending),
     history,
     pieces,
     progress,

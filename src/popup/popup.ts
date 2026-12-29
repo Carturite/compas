@@ -18,12 +18,13 @@ import {
   brand,
   compass,
   DONATE_URL,
-  focusMinutes,
+  goText,
   leavingPanel,
   leftLine,
   minutesText,
   musicToggle,
   startLoop,
+  startText,
   tickTimers,
 } from '../shared/ui.js';
 
@@ -75,14 +76,15 @@ function viewFor(s: Snapshot): string {
         : '';
       return `<div>
           <h1 class="title">${state.remindAt ? S.idle.reminder : S.state.idle}</h1>
-          <p class="small muted">${reached ? S.idle.goalReached : S.idle.progress(s.todayMinutes)}</p>
+          <p class="small muted">${reached ? S.idle.goalReached(s.todayMinutes) : S.idle.progress(s.todayMinutes, settings.dailyMinutes)}</p>
         </div>
         ${medalNote(s.data)}
         ${suggestion}
-        <button class="primary start" data-action="start"><span class="logo" aria-hidden="true"></span>${S.idle.start(focusMinutes(s))}</button>`;
+        <button class="primary start" data-action="start"><span class="logo" aria-hidden="true"></span>${goText(s)}</button>
+        ${s.resume ? `<button class="chip" data-action="fresh">${startText(s)}</button>` : ''}`;
     }
     case 'focus':
-      if (leaving) return `${compass(state, 72)}<p class="small muted center" data-left>${leftLine(state)}</p>${leavingPanel(s)}`;
+      if (leaving) return `${compass(state, 48)}<p class="small muted center" data-left>${leftLine(state)}</p>${leavingPanel(s)}`;
       return `${compass(state, 156)}
         <div class="center"><p class="time" data-minutes>${minutesText(state)}</p><p>${S.focus.until}</p></div>
         <div class="row"><button class="solid" data-action="leave">${S.focus.leave}</button>${musicToggle(settings.musicOn)}</div>`;
@@ -128,7 +130,7 @@ function keyFor(s: Snapshot): string {
   const { state, settings } = s.data;
   // Stored objects come back with their keys in another order: sort them, or the same view would be drawn twice.
   const flat = (o: object) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
-  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.suggestion, leaving, sitesOpen, siteNote, s.data.pieces.length, Object.keys(s.data.medals).length, s.data.trial]);
+  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.resume, s.suggestion, leaving, sitesOpen, siteNote, s.data.pieces.length, Object.keys(s.data.medals).length, s.data.trial]);
 }
 
 function render(force = false): void {

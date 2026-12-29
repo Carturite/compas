@@ -9,7 +9,7 @@ Vigente desde el 29 de diciembre de 2026.
 Para funcionar, compaz guarda en el almacenamiento de tu navegador:
 
 - tus ajustes: tiempo diario, tipo de sesión, sitios que se bloquean, modo estricto, fondo y música;
-- la sesión en curso y un historial breve (fecha, minutos y si la sesión se completó, se canceló o se pospuso);
+- la sesión en curso, lo que quedó de una sin terminar (solo por ese día) y un historial breve (fecha, minutos y si la sesión se completó, se canceló o se pospuso);
 - las piezas de tu colección y dónde las pusiste;
 - lo que llena la barra de regalos: qué opciones ya probaste y una marca corta por cada sitio que agregaste, sin su nombre;
 - las medallas que ganaste y cuándo;

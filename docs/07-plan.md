@@ -41,9 +41,9 @@ No es un juego para completar.
     sola a su página al terminar.
 - [x] **9b. Detalles.** Volumen pequeño en la música de la colección, Ajustes a un toque desde Pantalla, barra con los
   colores de la bandera LGBT en pastel y un regalo que llega cerrado y se abre al tocarlo.
-- [ ] **10. Los minutos siempre suman.** Hoy ya suman al día aunque la sesión se corte, pero no se nota. Al salir de una sesión, el
+- [x] **10. Los minutos siempre suman.** Ya sumaban al día aunque la sesión se cortara, pero no se notaba. Al salir de una sesión, el
   botón ofrece seguir con lo que falta ("Seguir 24 min") y al completarla vale como una entera. El popup dice cuánto llevas y cuánto
-  queda de tu tiempo del día. Propuesta: lo pendiente dura ese día, y elegir otro tipo de sesión empieza una nueva.
+  queda de tu tiempo del día. Lo pendiente dura ese día, y elegir otro tipo de sesión empieza una nueva.
 - [x] **11. Música en los regalos.** Se empieza con Norte y Marea. Las otras tres llegan en regalos, al azar, como uno de los 3
   premios y con su propia medalla, hasta tenerlas todas. Quien ya tenía otras abiertas las conserva.
 - [ ] **12. Tipografías de la hora.** Tres o cuatro de licencia libre (OFL), dentro de la extensión, sin cargar nada de internet.

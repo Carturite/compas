@@ -50,13 +50,11 @@ export function compass(state: Timed, size: number): string {
 /** The kind panel shown when someone wants to leave a focus session. */
 export function leavingPanel(snap: Snapshot): string {
   const { settings } = snap.data;
-  const strict = settings.strictMode
-    ? `<p class="small muted">${S.leaving.strictNote(settings.strictWaitMinutes)}</p>`
-    : '';
+  const strict = settings.strictMode ? ` ${S.leaving.strictNote(settings.strictWaitMinutes)}` : '';
   return `<div class="card stack fade" role="dialog" aria-label="${S.leaving.title}">
     <h2 style="font-size:15px">${S.leaving.title}</h2>
     <p>${S.advice[snap.leavingAdvice]}</p>
-    ${strict}
+    <p class="small muted">${S.leaving.counts}${strict}</p>
     <button class="primary" data-action="stay">${S.leaving.stay}</button>
     <div class="row">
       <button class="chip" data-action="postpone">${S.leaving.postpone(POSTPONE_MINUTES)}</button>
@@ -71,9 +69,10 @@ export function musicToggle(on: boolean): string {
   return `<button type="button" class="dot big" data-action="music" aria-pressed="${on}" aria-label="${text}" title="${text}">${NOTE}</button>`;
 }
 
-export function focusMinutes(snap: Snapshot): number {
-  return sessionOf(snap.data.settings).focusMinutes;
-}
+/** A whole session, as chosen. */
+export const startText = (snap: Snapshot): string => S.idle.start(sessionOf(snap.data.settings).focusMinutes);
+/** What the main button does: go on with the one left today, or start. */
+export const goText = (snap: Snapshot): string => (snap.resume ? S.idle.resume(snap.resume) : startText(snap));
 
 /**
  * Wires the shared actions. Returns the snapshot after each action
@@ -98,6 +97,9 @@ export function bindActions(
     switch (action) {
       case 'start':
         snap = await send({ type: 'start' });
+        break;
+      case 'fresh':
+        snap = await send({ type: 'start', fresh: true });
         break;
       case 'cancel':
         snap = await send({ type: 'cancel' });

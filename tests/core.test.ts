@@ -7,7 +7,9 @@ import {
   endBreak,
   focusedMinutesOn,
   isBlocking,
+  normalizePending,
   postpone,
+  resumable,
   saveSettings,
   start,
   suggestProfile,
@@ -679,6 +681,37 @@ test('who had music from before keeps it, with its medal and no announcement', (
   assert.equal(hasNews(fresh(), shared), false);
   assert.equal(hasNews(d, toSynced(fresh())), true);
   assert.deepEqual(merge(withPieces(pieces), shared).progress.tracks, { caja: 0, jardin: 0, telon: 3 });
+});
+
+test('a session left halfway goes on from there, without counting anything twice', () => {
+  let d = cancel(start(fresh(), T0), T0 + 1.5 * MINUTE);
+  assert.equal(resumable(d, T0 + 5 * MINUTE)!.done, 1);
+  d = start(d, T0 + 5 * MINUTE);
+  assert.ok(d.state.kind === 'focus' && d.state.endsAt === T0 + 29 * MINUTE, '24 minutes left');
+  // Left again, and once more before the first minute.
+  d = postpone(d, T0 + 15 * MINUTE, 10);
+  d = cancel(start(d, T0 + 20 * MINUTE), T0 + 20 * MINUTE + 1000);
+  assert.equal(resumable(d, T0 + 21 * MINUTE)!.done, 11);
+  assert.equal(focusedMinutesOn(d.history, dayKey(T0)), 11);
+  d = advance(start(d, T0 + 21 * MINUTE), T0 + 35 * MINUTE);
+  assert.equal(d.state.kind, 'break');
+  assert.equal(focusedMinutesOn(d.history, dayKey(T0)), 25, 'the whole one, once');
+  assert.equal(d.pieces.length, 1, 'it is worth the same as any other');
+  assert.equal(resumable(d, T0 + 36 * MINUTE), null);
+});
+
+test('what is left waits that day, for the same kind of session, and never forces', () => {
+  const d = cancel(start(fresh(), T0), T0 + 10 * MINUTE);
+  assert.equal(resumable(d, T0 + DAY), null);
+  assert.equal(resumable(saveSettings(d, { profile: 'medium' }), T0), null);
+  assert.ok(resumable(saveSettings(saveSettings(d, { profile: 'medium' }), { profile: 'gentle' }), T0), 'changing one\'s mind loses nothing');
+  const whole = start(d, T0 + 11 * MINUTE, true);
+  assert.ok(whole.state.kind === 'focus' && whole.state.endsAt === T0 + 36 * MINUTE);
+  assert.equal(cancel(whole, T0 + 11 * MINUTE + 1000).pending, d.pending, 'a quick change of mind keeps it');
+  assert.equal(advance(whole, T0 + 36 * MINUTE).pending, undefined);
+  assert.equal(cancel(start(fresh(), T0), T0 + 1000).pending, undefined, 'less than a minute leaves nothing');
+  assert.deepEqual(normalizePending(d.pending), d.pending);
+  for (const bad of [null, 3, {}, { ...d.pending, done: 25 }, { ...d.pending, profile: 'x' }]) assert.equal(normalizePending(bad), undefined);
 });
 
 test('a gift waits for the session to end, and each session brings it closer', () => {

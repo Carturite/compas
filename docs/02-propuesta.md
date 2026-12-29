@@ -24,7 +24,8 @@ las redes se les comen el día. No hace falta saber nada técnico.
    y un botón a Pantalla.
 4. **Al terminar:** se desbloquea el tiempo recreativo ganado y una pieza cae en su colección.
 5. **Al acabar el recreo:** un aviso del sistema; al tocarlo se abre Compaz listo para otra sesión.
-6. **Si quiere posponer o cancelar:** puede, y recibe una sugerencia breve y amable.
+6. **Si quiere posponer o cancelar:** puede, y recibe una sugerencia breve y amable. Lo que llevaba ya cuenta, y ese día puede
+   seguir con lo que falta ("Seguir 24 min") o empezar una entera. El popup dice cuánto lleva y cuánto queda de su tiempo del día.
 
 ## Tus dos colores
 

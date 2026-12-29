@@ -41,6 +41,11 @@ inactivo ──empezar──▶ enfoque ──termina──▶ recreo ──term
 
 Posponer = mover la sesión a más tarde sin penalización.
 
+**Los minutos siempre suman.** Al cancelar o posponer, los minutos enteros van al historial y cuentan para el día. Lo que falta
+queda en `AppData.pending` (tipo, minutos y cuántos van), solo en ese equipo y por ese día. `start` sigue desde ahí si el tipo y la
+duración elegidos son los mismos (`resumable`); con `fresh` empieza una entera. Al completarla se anotan solo los minutos que
+faltaban, así nada se cuenta dos veces, y vale como cualquier otra: figurita, barra y recreo completo.
+
 ## Tiempos por defecto (ajustables)
 
 Basados en ciclos conocidos de concentración (Pomodoro y bloques largos), siempre con descanso:

@@ -5,6 +5,10 @@ import type { MedalId } from '../core/medals.js';
 import type { TrackId } from '../core/music.js';
 import type { ProfileId, StateKind } from '../core/types.js';
 
+/** 45 min, 2 h, 1 h 20 min. */
+const span = (min: number): string =>
+  min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`;
+
 /** All interface text lives here: short, calm, kind. */
 export const S = {
   appName: 'compaz',
@@ -25,8 +29,11 @@ export const S = {
 
   idle: {
     start: (min: number) => `Empezar ${min} min`,
-    progress: (done: number) => (done > 0 ? `Hoy llevas ${done} min, a tu ritmo.` : 'Un ratito ya cuenta.'),
-    goalReached: 'Meta de hoy cumplida. Lo que sigue es extra.',
+    /** What is left of a session that was left halfway. */
+    resume: (min: number) => `Seguir ${min} min`,
+    progress: (done: number, goal: number) =>
+      done > 0 ? `Hoy llevas ${span(done)}. ${goal - done === 1 ? 'Queda' : 'Quedan'} ${span(goal - done)}, a tu ritmo.` : 'Un ratito ya cuenta.',
+    goalReached: (done: number) => `Meta de hoy cumplida: ${span(done)}. Lo que sigue es extra.`,
     reminder: '¿Retomamos cuando quieras?',
   },
 
@@ -42,6 +49,7 @@ export const S = {
     postpone: (min: number) => `Posponer ${min} min`,
     cancel: 'Terminar sesión',
     stay: 'Sigo un poco más',
+    counts: 'Lo que llevas ya cuenta, y hoy puedes seguir desde aquí.',
     strictNote: (min: number) => `Modo estricto: habrá una espera de ${min} min.`,
   },
 
