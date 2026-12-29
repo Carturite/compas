@@ -35,5 +35,18 @@ No es un juego para completar.
   llenar la barra sin tocar la colección real.
 - [x] **8. Medallas.** Brújulas dibujadas como los escenarios, varias y fáciles, que no se pierden. Para empezar: bronce, la primera
   sesión; plata, cumplir el tiempo de un día; oro, una sesión Profunda.
-- [ ] **9. La hora se separa.** Como la brújula: se puede deshacer hasta letra por letra, mover cada parte y guardarla, y sigue
-  dando la hora.
+- [x] **9. Arreglos y Pantalla desde el bloqueo.**
+  - Jardín: el cuadro junto a la tarima se mete debajo de ella y la tapa a medias; deja de usarse.
+  - Teatro: los dos cuadros detrás de los atriles esconden la cara de quien se pone ahí; dejan de usarse. En ambos casos, quien
+    esté parado ahí pasa solo a un lugar libre.
+  - "Esto puede esperar" suma un botón Pantalla, junto a "Necesito salir". Se abre en otra pestaña; la del sitio sigue volviendo
+    sola a su página al terminar.
+- [ ] **10. Los minutos siempre suman.** Hoy ya suman al día aunque la sesión se corte, pero no se nota. Al salir de una sesión, el
+  botón ofrece seguir con lo que falta ("Seguir 24 min") y al completarla vale como una entera. El popup dice cuánto llevas y cuánto
+  queda de tu tiempo del día. Propuesta: lo pendiente dura ese día, y elegir otro tipo de sesión empieza una nueva.
+- [ ] **11. Música en los regalos.** Se empieza con Norte y Marea. Las otras tres llegan en regalos, al azar, además del fondo y las
+  figuritas, hasta tenerlas todas. Quien ya tenía otras abiertas las conserva.
+- [ ] **12. Tipografías de la hora.** Tres o cuatro de licencia libre (OFL), dentro de la extensión, sin cargar nada de internet.
+  Se cambian con un punto blanco al elegir la hora. Va antes de separar la hora, porque cada letra mide distinto.
+- [ ] **13. La hora se separa.** Como la brújula: se puede deshacer hasta letra por letra, mover cada parte y guardarla, y sigue
+  dando la hora. Con cualquiera de las tipografías.

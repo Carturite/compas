@@ -100,7 +100,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
     parpadeo). Una hoja con pergamino se puede retocar a mano: se guarda transparente y el original queda en `originales/`.
   - `pisos`: superficies donde se paran los personajes, cada una con `cols` × `rows` celdas y sus 4 `esquinas` sobre el
     fondo (fondo-izquierda, fondo-derecha, frente-derecha, frente-izquierda, en píxeles de 1280 de ancho). El primero es
-    el suelo principal. `bloqueadas`: celdas ocupadas por el decorado. `sobre`: el objeto que lo sostiene.
+    el suelo principal. `bloqueadas`: celdas ocupadas por el decorado, o que quedan detrás de él y esconderían la cara (junto a la tarima, tras los atriles). `sobre`: el objeto que lo sostiene.
     Un `punto` (`[x, y]`) es un piso de 1 cuadrito: un gancho del árbol, del perchero, un nudo de cuerda. `suelo` es la fila
     de la imagen donde su objeto toca el suelo (la base del árbol, de la cuerda): de ahí salen su tamaño (el ancho de un
     cuadrito del piso principal a esa profundidad, igual hacia arriba) y su orden de dibujo. Con `piso` (id de otro piso,
@@ -284,7 +284,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - Las pestañas ya abiertas en un sitio bloqueado se mandan a la pantalla de bloqueo al empezar.
 - Solo `blocked/blocked.html` es accesible desde la web (lo exige la redirección), y `frame-ancestors 'none'` impide que otra
   página la incruste para engañar a alguien y que cancele su sesión.
-- Al terminar la sesión, la pantalla de bloqueo vuelve sola a la URL original.
+- Al terminar la sesión, la pantalla de bloqueo vuelve sola a la URL original. Por eso su botón Pantalla abre otra pestaña.
 
 ## Logo e ícono
 

@@ -20,7 +20,8 @@ las redes se les comen el día. No hace falta saber nada técnico.
 
 1. **Primera vez:** "¿Cuánto tiempo quieres dedicar hoy?" → elige (p. ej. 2 h). Listo.
 2. **Cada día:** un botón para empezar. El ícono muestra si está activa o no.
-3. **Durante la sesión:** si abre un sitio bloqueado, ve una pantalla calmada, de dos colores, con los minutos que faltan.
+3. **Durante la sesión:** si abre un sitio bloqueado, ve una pantalla calmada, de dos colores, con los minutos que faltan
+   y un botón a Pantalla.
 4. **Al terminar:** se desbloquea el tiempo recreativo ganado y una pieza cae en su colección.
 5. **Al acabar el recreo:** un aviso del sistema; al tocarlo se abre Compaz listo para otra sesión.
 6. **Si quiere posponer o cancelar:** puede, y recibe una sugerencia breve y amable.

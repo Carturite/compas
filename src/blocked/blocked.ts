@@ -1,4 +1,5 @@
 import { send } from '../platform/messaging.js';
+import { SCREEN } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import '../shared/palette.js';
 import { S } from '../shared/strings.js';
@@ -21,12 +22,14 @@ function view(s: Snapshot): string {
     // Session is over: nothing to block. Go back to where the person came from.
     return `<section class="stack center fade"><p class="muted">${S.state[state.kind]}</p></section>`;
   }
+  // A calmer place to be meanwhile. It opens in another tab: this one goes back by itself to its page at the end.
+  const screen = `<button class="solid" data-action="screen">${SCREEN}${S.screen.open}</button>`;
   const extra =
     state.kind === 'focus'
       ? leaving
         ? leavingPanel(s)
-        : `<div><button class="solid" data-action="leave">${S.focus.leave}</button></div>`
-      : `<p class="small muted">${S.waiting.escape}</p><div><button class="solid" data-action="options">${S.settings}</button></div>`;
+        : `<div class="ways">${screen}<button class="solid" data-action="leave">${S.focus.leave}</button></div>`
+      : `<p class="small muted">${S.waiting.escape}</p><div class="ways">${screen}<button class="solid" data-action="options">${S.settings}</button></div>`;
   return `<section class="pause fade">
     ${compass(state, 200)}
     <div class="stack">
