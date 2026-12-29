@@ -9,8 +9,8 @@ export function pixels(rows: readonly string[], colours: Record<string, string>,
     .join('');
 }
 
-/** The colours of the pride flag, in its order: the bar, the light of its gift and their sparks. */
-export const BRIGHT = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787'] as const;
+/** The colours of the pride flag, in its order and in pastel: the bar, the light of its gift and their sparks. */
+export const BRIGHT = ['#f49aa2', '#f9bd8f', '#f7e39a', '#a3d9b1', '#9dc3f5', '#c8aee8'] as const;
 
 const BOX = { o: 'var(--night)', a: '#f0697f', b: '#c94a68', c: '#f8c84e', d: '#e0a52e' };
 const LID = ['  ooo  ooo  ', ' occco ccco ', ' oo occo oo ', 'oooooooooooo', 'oaaaaccaaaao', 'oooooooooooo'];
