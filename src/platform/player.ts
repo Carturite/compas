@@ -1,13 +1,40 @@
 import type { MusicOrder, TrackId } from '../core/music.js';
 import { renderLoop } from './synth.js';
 
-/** Plays one loop at a time in the current page, always entering and leaving softly. */
+/**
+ * Plays one loop at a time, always entering and leaving softly: one in this page, and one in the whole of Compaz.
+ * Whoever starts to sound takes a lock of the browser from the page that had it, and that one goes quiet.
+ */
 
 const FADE = 1.2;
 const loops = new Map<TrackId, Promise<AudioBuffer>>();
 let ctx: AudioContext | null = null;
 let now: { track: TrackId; source: AudioBufferSourceNode; gain: GainNode } | null = null;
 let wanted: MusicOrder | null = null;
+
+const TURN = 'compaz:sonido';
+let giveTurn: (() => void) | null = null;
+let silenced: () => void = () => undefined;
+/** Called when another page starts to sound, and this one has gone quiet. */
+export const onSilenced = (then: () => void): void => void (silenced = then);
+
+function takeTurn(): void {
+  if (giveTurn) return;
+  const { promise, resolve } = withResolver();
+  giveTurn = resolve;
+  navigator.locks.request(TURN, { steal: true }, () => promise).catch(() => {
+    // Taken by another page. If this one had already let go, there is nothing to stop.
+    if (giveTurn !== resolve) return;
+    giveTurn = null;
+    void setMusic(null);
+    silenced();
+  });
+}
+function withResolver(): { promise: Promise<void>; resolve: () => void } {
+  let resolve = () => {};
+  const promise = new Promise<void>((done) => (resolve = done));
+  return { promise, resolve };
+}
 
 /** Ears hear in curves: the middle of the control should sound like the middle. */
 const level = (volume: number) => (volume / 100) ** 1.6 * 1.6;
@@ -40,6 +67,8 @@ function loopOf(track: TrackId): Promise<AudioBuffer> {
 export async function setMusic(order: MusicOrder | null): Promise<void> {
   wanted = order;
   if (!order) {
+    giveTurn?.();
+    giveTurn = null;
     if (!now) return;
     fadeOut();
     await new Promise((done) => setTimeout(done, FADE * 1000 + 100));
@@ -59,6 +88,7 @@ export async function setMusic(order: MusicOrder | null): Promise<void> {
     void ctx.resume();
     addEventListener('pointerdown', () => void (wanted && ctx?.resume()), { once: true });
   }
+  takeTurn();
   fadeOut();
   const source = ctx.createBufferSource();
   source.buffer = buffer;

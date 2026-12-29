@@ -2,7 +2,7 @@ import { chosenTrack, trackSlots, type TrackId } from '../core/music.js';
 import { opensAll } from '../platform/env.js';
 import { send } from '../platform/messaging.js';
 import { ownMusic } from '../platform/presence.js';
-import { setMusic } from '../platform/player.js';
+import { onSilenced, setMusic } from '../platform/player.js';
 import { markSeen, seenUpTo } from '../platform/seen.js';
 import { NOTE, PAUSE, PLAY, SPEAKER, TRACK_ICONS } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
@@ -90,6 +90,12 @@ export function update(next: Snapshot): void {
 export function setup(handlers: typeof on): void {
   on = handlers;
 }
+
+// Another tab of Compaz started to sound: here it stops.
+onSilenced(() => {
+  hearing = null;
+  draw();
+});
 
 // It follows the hand, without a write for every pixel.
 volume.addEventListener('input', () => {

@@ -239,6 +239,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Quién está abierto** (`platform/presence.ts`): Pantalla y Ajustes sostienen un candado compartido del navegador
   (`navigator.locks`) mientras viven; se suelta solo al cerrarlas. La página oculta espera a que no quede ninguno y despierta al
   service worker para que decida. Sin página oculta, otro candado deja sonar a una sola pestaña y pasa a la siguiente al cerrarla.
+- **Una sola fuente:** antes de sonar, `platform/player.ts` toma un turno del navegador (`navigator.locks`, `steal`) y la página que
+  lo tenía se calla. Vale también para escuchar un tema desde la colección en dos pestañas.
 - `musicOn` y `musicVolume` son de cada equipo y no se sincronizan; `music` (la pista) sí.
 
 ## Sincronización entre equipos
