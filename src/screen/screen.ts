@@ -804,6 +804,8 @@ function accept(next: Snapshot | null): void {
   if (next.data.trial) shelfOfTrial(next.data.trial);
   const { state } = next.data;
   snap = next;
+  // The session ended, however it did: the browser comes back.
+  if (before?.state.kind === 'focus' && state.kind !== 'focus') void leaveFull();
   if (state.kind !== 'focus') leaving = false;
   else medalsTold();
   if (state.kind !== 'break') greeted = true;

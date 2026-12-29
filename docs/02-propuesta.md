@@ -117,7 +117,7 @@ hora aparece un punto con una "A" que las recorre y dice su nombre.
 **Modo enfoque.** Desde esa misma pantalla, "Empezar" inicia la sesión y llena la pantalla con un solo toque. Con cualquier fondo, los bordes se
 oscurecen y difuminan, sin moverse, y el mouse se esconde cuando nadie lo usa. "Necesito salir" y el botón de pantalla
 completa están siempre a la vista (también F y Esc); salir de pantalla completa no termina la sesión. Al terminar, la pieza
-ganada cae ahí mismo y se puede volver a enfocar o jugar con las figuras durante el recreo.
+ganada cae ahí mismo, la pantalla completa se cierra sola, como cada vez que termina una sesión, y se puede volver a enfocar o jugar con las figuras durante el recreo.
 
 ### Música
 
