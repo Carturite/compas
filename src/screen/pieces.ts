@@ -1,23 +1,27 @@
 import {
   adjustPiece, fits, floorOf, floorsOf, holds, layoutOf, placementOf, placePiece, placesFor, roomFor, sceneOfPiece, shapeSize,
-  sizeOf, SIZES, stepPiece, unplacePiece, viewOf,
+  chapterOf, sizeOf, SIZES, stepPiece, unplacePiece, viewOf,
 } from '../core/board.js';
 import { castName, homeOf, isObject, layerOf, sceneData, SCENES } from '../core/scenes.js';
 import type { Piece, Placed, Placement } from '../core/types.js';
 import { send } from '../platform/messaging.js';
+import { markSeen, seenUpTo } from '../platform/seen.js';
 import { loadShelf, saveShelf } from '../platform/shelf.js';
+import { BREAK_PLACE } from '../shared/arrival.js';
 import { mountBackground, pieceThumb } from '../shared/board.js';
-import { BACK, BACKGROUND_ICONS, BOOK, CLOSE, PLUS } from '../shared/icons.js';
+import { BACK, BACKGROUND_ICONS, BOOK, CLOSE, NOTE, PLUS } from '../shared/icons.js';
 import { projection } from '../shared/scene.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
+import * as tracks from './tracks.js';
 import { wheelOf } from './wheel.js';
 
 /**
  * The pieces of a scene, moved right on the screen like the figures of the designs, but from cell to cell. The chosen
  * one has the same white points: one that resizes it and turns it to face the other way, back to its own size, and
  * put away. What is put away waits at the bottom, in a wheel; its × sends it back to the collection, which + opens in
- * a panel on the right: there is everything that is neither in this scene nor at the bottom. Every change is stored a moment later: there is nothing to confirm.
+ * a panel on the right: there is everything that is neither in this scene nor at the bottom, what is still to come and
+ * the music (tracks.ts). Every change is stored a moment later: there is nothing to confirm.
  * The canvas of the figures is on top, so screen.ts receives the pointer and passes here what is not for a figure.
  */
 
@@ -60,6 +64,8 @@ const SAVE_MS = 800;
 /** The scene on the screen (-1: a two-colour design), and its pieces as they are here, maybe not stored yet. */
 let scene = -1;
 let pieces: Placed[] = [];
+/** The whole collection, also while the background is a design. */
+let everything: readonly Piece[] = [];
 let shelf: string[] = [];
 let chosenId: string | null = null;
 let hand: Hand | null = null;
@@ -148,12 +154,25 @@ export function drawPoints(): void {
 // ---- What is out of the scene: the wheel and the collection ----
 
 const atBottom = (): Placed[] => shelf.flatMap((id) => pieces.find((p) => p.id === id && !p.placed) ?? []);
-const inCollection = (): Placed[] => pieces.filter((p) => !p.placed && !shelf.includes(p.id));
+/** The last to arrive goes first. In a design nobody is in use: they are all here. */
+const inCollection = (): Placed[] =>
+  (scene < 0 ? everything.map(({ id, kind, earnedAt }) => ({ id, kind, earnedAt, placed: null })) : pieces)
+    .filter((p) => !p.placed && !shelf.includes(p.id))
+    .sort((a, b) => b.earnedAt - a.earnedAt);
 
-function item({ id, kind }: Placed, first: boolean, shut: boolean): string {
+const placeOf = (world: number) => `coleccion:${sceneData(world).id}`;
+/** Up to when each world had been seen before the panel was opened this time. */
+let seen: number[] = [];
+const isNew = (p: Placed): boolean => {
+  const world = homeOf(p.kind);
+  return p.earnedAt > (seen[world] ?? seenUpTo(placeOf(world)));
+};
+
+function item(piece: Placed, first: boolean, shut: boolean, cls = ''): string {
+  const { id, kind } = piece;
   const name = castName(kind);
   const back = S.pieces.giveBack(name);
-  return `<span class="held"><button type="button" class="dot" data-held="${id}" tabindex="${first ? 0 : -1}" aria-label="${S.pieces.putIn(name)}" title="${name}">${pieceThumb(kind)}</button>${
+  return `<span class="held${cls}"><button type="button" class="dot" data-held="${id}" tabindex="${first ? 0 : -1}" aria-label="${scene < 0 ? name : S.pieces.putIn(name)}" title="${name}">${pieceThumb(kind)}</button>${
     shut ? `<button type="button" class="shut" data-shut="${id}" tabindex="-1" aria-label="${back}" title="${back}">${CLOSE}</button>` : ''
   }</span>`;
 }
@@ -178,15 +197,12 @@ function redraw(box: HTMLElement, scroller: HTMLElement, html: string): void {
 let wheelKey = '';
 let drawerKey = '';
 function drawOut(): void {
-  more.hidden = scene < 0;
   wheel.hidden = scene < 0;
-  const showing = open && scene >= 0;
-  const opens = showing && drawer.hidden;
-  drawer.hidden = !showing;
-  document.body.classList.toggle('collection', showing);
-  more.setAttribute('aria-pressed', String(showing));
-  more.setAttribute('aria-expanded', String(showing));
-  if (scene < 0) return;
+  const opens = open && drawer.hidden;
+  drawer.hidden = !open;
+  document.body.classList.toggle('collection', open);
+  more.setAttribute('aria-pressed', String(open));
+  more.setAttribute('aria-expanded', String(open));
 
   const below = atBottom();
   const key = [scene, ...below.map((p) => p.id)].join();
@@ -195,23 +211,77 @@ function drawOut(): void {
     redraw(wheel, wheel, below.map((p, i) => item(p, !i, true)).join(''));
     turnWheel();
   }
-  if (!showing) return;
 
+  // What arrives says so with a small point on +, until the panel is opened.
+  if (!open) seen = [];
+  if (opens) seen = SCENES.map((_, world) => seenUpTo(placeOf(world)));
+  tracks.show(open);
   const rest = inCollection();
-  const all = rest.map((p) => p.id).join();
-  if (all !== drawerKey) {
+  const fresh = rest.filter(isNew);
+  const news = !open && (fresh.length > 0 || tracks.hasNew());
+  more.classList.toggle('new', news);
+  more.title = news ? S.collection.news : S.collection.title;
+  more.setAttribute('aria-label', more.title);
+  if (!open) return;
+
+  const all = [scene < 0, everything.length, ...rest.map((p) => p.id)].join();
+  if (opens || all !== drawerKey) {
     drawerKey = all;
-    const html = SCENES.map(({ id, name }, s) => {
-      const own = rest.filter((p) => homeOf(p.kind) === s);
-      const list = own.length
-        ? `<div class="pieces" id="de-${id}" role="group" aria-label="${name}">${own.map((p, i) => item(p, !i, false)).join('')}</div>`
-        : `<p class="small muted">${S.pieces.noneLeft}</p>`;
-      return `<section data-world="${id}"><h3><span class="dot face" aria-hidden="true">${BACKGROUND_ICONS[id] ?? ''}</span>${name}</h3>${list}</section>`;
-    });
-    redraw($('collection'), drawer, html.join(''));
+    redraw($('collection'), drawer, SCENES.map((_, world) => worldView(world, rest, fresh, opens)).join(''));
   }
-  // It opens at the pieces drawn for this scene.
-  if (opens) drawer.querySelector(`[data-world="${sceneData(scene).id}"]`)?.scrollIntoView({ block: 'start' });
+  fresh.forEach((p) => markSeen(placeOf(homeOf(p.kind)), p.earnedAt));
+  const go = (id: string) => drawer.querySelector<HTMLElement>(`[data-go="${id}"]`);
+  SCENES.forEach(({ id }, world) => go(id)?.classList.toggle('new', fresh.some((p) => homeOf(p.kind) === world)));
+  go('musica')?.classList.toggle('new', tracks.hasNew());
+  if (!opens) return;
+  // It opens at what just arrived; otherwise, at the pieces drawn for this scene.
+  const world = fresh[0] ? homeOf(fresh[0].kind) : scene;
+  if (fresh.length || !tracks.hasNew()) goTo(world < 0 ? '' : sceneData(world).id);
+  else goTo('musica');
+}
+
+/** One world of the collection: who is here, and only the silhouette of who is still to come. */
+function worldView(world: number, rest: readonly Placed[], fresh: readonly Placed[], opens: boolean): string {
+  const { id, name } = sceneData(world);
+  const chapter = chapterOf(everything, world);
+  const have = chapter.filter((s) => s.count).length;
+  const own = rest.filter((p) => homeOf(p.kind) === world);
+  // New ones fall into place once, when the panel opens.
+  const cls = (p: Placed) => (fresh.includes(p) ? ` new${opens ? ' falls' : ''}` : '');
+  const list = own.length
+    ? `<div class="pieces" id="de-${id}" role="group" aria-label="${name}">${own.map((p, i) => item(p, !i, false, cls(p))).join('')}</div>`
+    : `<p class="small muted">${have ? S.pieces.noneLeft : S.collection.empty}</p>`;
+  const waiting = chapter.filter((s) => !s.count).map((s) => pieceThumb(s.kind));
+  return `<section data-world="${id}"><h3><span class="dot face" aria-hidden="true">${BACKGROUND_ICONS[id] ?? ''}</span>${name}<span class="small muted">${S.collection.have(have, chapter.length)}</span></h3>
+    <p class="small muted">${S.collection.story[id] ?? ''}</p>${list}
+    ${waiting.length ? `<p class="small muted to-come">${S.collection.toCome}</p><div class="waiting" aria-hidden="true">${waiting.join('')}</div>` : ''}</section>`;
+}
+
+function goTo(world: string, behavior: ScrollBehavior = 'auto'): void {
+  const section = drawer.querySelector(`[data-world="${world}"]`);
+  if (section) section.scrollIntoView({ block: 'start', behavior });
+  else drawer.scrollTop = 0;
+}
+
+export function openCollection(): void {
+  if (!locked) setOpen(true);
+}
+
+/** Meets the last one to arrive: chosen, if it is standing in this scene; otherwise, in the collection. */
+export function meet(): void {
+  const last = everything.reduce<Piece | null>((a, p) => (p.earnedAt > (a?.earnedAt ?? 0) ? p : a), null);
+  if (locked) return;
+  if (!last || !standing().includes(last.id)) return setOpen(true);
+  choose(last.id);
+  on.say(S.pieces.here(castName(last.kind)));
+}
+
+/** Who is standing here since a session whose break nobody saw. It is said once. */
+export function arrivedHere(): string {
+  const [last] = pieces.filter((p) => inScene(p) && p.earnedAt > seenUpTo(BREAK_PLACE)).sort((a, b) => b.earnedAt - a.earnedAt);
+  if (!last) return '';
+  markSeen(BREAK_PLACE, last.earnedAt);
+  return S.pieces.here(castName(last.kind));
 }
 
 function setOpen(next: boolean): void {
@@ -272,10 +342,16 @@ function put(id: string, at: Placement | null, refused: string): boolean {
 }
 
 /** Out of the scene, with whoever stands on it: to the bottom, or to the collection. */
+/** Someone the person puts away is not news. */
+function known(id: string): void {
+  const piece = pieces.find((p) => p.id === id);
+  if (piece) markSeen(placeOf(homeOf(piece.kind)), piece.earnedAt);
+}
 function takeAway(id: string, toShelf: boolean): void {
   const next = unplacePiece(pieces, id);
   const gone = pieces.filter((p, i) => p.placed && !next[i]!.placed).map((p) => p.id);
   if (!gone.length) return;
+  gone.forEach(known);
   if (toShelf) {
     setShelf([...gone, ...shelf]);
   }
@@ -489,7 +565,7 @@ function source(box: HTMLElement, from: 'wheel' | 'collection'): void {
   box.addEventListener('pointerdown', (event) => {
     const el = (event.target as HTMLElement).closest<HTMLElement>('[data-held]');
     dragged = false;
-    if (el && event.button === 0 && !hand) hand = take(event, el.dataset.held!, from);
+    if (el && event.button === 0 && !hand && scene >= 0) hand = take(event, el.dataset.held!, from);
   });
   box.addEventListener('pointermove', (event) => {
     if (!hand || event.pointerId !== hand.pointer) return;
@@ -510,6 +586,7 @@ function source(box: HTMLElement, from: 'wheel' | 'collection'): void {
     if (dragged) return;
     const el = (event.target as HTMLElement).closest<HTMLElement>('[data-held], [data-shut]');
     if (!el) return;
+    if (scene < 0) return on.say(S.pieces.needsScene);
     const { held: id, shut } = el.dataset;
     if (shut) giveBack(shut);
     const piece = pieces.find((p) => p.id === id);
@@ -541,12 +618,17 @@ addEventListener('pointerup', (event: PointerEvent) => {
 });
 
 function giveBack(id: string): void {
+  known(id);
   setShelf(shelf.filter((other) => other !== id));
   drawOut();
   on.say(S.pieces.returned);
 }
 
 more.addEventListener('click', () => setOpen(!open));
+$('worlds').addEventListener('click', (event) => {
+  const el = (event.target as HTMLElement).closest<HTMLElement>('[data-go]');
+  if (el) goTo(el.dataset.go!, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+});
 $('shut-drawer').addEventListener('click', () => {
   setOpen(false);
   more.focus();
@@ -574,16 +656,19 @@ export function setup(handlers: typeof on): void {
     dot.setAttribute('aria-label', text);
   }
   $('drawer-title').textContent = S.collection.title;
+  $('worlds').innerHTML = [...SCENES.map((s) => [s.id, s.name, BACKGROUND_ICONS[s.id] ?? ''] as const), ['musica', S.music.title, NOTE] as const]
+    .map(([id, name, art]) => `<button type="button" class="dot big" data-go="${id}" aria-label="${name}" title="${name}">${art}</button>`)
+    .join('');
   drawer.setAttribute('aria-labelledby', 'drawer-title');
 }
 
 /** Another background: a scene, or -1 for a two-colour design. What was moved in the last one is stored first. */
 export function show(next: number, all: readonly Piece[]): void {
+  everything = all;
   void flush();
   hand = turning = null;
   chosenId = null;
   scene = next;
-  if (scene < 0) open = false;
   pieces = scene < 0 ? [] : viewOf(all, scene);
   shelf = scene < 0 ? [] : loadShelf(sceneData(scene).id);
   draw();
@@ -593,6 +678,7 @@ export function show(next: number, all: readonly Piece[]): void {
 
 /** News from the background. What is being moved here goes first: its answer will bring the rest. */
 export function update(all: readonly Piece[], lock: boolean): void {
+  everything = all;
   if (lock && !locked) {
     hand = turning = null;
     chosenId = null;

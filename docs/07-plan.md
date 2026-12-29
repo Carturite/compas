@@ -22,8 +22,8 @@ No es un juego para completar.
 - [x] **3. Escenas editables en Pantalla.** Las piezas se mueven ahí mismo, por cuadros, sin otro editor. "Guardar" las deja
   abajo, en una rueda si son muchas; una × las devuelve a la colección. La rueda es recta y también vale para los fondos, a la
   izquierda. "Acomodar pantalla", en Ajustes, lleva a Pantalla.
-- [ ] **4. Colección en Pantalla.** Un botón + abre un panel a la derecha, separado en Jardín, Circo y Teatro (hecho). Falta que
-  reemplace la página actual, con lo que está por descubrir y la música. Cada pista tiene su ícono y un aviso discreto muestra lo nuevo.
+- [x] **4. Colección en Pantalla.** El botón + abre un panel a la derecha, separado en Jardín, Circo, Teatro y Música, que
+  reemplazó a la página de colección. Muestra lo que está por descubrir, cada pista tiene su ícono y un puntito avisa lo nuevo.
 - [ ] **5. Ajustes.** "Tus fondos" en carrusel: el activo al guardar queda por defecto. "Acomodar pantalla". Tiempo de 1, 2, 3 o
   4 horas, o los minutos que se quiera. Sesión propia de 5 a 90 minutos; las muy cortas dicen, con amabilidad, que son para probar.
 - [ ] **6. Música.** Un módulo después de los sitios, con pista y volumen general. Apagada al principio; encendida, suena mientras

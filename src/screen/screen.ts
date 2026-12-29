@@ -22,6 +22,7 @@ import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
 import * as stage from './pieces.js';
+import * as tracks from './tracks.js';
 import { wheelOf } from './wheel.js';
 
 /**
@@ -602,6 +603,7 @@ function accept(next: Snapshot | null): void {
   locked = lock;
   const active = backgroundToShow(next.data).id;
   if (active !== ground && !choosing) show(active);
+  tracks.update(next);
   stage.update(next.data.pieces, locked);
   document.body.classList.toggle('locked', locked);
   draw();
@@ -624,6 +626,7 @@ bindActions($('session'), {
     if (action === 'stay') leaving = false;
     session();
   },
+  onArrival: () => stage.meet(),
 });
 // Starting from here is the focus mode: it fills the screen. It must be asked within the click itself.
 $('session').addEventListener('click', (event) => {
@@ -637,7 +640,8 @@ function sound(s: Snapshot): void {
   soundDot.setAttribute('aria-pressed', String(s.data.settings.musicOn));
   soundDot.setAttribute('aria-label', text);
   soundDot.title = text;
-  if (!hasHiddenPage()) void setMusic(musicFor(s.data, isDevBuild()));
+  // While a track is being heard in the panel, that is what sounds.
+  if (!hasHiddenPage() && !tracks.isHearing()) void setMusic(musicFor(s.data, isDevBuild()));
 }
 
 const colours = $<HTMLButtonElement>('palette');
@@ -750,6 +754,7 @@ addEventListener('resize', () => {
 });
 chrome.storage.onChanged.addListener(() => void refresh());
 setInterval(tick, 1000);
+tracks.setup({ snapshot: accept, say });
 stage.setup({
   snapshot: accept,
   say,
@@ -764,5 +769,10 @@ stage.setup({
 fullDot();
 wake();
 void refresh().then(() => {
-  if (snap?.data.state.kind === 'idle') say(isDesign(ground) ? S.screen.invite : S.screen.inviteScene);
+  // Settings and the popup lead here: to the collection, or to who just arrived. Only the first time, not on reload.
+  const to = location.hash;
+  if (to) history.replaceState(null, '', location.pathname);
+  if (to === '#coleccion') stage.openCollection();
+  else if (to === '#llegada') stage.meet();
+  else if (snap?.data.state.kind === 'idle') say(stage.arrivedHere() || (isDesign(ground) ? S.screen.invite : S.screen.inviteScene));
 });

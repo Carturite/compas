@@ -9,7 +9,7 @@ import { S } from './strings.js';
 /** The break is told once, wherever it is seen first: the popup or the screen. Pages mark it with `markSeen`. */
 export const BREAK_PLACE = 'recreo';
 
-/** The piece this session brought, falling into place the first time it is seen. Touching it opens the book. */
+/** The piece this session brought, falling into place the first time it is seen. Touching it goes to meet it in the screen. */
 export function arrivalPiece(s: Snapshot, at: number): string {
   const piece = arrivedAt(s.data.pieces, at);
   if (!piece) return '';

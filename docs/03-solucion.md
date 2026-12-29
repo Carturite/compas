@@ -17,8 +17,7 @@
 | `background/` | Service worker: alarmas (`chrome.alarms`), reglas de bloqueo (`declarativeNetRequest`), ícono. |
 | `popup/` | La pantalla principal: estado + un botón. |
 | `blocked/` | Pantalla que se ve al entrar a un sitio bloqueado. |
-| `collection/` | El libro de la colección: un capítulo por escena. |
-| `screen/` | La pantalla: el fondo activo en grande, con la hora, la brújula y las figuras que se mueven. |
+| `screen/` | La pantalla: el fondo activo en grande, con la hora, la brújula y las figuras que se mueven, y la colección en su panel. |
 | `offscreen/` | Página oculta que hace sonar la música en Chrome. |
 | `options/` | Ajustes: tiempo diario, lista de sitios, modo estricto. |
 | `platform/` | Adaptadores a APIs del navegador (storage, alarms, reglas). Permite testear `core/` y reutilizarlo en la etapa 2. |
@@ -131,7 +130,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   **El último dejado queda adelante:** a la misma profundidad (misma fila, mismo árbol, cuerda o perchero) manda el orden
   en que se dejaron (`Placement.z`, que también sincroniza); entre filas distintas sigue mandando la perspectiva.
 - **Dibujo:** `shared/scene.ts` + `shared/board.ts` pintan la escena actual como SVG: nítida, en una franja
-  de arriba del popup y en la pantalla completa; ajustes y colección no la llevan detrás. En el popup, solo fuera de una sesión
+  de arriba del popup y en la pantalla completa; ajustes y el panel de la colección no la llevan detrás. En el popup, solo fuera de una sesión
   (`focus` y `waiting` no la dibujan, tampoco la pantalla de bloqueo); de fondo llena la pantalla (`slice`), al editar se ve entera
   (`meet`) con la cuadrícula de cada piso.
 - **Compañero del popup:** `companionOf` (`core/board.ts`) elige uno de los personajes ganados según el día; los objetos no salen.
@@ -155,10 +154,14 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   por donde salen; nada se desvanece.
 - **Guardado:** no hay que confirmar. Cada cambio manda la disposición de esa escena al background (`saveBoard`), que la valida
   entera con `core/` (o no aplica nada); su respuesta es la que queda. Lo que llega mientras se mueve una pieza espera a que se suelte.
-- **Libro de la colección** (`collection/`): lee `chapterOf` (cada pieza de una escena, cuántas hay y desde cuándo). Solo se mira;
-  se acomoda en la pantalla.
+- **La colección** (`#drawer`, en `screen/pieces.ts`): lee `chapterOf` (cada pieza de un mundo y cuántas hay). Es la única, así
+  que + está también en los fondos de dos colores; ahí solo se mira. `screen/tracks.ts` dibuja la música: una pista se escucha
+  mientras el panel está abierto y no hay sesión. Con `#coleccion` la pantalla abre el panel (ajustes) y con `#llegada` muestra a
+  quien acaba de llegar (la pieza del recreo).
+- **Aviso de lo nuevo** (`.new`): compara `earnedAt` con lo ya visto en cada mundo. Lo que la persona guarda o devuelve no es
+  noticia. Si una pieza llegó de pie a la escena y nadie vio el recreo, la pantalla lo dice una vez al abrirse.
 - **Una pieza que llega** (`shared/drop.ts` + `.drop` en `base.css`): cae y se asienta sobre su sombra, solo con CSS. Es la
-  única celebración y se reutiliza donde haga falta; hoy, en el recreo y en el libro. `platform/seen.ts` recuerda en
+  única celebración y se reutiliza donde haga falta; hoy, en el recreo; en el panel, lo nuevo usa la misma caída. `platform/seen.ts` recuerda en
   `localStorage` (por equipo, solo estético) qué se mostró ya en cada lugar, para que caiga una sola vez.
 - Sin borrado ni pérdidas: cancelar o posponer no quita personajes. Las piezas de cuatro bloques de antes se convierten
   en gatitos del jardín al cargar o al sincronizar (mismo id, mismo gatito en todos los equipos).

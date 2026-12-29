@@ -30,7 +30,7 @@
     <div id="hand" class="side">
       <div id="wheel" role="group" hidden></div>
       <div id="shelf" role="group"></div>
-      <button type="button" class="dot" id="more" hidden></button>
+      <button type="button" class="dot" id="more"></button>
     </div>
     <div id="session">
       <div id="panel"></div>
@@ -38,8 +38,12 @@
     </div>
     <p id="say" role="status"></p>
     <aside id="drawer" hidden>
-      <header><h2 id="drawer-title" class="title"></h2><button type="button" class="dot big" id="shut-drawer"></button></header>
+      <header>
+        <div class="bar"><h2 id="drawer-title" class="title"></h2><button type="button" class="dot big" id="shut-drawer"></button></div>
+        <nav id="worlds" aria-labelledby="drawer-title"></nav>
+      </header>
       <div id="collection"></div>
+      <section id="music" data-world="musica"></section>
     </aside>
     <script type="module" src="screen.js"></script>
   </body>

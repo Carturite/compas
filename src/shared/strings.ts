@@ -116,6 +116,7 @@ export const S = {
     open: 'Colección',
     have: (have: number, total: number) => `${have} de ${total}`,
     toCome: 'Por descubrir',
+    news: 'Tu colección: llegó algo nuevo',
     empty: 'Aquí todavía no llega nadie. Cada sesión completa trae una pieza.',
     /** One line per chapter, by scene id. */
     story: {
@@ -137,6 +138,8 @@ export const S = {
     stop: 'Parar',
     use: 'Usar',
     using: 'Elegida',
+    chosen: (name: string) => `${name} acompaña tus sesiones.`,
+    chosenOff: (name: string) => `Elegiste ${name}. Para oírla en tus sesiones, enciende la nota de abajo.`,
     opened: (name: string) => `Llegó música nueva: ${name}. Está en tu colección.`,
     tracks: {
       jardin: { name: 'Lluvia en el jardín', about: 'Acordes tibios y gotas de melodía.' },
@@ -217,6 +220,8 @@ export const S = {
     edit: 'Acomodar pantalla',
     shut: 'Cerrar la colección',
     noneLeft: 'Por ahora, nada por aquí.',
+    needsScene: 'Los personajes van en las escenas. Elige una abajo, a la izquierda.',
+    here: (name: string) => `Llegó: ${name}. Ya está en tu escena.`,
     placed: 'Ya está en la escena. Arrástrala donde quieras.',
     full: 'La escena está llena. Guarda otra pieza primero.',
     kept: 'Guardada. Te espera abajo.',

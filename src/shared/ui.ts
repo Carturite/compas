@@ -81,7 +81,12 @@ export function focusMinutes(snap: Snapshot): number {
  */
 export function bindActions(
   root: HTMLElement,
-  handlers: { onSnapshot: (s: Snapshot) => void; onLocal: (action: string, el: HTMLElement) => void },
+  handlers: {
+    onSnapshot: (s: Snapshot) => void;
+    onLocal: (action: string, el: HTMLElement) => void;
+    /** Touching who just arrived, where they can be shown right there. Elsewhere it opens the screen. */
+    onArrival?: () => void;
+  },
 ): void {
   root.addEventListener('click', async (event) => {
     const el = (event.target as HTMLElement).closest<HTMLElement>('[data-action]');
@@ -121,7 +126,8 @@ export function bindActions(
         });
         break;
       case 'collection':
-        await chrome.tabs.create({ url: chrome.runtime.getURL('collection/collection.html') });
+        if (handlers.onArrival) handlers.onArrival();
+        else await chrome.tabs.create({ url: chrome.runtime.getURL('screen/screen.html#llegada') });
         break;
       case 'screen':
         await chrome.tabs.create({ url: chrome.runtime.getURL('screen/screen.html') });

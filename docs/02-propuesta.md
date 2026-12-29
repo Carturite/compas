@@ -36,7 +36,7 @@ ventanas y viajan entre equipos. Las escenas conservan siempre sus propios color
 **Al enfocarte, el mundo queda en dos colores; al descansar, vuelven los personajes.** Solo la pantalla, si elegiste una
 escena, la conserva durante la sesión. Fuera de una sesión, el popup es una
 ventana nítida a tu escena (un jardín, un circo…), y en su borde se asoma uno de tus personajes, otro cada día; en el recreo,
-quien acaba de llegar. Ajustes y la colección tienen siempre el fondo de tu color, porque lo importante es lo que se lee.
+quien acaba de llegar. Ajustes y el panel de la colección tienen siempre el fondo de tu color, porque lo importante es lo que se lee.
 Durante la sesión, en el popup no hay escena: solo la brújula, que es el reloj. Su aguja gira hasta llegar a la abertura, la salida.
 Cada sesión completa regala una pieza al azar: un objeto, un personaje o un personaje que parpadea (gatitos con ropa
 de época, pájaros de circo, músicos del teatro y su utilería). Desde el primer día puede salir cualquiera, de cualquier
@@ -54,9 +54,11 @@ que se van abriendo. Se elige por su imagen en ajustes (los cerrados dicen con c
 la pantalla, y es el mismo en el popup y en la pantalla. Con un fondo de dos colores activo, los personajes
 siguen llegando a la última escena elegida.
 
-**Tu colección** es un libro con un capítulo por escena. Lo que ya llegó va primero y a color; lo que falta, debajo,
-como siluetas suaves bajo un solo título; y lo nuevo cae en su lugar la primera vez que abres su capítulo. Se abre desde la pieza que llega en el recreo
-o desde ajustes.
+**Tu colección** es el panel que abre + en la pantalla, con cualquier fondo. Tiene tres mundos (Jardín, Circo y Teatro) y la
+música, con un ícono arriba para saltar a cada uno. En cada mundo va primero lo que ya llegó y, debajo, lo que falta, como
+siluetas suaves bajo un solo título. Si llegó algo que no has visto, + lleva un puntito quieto; al abrir, el panel empieza por
+ahí, lo nuevo cae en su lugar una vez y el aviso se va. También se abre desde ajustes. Tocar la pieza que llega en el recreo lleva a la pantalla, a
+conocerla: elegida, si ya está en la escena; si no, en el panel.
 
 - Los personajes nunca se pierden: nada se borra ni hay castigo por cancelar.
 - Si no queda lugar, los nuevos esperan en la colección.
@@ -94,7 +96,7 @@ Pistas suaves en bucle, hechas para compaz y sin derechos de terceros. **Apagada
 y solo si la persona las enciende (popup, pantalla o ajustes). Entran y salen de a poco.
 
 - Son cinco y se abren con 0, 10, 20, 35 y 50 piezas ganadas. Una vez abierta, una pista no se cierra.
-- Viven en el capítulo "Música" de la colección, como discos: ahí se escuchan y se elige cuál acompaña.
+- Viven en "Música", en el panel de la colección, cada una con su ícono: ahí se escuchan antes y se elige cuál acompaña.
 - La pista elegida viaja entre equipos; que suene y su volumen no, para que otro equipo nunca suene solo.
 
 ## Bloqueo inicial
