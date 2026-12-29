@@ -215,6 +215,7 @@ const groundName = (id: string): string => (isDesign(id) ? S.screen.designs[id] 
 
 const turnDesigns = wheelOf($('designs'));
 const turnShelf = wheelOf($('shelf'));
+const allHome = $('all');
 let pilesKey = '';
 function piles(): void {
   const open = snap ? openBackgrounds(snap.data, opensAll(snap.data)) : [];
@@ -227,6 +228,8 @@ function piles(): void {
     $('designs').innerHTML = open
       .map((id) => dot(`data-ground="${id}" aria-pressed="${id === ground}"`, groundName(id), BACKGROUND_ICONS[id] ?? ''))
       .join('');
+    // It turns with them, at the end.
+    $('designs').append(allHome);
     $('designs').scrollLeft = at;
     $('designs').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     turnDesigns();
@@ -481,7 +484,7 @@ $('designs').addEventListener('click', (event) => {
   const dot = (event.target as HTMLElement).closest<HTMLElement>('.dot');
   if (dot?.dataset.ground) void choose(dot.dataset.ground);
 });
-$('all').addEventListener('click', () => {
+allHome.addEventListener('click', () => {
   items = home.map((i) => ({ ...i }));
   selected = null;
   settle();
@@ -763,9 +766,9 @@ grip.title = S.screen.grip;
 homeDot.innerHTML = BACK;
 homeDot.setAttribute('aria-label', S.screen.home);
 homeDot.title = S.screen.home;
-$('all').innerHTML = BACK;
-$('all').title = S.screen.allHome;
-$('all').setAttribute('aria-label', S.screen.allHome);
+allHome.innerHTML = BACK;
+allHome.title = S.screen.allHome;
+allHome.setAttribute('aria-label', S.screen.allHome);
 keepDot.innerHTML = BOOK;
 keepDot.setAttribute('aria-label', S.screen.keep);
 keepDot.title = S.screen.keep;
