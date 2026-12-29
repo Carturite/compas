@@ -14,7 +14,8 @@ import { send } from '../platform/messaging.js';
 import { backgroundToShow, designSvg } from '../shared/board.js';
 import { showProgress } from '../shared/gift.js';
 import '../shared/palette.js';
-import { CLOCK, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
+import { nextPalette } from '../core/palette.js';
+import { CLOCK, HALVES, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { wheelOf } from '../shared/wheel.js';
@@ -184,6 +185,7 @@ function showPieces(snap: Snapshot): void {
   const lines = pieces.length ? [S.pieces.summary(distinct, PIECE_KINDS.length, waiting)] : [S.pieces.none];
   $('pieces-summary').innerHTML = lines.map((l) => `<span class="block">${l}</span>`).join('');
   showBackgrounds(openBackgrounds(snap.data, opensAll(snap.data)), active.id);
+  showPalette(snap);
   showProgress(snap, $('bar'));
   showTrial(snap);
 }
@@ -359,6 +361,19 @@ form.addEventListener('submit', async (event) => {
   status.textContent = granted ? S.options.saved : S.options.permissionDenied;
   clearTimeout(statusTimer);
   statusTimer = window.setTimeout(() => (status.textContent = ''), 3000);
+});
+
+/** The two colours of everything, as in the screen: each touch goes to the next pair, at once. */
+const colours = $<HTMLButtonElement>('palette');
+function showPalette({ data: { settings } }: Snapshot): void {
+  const text = S.palette.change(S.palette.names[settings.palette]);
+  colours.innerHTML = HALVES;
+  colours.dataset.next = nextPalette(settings.palette);
+  colours.title = text;
+  colours.setAttribute('aria-label', text);
+}
+colours.addEventListener('click', async () => {
+  showPieces(await send({ type: 'saveSettings', settings: { palette: colours.dataset.next as Settings['palette'] } }));
 });
 
 // Arranging the screen is about the one in the middle: it is saved on the way there.

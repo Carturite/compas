@@ -27,7 +27,7 @@ las redes se les comen el día. No hace falta saber nada técnico.
 
 ## Tus dos colores
 
-Todo Compaz usa dos colores a la vez, un pastel y uno profundo, y cada persona elige cuáles con un botón de la pantalla: azul y
+Todo Compaz usa dos colores a la vez, un pastel y uno profundo, y cada persona elige cuáles con un botón de la pantalla, que también está en ajustes, junto a "Tu colección": azul y
 terracota (el de siempre), amarillo y morado, verde y naranjo, o blanco sobre un negro suave, para la noche. Valen para todas las
 ventanas y viajan entre equipos. Las escenas conservan siempre sus propios colores.
 
