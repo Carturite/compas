@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  carrierOf, clusterOf, contains, detach, DESIGNS, fromSaved, goHome, gripAt, holdAt, homeOf, isHome, isOwn, isSeen, keep, loopsOf, move,
+  brought, carrierOf, clusterOf, contains, detach, DESIGNS, fromSaved, goHome, gripAt, holdAt, homeOf, isHome, isOwn, isSeen, keep, loopsOf, move,
   pivotOf, refit, reshape, takeOff, toCentre, toFront, toSaved, type Item, type Point,
 } from '../src/core/poster.js';
 import { holderOf, lettersOf, pieceAt } from '../src/core/clock.js';
@@ -233,4 +233,23 @@ test('a composition is one\'s own when something moved, was put away or came apa
     assert.equal(isOwn(takeOff(home, 'hora', 'hora/f', [0, 38]), home), true);
     assert.equal(isOwn(goHome(move(home, 'aro', 20, 0), 'aro', home), home), false);
   }
+});
+
+test('figures put away in one design can be taken out in any other background, never twice', () => {
+  const franjas = keep(keep(homeOf('franjas'), 'franja1', true), 'hora', true);
+  const arcos = keep(keep(homeOf('arcos'), 'arco1-ring50', true), 'aro', true);
+  for (const id of ['circulos', 'rayos', 'jardin']) {
+    const home = homeOf(id);
+    const away = brought([franjas, arcos, franjas], home);
+    assert.deepEqual(away.map((i) => i.id), ['franja1', 'arco1-ring150', 'arco1-ring100', 'arco1-ring50'], 'neither the clock nor the compass');
+    const here = keep([...home, ...clusterOf(away, 'franja1')], 'franja1', false);
+    const back = fromSaved(JSON.parse(JSON.stringify(toSaved(here))), home);
+    assert.deepEqual(back, here, 'it stays there');
+    assert.deepEqual(brought([franjas], back), []);
+    assert.equal(isHome(back, 'franja1', home), false);
+    assert.equal(isOwn(back, home), true);
+    assert.deepEqual(fromSaved([{ id: 'franja1', x: 'no' }], home), home);
+  }
+  assert.deepEqual(brought([franjas], homeOf('franjas')), []);
+  assert.deepEqual(brought([homeOf('franjas')], homeOf('rayos')), [], 'what is in use stays there');
 });

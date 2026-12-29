@@ -216,6 +216,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Guardado:** `localStorage`, por equipo y por fondo (`platform/poster.ts`); no se sincroniza, cada pantalla es distinta.
   Se recuerda también la forma de la pantalla donde se acomodó: en otra (la completa), `refit` lo muestra adaptado sin cambiar lo
   guardado. Sobre una escena, cada cosa sigue en su esquina; en un diseño solo entra lo que quedaría cortado.
+- **Entre fondos:** `brought` junta lo guardado en los demás y ofrece lo que aquí no está; al sacarlo se copia a esta composición y
+  en la suya sigue guardado. Fuera de su diseño no tiene un lugar propio: se guarda, o "todo a su lugar" lo quita de ahí.
 - Sin animación continua: solo se redibuja al tocar algo o cuando cambia el minuto.
 - **Modo enfoque:** la página usa los mismos mensajes que el popup (`bindActions`, `leavingPanel`). La pantalla completa
   (`platform/fullscreen.ts`) se pide dentro del mismo clic, como exige el navegador; por eso no se puede abrir ya completa

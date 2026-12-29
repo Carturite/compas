@@ -185,6 +185,19 @@ export function homeOf(design: string): Item[] {
   }
 }
 
+/**
+ * Only the figures of the designs travel to other backgrounds: the clock, its letters and the compass are already in
+ * all of them, and the one that is there stays. Each one can be once in every background, like the pieces of the scenes.
+ */
+const TRAVELLERS: ReadonlyMap<string, Item> = new Map(
+  DESIGNS.flatMap(homeOf).flatMap((i) => (i.shape === 'clock' || i.figure === 'brujula' ? [] : [[i.id, i] as const])),
+);
+/** What was put away in other backgrounds, to take it out in one that has none of it yet. */
+export function brought(others: readonly (readonly Item[])[], here: readonly Item[]): Item[] {
+  const taken = new Set(here.map((i) => i.id));
+  return others.flat().filter((i) => i.kept && TRAVELLERS.has(i.id) && !taken.has(i.id) && taken.add(i.id));
+}
+
 // ---- What moves together ----
 
 /** The piece and whatever is still attached to it. */
@@ -423,14 +436,16 @@ export function fromSaved(raw: unknown, home: readonly Item[]): Item[] {
   const rows = (Array.isArray(raw) ? raw : []).filter((v): v is Partial<Item> => typeof v === 'object' && v !== null);
   const ok = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) < FAR;
   const order = new Map<string, number>();
-  const items = home.map((h) => {
+  // Figures brought from another design come after its own.
+  const guests = [...TRAVELLERS.values()].filter((t) => rows.some((v) => v.id === t.id) && !home.some((h) => h.id === t.id));
+  const items = [...home, ...guests].flatMap((h) => {
     const at = rows.findIndex((v) => v.id === h.id);
     const v = rows[at];
-    if (!v || !ok(v.x) || !ok(v.y) || !ok(v.r) || !ok(v.s)) return h;
+    if (!v || !ok(v.x) || !ok(v.y) || !ok(v.r) || !ok(v.s)) return guests.includes(h) ? [] : [h];
     order.set(h.id, at);
     const [low, high] = LIMITS[h.shape];
     const s = Math.min(high, Math.max(low, v.s));
-    return { ...h, x: v.x, y: v.y, r: v.r, s, tied: h.tied && v.tied === true, kept: v.kept === true };
+    return [{ ...h, x: v.x, y: v.y, r: v.r, s, tied: h.tied && v.tied === true, kept: v.kept === true }];
   });
   if (home.some((h) => h.id === CLOCK)) {
     rows.forEach((v, at) => {

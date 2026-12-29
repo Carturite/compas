@@ -20,6 +20,10 @@ function read(): Stored {
 
 export const loadItems = (background: string): Item[] => fromSaved(read().sets?.[background], homeOf(background));
 
+/** As they were left in the other backgrounds. */
+export const loadOthers = (background: string): Item[][] =>
+  Object.keys(read().sets ?? {}).filter((id) => id !== background).map(loadItems);
+
 /** The designs this person has arranged in their own way. */
 export const ownDesigns = (): string[] => DESIGNS.filter((id) => isOwn(loadItems(id), homeOf(id)));
 

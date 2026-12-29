@@ -2,7 +2,7 @@ import { CLOCK as WHOLE, DATE, holderOf, isWithin, lettersOf, pieceAt, TIME, typ
 import { newBackgrounds, onFresh, touchedBackground } from '../shared/fresh.js';
 import { FACE_FONTS, nextFace, type FaceId } from '../core/face.js';
 import {
-  carrierOf, clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
+  brought, carrierOf, clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
   refit, reshape, takeOff, toCentre, toFront, type Item, type Point, type Shape, type View,
 } from '../core/poster.js';
 import { nextColour, nextPalette } from '../core/palette.js';
@@ -12,7 +12,7 @@ import { sceneData, sceneIndex } from '../core/scenes.js';
 import { opensAll } from '../platform/env.js';
 import { canFill, enterFull, isFull, leaveFull } from '../platform/fullscreen.js';
 import { send } from '../platform/messaging.js';
-import { loadItems, loadView, savePoster } from '../platform/poster.js';
+import { loadItems, loadOthers, loadView, savePoster } from '../platform/poster.js';
 import { keepCompany } from '../platform/presence.js';
 import { markSeen } from '../platform/seen.js';
 import { shelfOfTrial } from '../platform/shelf.js';
@@ -62,6 +62,8 @@ let ground = '';
 let choosing: string | null = null;
 let items: Item[] = [];
 let home: Item[] = [];
+/** The other backgrounds: what was put away in them can be taken out here too. */
+let others: Item[][] = [];
 /** As they were left, and on a screen of which shape: another one (full screen) shows them adapted, without changing them. */
 let left: { items: Item[]; view: View } | null = null;
 let snap: Snapshot | null = null;
@@ -330,6 +332,8 @@ function place(el: HTMLElement, x: number, y: number): void {
   el.style.top = `${y}px`;
 }
 
+const hasPlace = (id: string) => isWithin(id, WHOLE) || home.some((h) => h.id === id);
+
 function points(): void {
   const cluster = selected ? clusterOf(items, selected).filter((i) => !i.kept) : [];
   around.hidden = !cluster.length || locked || dragging;
@@ -343,7 +347,8 @@ function points(): void {
     const away = x < toPixels(pivotOf(cluster))[0] ? -1 : 1;
     const fits = cluster[0]!.shape === 'letra' && x + away * 120 > 0 && x + away * 120 < innerWidth;
     const side = fits ? away : x > innerWidth / 2 ? -1 : 1;
-    const back = !isHome(items, selected!, home);
+    // One brought from another design has no place of its own here.
+    const back = hasPlace(selected!) && !isHome(items, selected!, home);
     homeDot.hidden = !back || turning !== null;
     keepDot.hidden = turning !== null;
     place(homeDot, x + side * 32, y);
@@ -428,11 +433,11 @@ function piles(): void {
   }
   freshDots();
   const seen = new Set<string>();
-  $('shelf').innerHTML = items
-    .filter((i) => i.kept)
+  const waiting = [...items.filter((i) => i.kept), ...brought(others, items)];
+  $('shelf').innerHTML = waiting
     .map((i) => {
       if (seen.has(i.id)) return '';
-      const cluster = clusterOf(items, i.id).filter((c) => c.kept);
+      const cluster = clusterOf(waiting, i.id);
       cluster.forEach((c) => seen.add(c.id));
       const whole = cluster.length > 1 && i.figure === 'brujula';
       const name = S.screen.takeOut(whole ? S.screen.compass : S.screen.names[i.shape]);
@@ -695,6 +700,7 @@ allHome.addEventListener('click', () => {
 $('shelf').addEventListener('click', (event) => {
   const id = (event.target as HTMLElement).closest<HTMLElement>('[data-kept]')?.dataset.kept;
   if (!id) return;
+  if (!items.some((i) => i.id === id)) items = [...items, ...clusterOf(brought(others, items), id)];
   items = toFront(keep(items, id, false), id);
   selected = id;
   touched = pivotOf(clusterOf(items, id));
@@ -722,7 +728,8 @@ canvas.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
     // Always in the same order, whatever is on top.
     const parts = list.filter((i) => i.shape === 'letra').map((i) => i.id).sort();
-    const figures = [...home.map((h) => h.id), ...parts].filter((id) => list.some((i) => i.id === id && loopsOf(i).length));
+    const guests = list.filter((i) => i.shape !== 'letra' && !hasPlace(i.id)).map((i) => i.id).sort();
+    const figures = [...home.map((h) => h.id), ...guests, ...parts].filter((id) => list.some((i) => i.id === id && loopsOf(i).length));
     const ids = [...figures, ...stage.standing()];
     if (!ids.length) return;
     const n = (ids.indexOf(selected ?? stage.chosenName()?.id ?? '') + 1) % ids.length;
@@ -957,6 +964,7 @@ function show(next: string): void {
   ground = next;
   home = homeOf(ground);
   items = loadItems(ground);
+  others = loadOthers(ground);
   left = { items, view: loadView(ground) ?? view() };
   refitted();
   stage.show(sceneIndex(ground), snap?.data.pieces ?? []);
