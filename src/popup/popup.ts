@@ -3,7 +3,7 @@ import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { companionOf, nextUnlock } from '../core/board.js';
 import { dayKey } from '../core/time.js';
-import { artUrl, mountScene } from '../shared/board.js';
+import { artUrl, mountActive } from '../shared/board.js';
 import { arrivalPiece, arrivalText, BREAK_PLACE } from '../shared/arrival.js';
 import { BANDS, BOOK, TUNE } from '../shared/icons.js';
 import { markSeen } from '../platform/seen.js';
@@ -115,7 +115,7 @@ function keyFor(s: Snapshot): string {
 
 function render(force = false): void {
   if (!snap) return;
-  if (!isTwoTone(snap)) mountScene(snap.data);
+  if (!isTwoTone(snap)) mountActive(snap.data);
   const key = keyFor(snap);
   if (force || key !== viewKey) {
     viewKey = key;

@@ -18,6 +18,7 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, monospace; 
 .inline label { font-weight: 400; }
 
 /* Things to choose by looking: a session by its size, a background by its picture. */
+#scene-pick { grid-template-columns: repeat(4, 1fr); }
 .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .choice {
   position: relative;
@@ -41,7 +42,7 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, monospace; 
 .arc .rest { fill: var(--paper); stroke: none; }
 @media (prefers-color-scheme: dark) { .arc .rest { fill: var(--ink); } }
 .scene { padding: 6px 6px 10px; }
-.scene img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 9px; }
+.scene :is(img, .poster) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 9px; display: block; }
 .scene input:disabled ~ img { filter: grayscale(1); opacity: 0.35; }
 
 .switch { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
@@ -66,57 +67,6 @@ input[type='range'] { flex: 1; accent-color: var(--accent); }
 #pieces-card { margin-bottom: 12px; }
 .inline.wrap { flex-wrap: wrap; }
 
-/* ---- Edit mode: the board comes forward, settings step aside ---- */
-:root { --editor-h: 168px; }
 body.editing main { display: none; }
-body.editing .board-bg {
-  bottom: var(--editor-h);
-  padding: 16px;
-  filter: none;
-  opacity: 1;
-  pointer-events: auto;
-  z-index: 2;
-  background: var(--bg);
-}
-body.editing .board-bg .board { cursor: pointer; }
-body.editing .board .cell { fill: rgb(255 255 255 / 0.08); stroke: rgb(255 255 255 / 0.5); stroke-width: 2; }
-body.editing .board-bg:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
-
-.editor {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
-  min-height: var(--editor-h);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  padding: 14px 20px;
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-  animation: fade 180ms var(--ease);
-}
-.editor[hidden] { display: none; }
-.editor-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.editor button:disabled { opacity: 0.4; cursor: default; }
-
-.scene-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.scene-tabs[hidden] { display: none; }
-.scene-tabs [aria-selected='true'] { border-color: var(--accent); color: var(--text); box-shadow: 0 0 0 1px var(--accent); }
-.tray { display: flex; flex-wrap: wrap; gap: 8px; max-height: 92px; overflow-y: auto; padding: 2px; }
-.tray button {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 6px;
-  border-radius: 10px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-}
-.tray button[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-
 #pieces-summary .block { display: block; }
+@media (max-width: 480px) { #scene-pick { grid-template-columns: repeat(3, 1fr); } }

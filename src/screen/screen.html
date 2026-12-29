@@ -6,9 +6,21 @@
     <title>compaz · pantalla</title>
     <link rel="icon" href="../icons/marca-32.png" />
     <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="../shared/editor.css" />
     <link rel="stylesheet" href="screen.css" />
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="two-colours" color-interpolation-filters="sRGB">
+        <feColorMatrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" />
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues=".145 .145 1 1" />
+          <feFuncG type="table" tableValues=".388 .388 .69 .69" />
+          <feFuncB type="table" tableValues=".851 .851 .671 .671" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
+    <div class="board-bg" aria-hidden="true" hidden></div>
     <canvas id="canvas" tabindex="0" role="application"></canvas>
     <div id="edges" aria-hidden="true"></div>
     <div id="lost"></div>

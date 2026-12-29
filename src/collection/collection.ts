@@ -5,7 +5,7 @@ import { send } from '../platform/messaging.js';
 import { isDevBuild } from '../platform/env.js';
 import { setMusic } from '../platform/player.js';
 import { markSeen, seenUpTo } from '../platform/seen.js';
-import { mountBackground, sceneToShow } from '../shared/board.js';
+import { mountActive, mountBackground, sceneToShow } from '../shared/board.js';
 import { dropArt, dropPiece } from '../shared/drop.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
@@ -64,7 +64,7 @@ function renderMusic(s: Snapshot): void {
   const focused = (document.activeElement as HTMLElement | null)?.dataset;
   const again = focused?.hear ? `[data-hear="${focused.hear}"]` : focused?.use ? `[data-use="${focused.use}"]` : '';
   drawn = key;
-  mountBackground(viewOf(s.data.pieces, sceneToShow(s.data)), { scene: sceneToShow(s.data) });
+  mountActive(s.data);
   selectTab();
   page.setAttribute('aria-labelledby', 'chapter-musica');
   const seen = seenUpTo('coleccion:musica');

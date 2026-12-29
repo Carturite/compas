@@ -18,7 +18,7 @@
 | `popup/` | La pantalla principal: estado + un botón. |
 | `blocked/` | Pantalla que se ve al entrar a un sitio bloqueado. |
 | `collection/` | El libro de la colección: un capítulo por escena. |
-| `screen/` | La pantalla de dos colores: figuras que se mueven, la hora y la brújula. |
+| `screen/` | La pantalla: el fondo activo en grande, con la hora, la brújula y las figuras que se mueven. |
 | `offscreen/` | Página oculta que hace sonar la música en Chrome. |
 | `options/` | Ajustes: tiempo diario, lista de sitios, modo estricto. |
 | `platform/` | Adaptadores a APIs del navegador (storage, alarms, reglas). Permite testear `core/` y reutilizarlo en la etapa 2. |
@@ -68,7 +68,10 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   parpadea; `tipo` en `escena.json`) y luego una pieza de ese tipo, de cualquier escena aunque su fondo siga cerrado.
   Pueden repetirse (cada repetida es una pieza más), pero si la última fue repetida y falta alguna, la siguiente es una
   de las que faltan (`nextReward`). Se guardan hasta 400; con ese tope lleno solo llegan las que faltan.
-  Llega a la escena elegida como fondo en ajustes (`Settings.scene`, sincronizado); si no hay lugar, espera en su bandeja.
+  Llega a la última escena elegida como fondo (`Settings.scene`, sincronizado); si no hay lugar, espera en su bandeja.
+- **Fondo activo** (`Settings.background`, sincronizado; `core/backgrounds.ts`): el id de un diseño de dos colores o de una escena.
+  Elegir una escena también cambia `Settings.scene`. `mountActive` lo dibuja en cada página; un diseño, como un solo trazo SVG
+  (`designSvg`, `evenodd`). Datos de antes usan su escena como fondo.
 - **Fondos desbloqueables:** cada escena dice con cuántos personajes ganados se abre (`desbloqueo` en su `escena.json`;
   el jardín 0, el circo 15, el teatro 40). Se cuentan los ganados en total, que nunca bajan, así un fondo abierto no se cierra.
   El popup avisa en una esquina cuántos faltan ("Fondo nuevo en 7") y, en el recreo en que se abre, lo anuncia una vez.
@@ -107,7 +110,10 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   sincronización). Casi todo trabaja sobre una escena a la vez: `viewOf` muestra las piezas como están en esa escena
   (`Placed`, con su lugar o `null` = bandeja) y `withView` guarda la vista de vuelta. Una pieza ocupa 1 a 3 cuadritos a lo
   ancho y una fila de fondo; su alto sale del dibujo (`sw`, `sh` en anchos de cuadrito), así un gatito que se estira ocupa
-  una celda pero se ve alto. No se gira, se voltea (`flip`). Hoy casi todas ocupan 1 cuadrito; el cañón, las dos plataformas
+  una celda pero se ve alto. No se gira, se voltea (`flip`).
+  **Tamaño** (`Placement.size`, 0,6 a 1,4 en pasos de 0,05; sin `size` = el suyo): cambia el dibujo y los cuadritos que ocupa
+  (`shapeSize` redondea su ancho, mínimo 1). `adjustPiece` gira y cambia el tamaño en su lugar, y no hace nada si no cabe. Es
+  propio de cada escena y viaja en la sincronización en una tabla aparte (`k`), que las versiones anteriores ignoran. Hoy casi todas ocupan 1 cuadrito; el cañón, las dos plataformas
   del circo y el trono 2, el arco del teatro 3. Todos los pájaros del circo ocupan 1.
 - **No ocupa lugar** (`capa`): en el teatro, alfombras, arco, farol y atril con libro (`detras`), macetero y atril para
   hablar (`delante`); en el circo, cañón y diana (`detras`), varita, clavas, pelotitas y los dos carros (`delante`).
@@ -134,8 +140,9 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   (`base.css`): invisible casi todo el ciclo y visible un instante (~150 ms) al final; cada uno con su ritmo (35 a 55 s)
   y su desfase sacados de su id, y uno de cada tres parpadea dos veces seguidas. Sin temporizadores en JavaScript; con
   "reducir movimiento" no se anima. En la bandeja no parpadean.
-- **Editor (álbum):** solo en ajustes, con selector de fondo. Pestañas por cada escena abierta y la bandeja de esa escena; mouse (clic en el dibujo para tomar, clic para
-  dejar, clic derecho o R para voltear; con una pieza en la mano, las piezas de la escena donde puede subirse llevan un
+- **Editor (álbum)** (`shared/editor.ts` + `editor.css`): el mismo en ajustes y en la pantalla. Un personaje se arrastra; el elegido
+  lleva los puntos blancos (girar y tamaño, volver a su tamaño, a la bandeja), y con teclado + y − lo cambian y 0 lo devuelve. Pestañas por cada escena abierta y la bandeja de esa escena; mouse (arrastrar, o clic en
+  la bandeja y clic para dejar; clic derecho o R para voltear; con una pieza en la mano, las piezas de la escena donde puede subirse llevan un
   contorno blanco fino y la que está bajo el puntero uno grueso, tenue si no cabe; es un filtro SVG, sin animación.
   Mientras una base está resaltada, el clic la usa aunque el puntero se haya corrido un poco a los lados o hacia arriba
   (hasta su propia altura, donde se ve al que se sube), así no se cae a la casilla de atrás) y teclado (flechas, F para cambiar de piso, Enter, R, Supr para la bandeja, Esc).
@@ -150,7 +157,11 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - Sin borrado ni pérdidas: cancelar o posponer no quita personajes. Las piezas de cuatro bloques de antes se convierten
   en gatitos del jardín al cargar o al sincronizar (mismo id, mismo gatito en todos los equipos).
 
-## Pantalla de dos colores
+## Pantalla
+
+- **Fondo:** el activo. Los diseños se pintan en el `<canvas>`; una escena va detrás, en `.board-bg`, y encima solo la hora y la
+  brújula, blancas con borde azul noche. En una sesión, un filtro SVG (`#two-colours`) la pasa a coral y azul y CSS esconde a los
+  personajes.
 
 - **Núcleo** (`core/poster.ts`): figuras, tamaños mínimos y máximos, composición inicial de cada diseño (`homeOf`), separar,
   volver y guardar. El centro es (0, 0) y siempre se ven al menos 1400 × 1000 unidades, así una composición cabe en
@@ -158,7 +169,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Negativo:** un `<canvas>` pintado con `xor`: donde dos figuras se cruzan queda transparente y se ve el papel. El orden no
   cambia el dibujo; la última tocada queda adelante solo para tomarla primero.
 - **Punto blanco** (`gripAt`): al lado del borde más cercano a donde se tomó la figura, siempre dentro de la pantalla.
-- **Guardado:** `localStorage`, por equipo y por diseño (`platform/poster.ts`); no se sincroniza, cada pantalla es distinta.
+- **Guardado:** `localStorage`, por equipo y por fondo (`platform/poster.ts`); no se sincroniza, cada pantalla es distinta.
 - Sin animación continua: solo se redibuja al tocar algo o cuando cambia el minuto.
 - **Modo enfoque:** la página usa los mismos mensajes que el popup (`bindActions`, `leavingPanel`). La pantalla completa
   (`platform/fullscreen.ts`) se pide dentro del mismo clic, como exige el navegador; por eso no se puede abrir ya completa
@@ -201,6 +212,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 
 ## Herramientas de desarrollo
 
+- Después de compilar hay que **recargar la extensión** en `chrome://extensions`: si no, las páginas son nuevas pero el service worker
+  sigue siendo el anterior y descarta los ajustes que no conoce (así se perdía la casilla de la música).
 - En las compilaciones locales (`npm run build`, marca `DEV` en `platform/build.ts`) están abiertas todas las escenas y la
   bandeja tiene una pieza de cada tipo (`withCatalog`, ids `dev-…`). Esas piezas no se sincronizan ni cuentan para
   abrir fondos. Ya no hay botón para completar sesiones.

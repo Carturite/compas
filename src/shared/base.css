@@ -124,6 +124,31 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
   mask: url(../icons/brujula.svg) center / contain no-repeat;
 }
 
+/* Every control is the same white point. Its touch area is bigger than what is seen. */
+.dot {
+  --ink: #2563d9;
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.dot::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.dot svg { position: relative; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dot:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.dot[hidden] { display: none; }
+
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .center { text-align: center; }
@@ -151,6 +176,8 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
 :where(body > :not(.board-bg)) { position: relative; z-index: 1; }
 
 .board image { image-rendering: pixelated; }
+/* A two-colour design as a picture: always the day colours, like the screen itself. */
+.poster { background: #ffb0ab; fill: #2563d9; }
 /* The grid only shows while arranging kittens. */
 .board .cell { fill: none; stroke: none; }
 .board .scene, .board .prop { pointer-events: none; }

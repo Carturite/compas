@@ -1,5 +1,7 @@
-import { backgroundScene, floorOf, floorsOf, sceneOfPiece, shapeSize, viewOf } from '../core/board.js';
+import { backgroundScene, floorOf, floorsOf, sceneOfPiece, shapeSize, sizeOf, viewOf } from '../core/board.js';
+import { activeBackground } from '../core/backgrounds.js';
 import type { Point } from '../core/perspective.js';
+import { homeOf as compositionOf, loopsOf, type DesignId } from '../core/poster.js';
 import { blinkOf, footOf, hangs, homeOf, layerOf, lookSize, topOf } from '../core/scenes.js';
 import type { AppData, PieceKind, Placed, Placement } from '../core/types.js';
 import { isDevBuild } from '../platform/env.js';
@@ -35,7 +37,7 @@ function area(view: Projection, f: number, x: number, y: number, w: number, h: n
 
 /** Where a character's feet touch its floor, in picture pixels: left and right ends of its cells. */
 function feet(view: Projection, kind: PieceKind, at: Placement): [Point, Point] {
-  const { w, h } = shapeSize(kind);
+  const { w, h } = shapeSize(kind, at.size);
   const t = view.floors[floorOf(at)]!.toPicture;
   return [t(at.x, at.y + h - FEET), t(at.x + w, at.y + h - FEET)];
 }
@@ -52,10 +54,10 @@ interface Spot {
 }
 
 /** A drawing of `kind` whose feet are at (x, y), `cell` px per cell; hanging ones hang below that point. */
-function spotAt(kind: PieceKind, x: number, y: number, cell: number, hanging: boolean, depth: number): Spot {
+function spotAt(kind: PieceKind, x: number, y: number, cell: number, size: number, hanging: boolean, depth: number): Spot {
   const look = lookSize(kind);
-  const width = look.w * cell;
-  const height = look.h * cell;
+  const width = look.w * cell * size;
+  const height = look.h * cell * size;
   return { left: x - width / 2, top: hanging ? y : y - height * footOf(kind), width, height, cell, depth };
 }
 
@@ -77,17 +79,17 @@ function spotOf(
     if (!base?.placed || top === undefined || seen > pieces.length) return null;
     const below = spotOf(view, pieces, base.kind, base.placed, seen + 1);
     if (!below) return null;
-    return spotAt(kind, below.left + below.width / 2, below.top + below.height * top, below.cell, false, below.depth + 0.001);
+    return spotAt(kind, below.left + below.width / 2, below.top + below.height * top, below.cell, sizeOf(at.size), false, below.depth + 0.001);
   }
   const floor = view.scene.floors[floorOf(at)];
   if (!floor) return null;
-  const { w } = shapeSize(kind);
+  const { w } = shapeSize(kind, at.size);
   const [[lx, ly], [rx, ry]] = feet(view, kind, at);
   const y = (ly + ry) / 2;
   const ground = floor.depth ?? y;
   const depth = floor.over === undefined ? ground : view.scene.props[floor.over]!.base + 0.5 + y / 10000;
   const hanging = floor.hang === true && hangs(kind);
-  return spotAt(kind, (lx + rx) / 2, y, Math.hypot(rx - lx, ry - ly) / w, hanging, depth);
+  return spotAt(kind, (lx + rx) / 2, y, Math.hypot(rx - lx, ry - ly) / w, sizeOf(at.size), hanging, depth);
 }
 
 /** Placement order for drawing; someone standing on another piece is always right above it. */
@@ -203,7 +205,7 @@ export function boardSvg(pieces: readonly Placed[], extras: BoardExtras = {}): s
   });
   const g = extras.ghost;
   if (g && g.placement.on === undefined) {
-    const { w, h } = shapeSize(g.kind);
+    const { w, h } = shapeSize(g.kind, g.placement.size);
     const { x, y } = g.placement;
     out.push(
       `<polygon class="spot${g.ok ? '' : ' no-fit'}" points="${area(view, floorOf(g.placement), x, y, w, h)}"></polygon>`,
@@ -264,15 +266,34 @@ export function pieceThumb(kind: PieceKind): string {
 
 let lastKey = '';
 
-/** The scene chosen in settings (every scene is available in development builds). */
+/**
+ * A two-colour design as a picture, as its creator left it: one path for everything, so that where two figures
+ * cross the paper shows again (even-odd). The clock is only on the screen.
+ */
+export function designSvg(design: DesignId): string {
+  const d = compositionOf(design)
+    .filter((i) => i.shape !== 'clock')
+    .flatMap(loopsOf)
+    .map((loop) => `M${poly(loop)}Z`)
+    .join('');
+  return `<svg class="board poster" viewBox="-700 -500 1400 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill-rule="evenodd" d="${d}"></path></svg>`;
+}
+
+/** The scene where characters arrive (every scene is available in development builds). */
 export function sceneToShow(data: Pick<AppData, 'pieces' | 'settings'>): number {
   return backgroundScene(data, isDevBuild());
 }
 
-/** Draws the chosen scene behind the page. */
-export function mountScene(data: Pick<AppData, 'pieces' | 'settings'>): void {
-  const scene = sceneToShow(data);
-  mountBackground(viewOf(data.pieces, scene), { scene });
+export const backgroundToShow = (data: Pick<AppData, 'pieces' | 'settings'>) => activeBackground(data, isDevBuild());
+
+/** Draws the background in use behind the page. */
+export function mountActive(data: Pick<AppData, 'pieces' | 'settings'>): void {
+  const active = backgroundToShow(data);
+  if (active.kind === 'scene') return mountBackground(viewOf(data.pieces, active.scene), { scene: active.scene });
+  const host = document.querySelector<HTMLElement>('.board-bg');
+  if (!host || lastKey === active.id) return;
+  lastKey = active.id;
+  host.innerHTML = designSvg(active.id);
 }
 
 /** Draws a scene behind the page (or, while editing, with the editor extras). Cheap to call often. */

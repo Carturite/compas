@@ -786,3 +786,24 @@ test('a size is kept per scene, on top of others too, and travels between device
   const [bad] = normalizePieces([{ ...pieces[0]!, spots: [{ x: 3, y: 1, flip: false, size: 'grande' }] }]);
   assert.equal(inGarden([bad!])[0]!.placed!.size, undefined);
 });
+
+// ---- One background ----
+
+import { activeBackground, openBackgrounds } from '../src/core/backgrounds.js';
+
+test('designs come with Compaz and scenes open later; exactly one is in use', () => {
+  assert.deepEqual(openBackgrounds([]), ['franjas', 'circulos', 'arcos', 'rayos', 'jardin']);
+  const d = saveSettings(fresh(), { background: 'rayos' });
+  assert.deepEqual(activeBackground(d), { kind: 'design', id: 'rayos' });
+  assert.equal(d.settings.scene, 'jardin', 'characters keep arriving in the last scene');
+  const circus = saveSettings(d, { background: 'circo' });
+  assert.equal(circus.settings.scene, 'circo');
+  assert.equal(activeBackground(circus).id, 'jardin', 'still closed here');
+  assert.equal(activeBackground(circus, true).id, 'circo');
+  assert.equal(saveSettings(d, { background: 'nada' }).settings.background, 'jardin');
+});
+
+test('a device from before, that only knows the scene, still changes the background', () => {
+  assert.equal(saveSettings(fresh(), { scene: 'teatro' }).settings.background, 'teatro');
+  assert.equal(saveSettings(saveSettings(fresh(), { background: 'arcos' }), { scene: 'teatro' }).settings.background, 'arcos');
+});

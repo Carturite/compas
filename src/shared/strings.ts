@@ -141,6 +141,8 @@ export const S = {
     open: 'Pantalla',
     label:
       'Pantalla de dos colores. Enter elige una figura, las flechas la mueven, más y menos cambian su tamaño, coma y punto la giran, S separa una pieza.',
+    inviteScene: 'La hora y la brújula se mueven: ponlas donde quieras.',
+    arrange: 'Acomodar personajes',
     invite: 'Todo se mueve. Mantén presionada la brújula para sacarle una pieza.',
     apart: 'Pieza suelta. Las demás siguen juntas.',
     grip: 'Girar y cambiar el tamaño',
@@ -178,12 +180,16 @@ export const S = {
     /** Small corner note in the popup. */
     nextShort: (left: number) => `Fondo nuevo en ${left}`,
     opened: (scene: string) => `¡Se abrió un fondo nuevo: ${scene}! Elígelo en ajustes.`,
-    background: 'Fondo',
+    background: 'Fondo activo',
     opensWith: (n: number) => `Se abre con ${n}`,
     none: 'Cada sesión completa te regala una pieza de cualquiera de las escenas.',
     edit: 'Acomodar personajes',
     hint: 'Elige un personaje de la bandeja o de la escena.',
-    hintSelected: 'Toca dónde ponerlo (también sobre una mesa, un tambor o un sombrero). R para voltearlo, Esc para soltar.',
+    hintSelected: 'Déjalo donde quieras (también sobre una mesa, un tambor o un sombrero). R para voltearlo, Esc para soltar.',
+    hintChosen: 'Arrástralo para moverlo. El punto blanco lo agranda y lo achica; llévalo al otro lado para girarlo.',
+    grip: 'Girar y cambiar el tamaño',
+    ownSize: 'Volver a su tamaño',
+    noRoom: 'Así no cabe: hay algo al lado.',
     rotate: 'Voltear',
     toTray: 'A la bandeja',
     save: 'Guardar',
@@ -193,7 +199,7 @@ export const S = {
     trayEmpty: 'Todos están en alguna escena.',
     noFit: 'Ahí no cabe. Prueba otro lugar.',
     boardLabel:
-      'Escena. Flechas para moverte, F para cambiar de lugar (suelo, tarimas, bancos, trapecios), Enter para tomar o dejar un personaje, R para voltearlo, Supr para mandarlo a la bandeja, Esc para soltar.',
+      'Escena. Flechas para moverte, F para cambiar de lugar (suelo, tarimas, bancos, trapecios), Enter para tomar o dejar un personaje, R para voltearlo, más y menos para cambiar su tamaño, 0 para volver al suyo, Supr para mandarlo a la bandeja, Esc para soltar.',
   },
 
   notify: {

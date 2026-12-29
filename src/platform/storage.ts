@@ -10,7 +10,8 @@ export async function loadData(): Promise<AppData> {
   const history = Array.isArray(raw.history) ? raw.history : [];
   return {
     version: 1,
-    settings: { ...DEFAULT_SETTINGS, ...raw.settings },
+    // Before designs and scenes were one list, the background was the scene.
+    settings: { ...DEFAULT_SETTINGS, background: raw.settings?.scene ?? DEFAULT_SETTINGS.background, ...raw.settings },
     state: raw.state ?? { kind: 'idle' },
     history,
     // Data from before the board existed gets one piece per session already completed.

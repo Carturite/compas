@@ -1,10 +1,9 @@
-import { DESIGNS, fromSaved, homeOf, toSaved, type DesignId, type Item } from '../core/poster.js';
+import { fromSaved, homeOf, toSaved, type Item } from '../core/poster.js';
 
-/** The compositions of the two-colour screen. They stay in this browser: every screen has its own size and taste. */
+/** Where the figures and the clock are on the screen, for each background. They stay in this browser: every screen has its own size and taste. */
 const KEY = 'compaz:pantalla';
 
 interface Stored {
-  design?: unknown;
   sets?: Record<string, unknown>;
 }
 
@@ -17,17 +16,12 @@ function read(): Stored {
   }
 }
 
-export function loadDesign(): DesignId {
-  const { design } = read();
-  return DESIGNS.find((d) => d.id === design)?.id ?? 'franjas';
-}
+export const loadItems = (background: string): Item[] => fromSaved(read().sets?.[background], homeOf(background));
 
-export const loadItems = (design: DesignId): Item[] => fromSaved(read().sets?.[design], homeOf(design));
-
-export function savePoster(design: DesignId, items: readonly Item[]): void {
+export function savePoster(background: string, items: readonly Item[]): void {
   try {
     const { sets } = read();
-    localStorage.setItem(KEY, JSON.stringify({ design, sets: { ...sets, [design]: toSaved(items) } }));
+    localStorage.setItem(KEY, JSON.stringify({ sets: { ...sets, [background]: toSaved(items) } }));
   } catch {
     // Without storage the composition lasts while the page is open.
   }

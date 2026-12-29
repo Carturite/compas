@@ -1,4 +1,5 @@
 import { awardPiece } from './board.js';
+import { isBackground } from './backgrounds.js';
 import { isTrack } from './music.js';
 import { sceneIndex } from './scenes.js';
 import { DEFAULT_SETTINGS, HISTORY_LIMIT, PROFILES, PROFILE_ORDER } from './config.js';
@@ -116,6 +117,12 @@ function step(data: AppData, now: number): AppData {
 
 export function saveSettings(data: AppData, patch: Partial<Settings>): AppData {
   const merged: Settings = { ...data.settings, ...patch };
+  // Choosing a scene as background also makes it the one where characters arrive. A version from before the
+  // two-colour designs were backgrounds only knows `scene`: the background follows it, unless a design is in use.
+  if (sceneIndex(patch.background) >= 0) merged.scene = patch.background!;
+  else if (patch.background === undefined && sceneIndex(patch.scene) >= 0 && sceneIndex(merged.background) >= 0) {
+    merged.background = patch.scene!;
+  }
   const settings: Settings = {
     dailyMinutes: clamp(Math.round(merged.dailyMinutes), 0, 16 * 60),
     profile: merged.profile in PROFILES ? merged.profile : 'gentle',
@@ -123,6 +130,7 @@ export function saveSettings(data: AppData, patch: Partial<Settings>): AppData {
     strictMode: Boolean(merged.strictMode),
     strictWaitMinutes: clamp(Math.round(merged.strictWaitMinutes), 1, 120),
     syncEnabled: merged.syncEnabled !== false,
+    background: isBackground(merged.background) ? merged.background : DEFAULT_SETTINGS.background,
     scene: sceneIndex(merged.scene) >= 0 ? merged.scene : DEFAULT_SETTINGS.scene,
     music: isTrack(merged.music) ? merged.music : DEFAULT_SETTINGS.music,
     musicOn: merged.musicOn === true,

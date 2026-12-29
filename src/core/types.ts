@@ -17,7 +17,9 @@ export interface Settings {
   strictWaitMinutes: number;
   /** Share history, pieces and settings through the browser's own sync. Per device, never synced itself. */
   syncEnabled: boolean;
-  /** Scene id shown behind the pages, where new characters arrive. */
+  /** The one background in use: a two-colour design (core/poster.ts) or a scene (core/scenes.ts), by id. */
+  background: string;
+  /** Scene where new characters arrive: the last one chosen as background. */
   scene: string;
   /** Track that accompanies the sessions (core/music.ts). */
   music: string;

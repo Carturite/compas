@@ -36,7 +36,14 @@ de época, pájaros de circo, músicos del teatro y su utilería). Desde el prim
 escena. A veces se repite, pero nunca dos veces seguidas mientras falte alguna: la colección siempre se puede completar. Se acomoda sola, en perspectiva: los de adelante se ven más grandes y tapan a los
 de atrás; los personajes también pueden subirse a bancos, tarimas o trapecios, y a una mesa, un tambor o una caja (un objeto nunca va sobre otro). Cada pieza se puede poner una vez en cada escena.
 Los fondos se van abriendo con los personajes que ganas (el circo, con 15; el teatro, con 40); una esquina del popup avisa cuántos faltan.
-En ajustes eliges el fondo por su imagen (los cerrados dicen con cuántos personajes se abren) y, en "Acomodar personajes", los mueves y volteas, con pestañas para cada escena.
+En "Acomodar personajes" (en ajustes o en la pantalla) los arrastras de cuadro en cuadro, con pestañas para cada escena. El
+elegido lleva un punto blanco: lo agranda y lo achica un poco, y llevado al otro lado lo gira para que mire hacia allá. Ocupa
+los cuadros que corresponden a su tamaño, y siempre puede volver al suyo.
+
+**Un solo fondo activo.** Los fondos son una lista: primero los de dos colores, que vienen con Compaz, y después las escenas,
+que se van abriendo. Se elige por su imagen en ajustes (los cerrados dicen con cuántos personajes se abren) o por su ícono en
+la pantalla, y es el mismo en el popup, en las páginas y en la pantalla. Con un fondo de dos colores activo, los personajes
+siguen llegando a la última escena elegida.
 
 **Tu colección** es un libro con un capítulo por escena. Lo que ya llegó va primero y a color; lo que falta, debajo,
 como siluetas suaves bajo un solo título; y lo nuevo cae en su lugar la primera vez que abres su capítulo. Se abre desde el popup (nunca durante una sesión)
@@ -45,13 +52,17 @@ o desde ajustes.
 - Los personajes nunca se pierden: nada se borra ni hay castigo por cancelar.
 - Si no queda lugar, los nuevos esperan en una bandeja.
 
-### La pantalla de dos colores
+### La pantalla
 
-Una pantalla completa que cada persona compone, aparte de las escenas (sin cuadrícula ni piezas). Solo dos colores, y
-donde dos figuras se cruzan se ve el negativo. Las figuras son grandes y pueden salirse de la pantalla:
+Una pantalla completa que cada persona compone, con el fondo activo en grande y la hora y la brújula donde quiera.
 
-- **Diseños:** franjas (cruzan siempre de lado a lado, como si no tuvieran fin), círculos, arcos y rayos. El primero está
-  abierto; los demás se abren con 5, 25 y 60 piezas ganadas.
+**Con una escena** (jardín, circo, teatro) se ve a todo color, con sus personajes, y la hora y la brújula van en blanco. Durante
+una sesión la escena queda en los mismos dos colores, quieta y sin personajes; vuelven con el recreo.
+
+**Con un diseño de dos colores** no hay cuadrícula ni piezas. Solo dos colores, y donde dos figuras se cruzan se ve el negativo. Las figuras son grandes y pueden salirse de la pantalla:
+
+- **Diseños:** franjas (cruzan siempre de lado a lado, como si no tuvieran fin), círculos, arcos y rayos. Vienen con Compaz,
+  abiertos desde el primer día.
 - **Composición inicial:** la hora a la izquierda, las figuras al medio y la brújula a la derecha. Se tocan solo en uno o dos
   lugares, para mostrar el negativo sin mezclarlo todo. En los arcos, la brújula va entre el grupo grande y el chico.
 - **La hora con la fecha y la brújula** también se mueven, giran y cambian de tamaño, la hora con un mínimo y un máximo.

@@ -1,25 +1,30 @@
 import {
-  clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, openDesigns, pivotOf,
-  reshape, toCentre, toFront, type DesignId, type Item, type Point, type Shape,
+  clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
+  reshape, toCentre, toFront, type Item, type Point, type Shape,
 } from '../core/poster.js';
 import { musicFor } from '../core/music.js';
 import { minutesLeft } from '../core/time.js';
-import { earnedCount } from '../core/board.js';
+import { openBackgrounds } from '../core/backgrounds.js';
+import { viewOf } from '../core/board.js';
+import { sceneData, sceneIndex } from '../core/scenes.js';
 import { isDevBuild } from '../platform/env.js';
 import { canFill, enterFull, isFull, leaveFull } from '../platform/fullscreen.js';
 import { send } from '../platform/messaging.js';
 import { hasHiddenPage } from '../platform/music.js';
 import { setMusic } from '../platform/player.js';
-import { loadDesign, loadItems, savePoster } from '../platform/poster.js';
+import { loadItems, savePoster } from '../platform/poster.js';
 import { markSeen } from '../platform/seen.js';
 import { arrival, BREAK_PLACE } from '../shared/arrival.js';
-import { BANDS, BOOK, icon, NOTE } from '../shared/icons.js';
+import { backgroundToShow, mountBackground } from '../shared/board.js';
+import { isEditing, open as openEditor, setupEditor, updateEditor } from '../shared/editor.js';
+import { ARRANGE, BACK, BACKGROUND_ICONS, BOOK, icon, NOTE } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
 
 /**
- * The full screen of two colours. Figures are painted with "xor": where two cross, the paper shows again. Every
+ * The full screen: the background in use, with the clock and the compass wherever each person puts them. Over a scene
+ * (a garden, a circus) they are white; the two-colour designs are drawn here. Figures are painted with "xor": where two cross, the paper shows again. Every
  * control is a white point: one beside the figure in hand (turns and resizes it) with its two companions (back home,
  * put away), and two piles at the bottom. While a session is on nothing can be moved: it only accompanies, with its
  * edges faded and the way out always in sight. When it ends, the piece it brought arrives right here.
@@ -34,6 +39,7 @@ const homeDot = $<HTMLButtonElement>('home');
 const keepDot = $<HTMLButtonElement>('keep');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const INK = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+const NIGHT = '#17346f';
 
 /** Pixels: how far the white point is from the figure, and how much of a hold still counts as still. */
 const OFF = 22;
@@ -42,7 +48,10 @@ const STILL = 6;
 const HOLD_MS = 500;
 const QUIET_MS = 4000;
 
-let design: DesignId = loadDesign();
+/** The background on the screen, by id, and the one just chosen here while the background worker stores it. */
+let ground = '';
+let choosing: string | null = null;
+const board = document.querySelector<HTMLElement>('.board-bg')!;
 let items: Item[] = [];
 let home: Item[] = [];
 let snap: Snapshot | null = null;
@@ -51,19 +60,12 @@ let selected: string | null = null;
 let touched: Point = [0, 0];
 let locked = false;
 
-const ICONS: Record<DesignId, string> = {
-  franjas: BANDS,
-  circulos: icon('<circle cx="7.5" cy="11.5" r="4.5"/><circle cx="14" cy="7" r="3"/>'),
-  arcos: icon('<path d="M3 15a7 7 0 0 1 14 0M7 15a3 3 0 0 1 6 0"/>'),
-  rayos: icon('<path d="M3 10L17 4M3 10l14 6"/>'),
-};
-const BACK = icon('<path d="M4 9a6.5 6.5 0 1 1 1.6 5.4M4 4v5h5"/>');
 const GROW = icon('<path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/>');
 const SHRINK = icon('<path d="M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5"/>');
 const figureIcon = (shape: Shape): string =>
-  shape === 'band' ? ICONS.franjas
+  shape === 'band' ? BACKGROUND_ICONS.franjas!
   : shape === 'disc' ? icon('<circle cx="10" cy="10" r="6"/>')
-  : shape === 'ray' ? ICONS.rayos
+  : shape === 'ray' ? BACKGROUND_ICONS.rayos!
   : shape === 'clock' ? icon('<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>')
   : shape === 'aro' ? icon('<path d="M11.500 3.500a6.700 6.700 0 1 0 5 5"/>')
   : shape === 'norte' ? icon('<path d="M16 4l-5 8-3-3z"/>')
@@ -92,33 +94,57 @@ function draw(): void {
   const k = scale() * dpr;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  ctx.globalCompositeOperation = 'xor';
-  ctx.fillStyle = INK;
   const open = hint ? new Set(clusterOf(items, hint.id).map((i) => i.id)) : null;
-  for (const i of shown()) {
-    const amount = open?.has(i.id) && open.size > 1 ? opened * (hint?.pull && i.id !== hint.id ? 0 : i.s) : 0;
-    const [lx, ly] = amount ? lean(i, amount) : [0, 0];
-    ctx.setTransform(k, 0, 0, k, w / 2 + lx * k, h / 2 + ly * k);
-    if (i.shape === 'clock') {
-      ctx.translate(i.x, i.y);
-      ctx.rotate(i.r);
-      ctx.scale(i.s, i.s);
-      const [time, line] = clockLines();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '500 72px system-ui, sans-serif';
-      ctx.fillText(time, 0, -10);
-      ctx.font = '600 15px system-ui, sans-serif';
-      ctx.fillText(line, 0, 38);
-      continue;
+  const each = (paint: (i: Item) => void) => {
+    for (const i of shown()) {
+      const amount = open?.has(i.id) && open.size > 1 ? opened * (hint?.pull && i.id !== hint.id ? 0 : i.s) : 0;
+      const [lx, ly] = amount ? lean(i, amount) : [0, 0];
+      ctx.setTransform(k, 0, 0, k, w / 2 + lx * k, h / 2 + ly * k);
+      paint(i);
     }
-    ctx.beginPath();
-    for (const loop of loopsOf(i)) {
-      loop.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-      ctx.closePath();
-    }
-    ctx.fill('evenodd');
+  };
+  if (isDesign(ground)) {
+    ctx.globalCompositeOperation = 'xor';
+    ctx.fillStyle = INK;
+    each((i) => trace(i, 'fill'));
+    return;
   }
+  // Over a picture: white with a night edge, to be read on any scene. All the edges first, so they never cut a piece.
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = NIGHT;
+  ctx.fillStyle = '#fff';
+  each((i) => trace(i, 'stroke'));
+  each((i) => trace(i, 'fill'));
+}
+
+/** Width of the edge around white figures, in units. */
+const EDGE = 9;
+
+function trace(i: Item, how: 'fill' | 'stroke'): void {
+  if (i.shape === 'clock') {
+    ctx.translate(i.x, i.y);
+    ctx.rotate(i.r);
+    ctx.scale(i.s, i.s);
+    const [time, line] = clockLines();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = EDGE / i.s;
+    const write = (text: string, y: number) => (how === 'fill' ? ctx.fillText(text, 0, y) : ctx.strokeText(text, 0, y));
+    ctx.font = '500 72px system-ui, sans-serif';
+    write(time, -10);
+    ctx.font = '600 15px system-ui, sans-serif';
+    write(line, 38);
+    return;
+  }
+  ctx.beginPath();
+  for (const loop of loopsOf(i)) {
+    loop.forEach(([x, y], n) => (n ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+  }
+  ctx.lineWidth = EDGE;
+  if (how === 'fill') ctx.fill('evenodd');
+  else ctx.stroke();
 }
 
 /** The hint moves only while it opens or closes; the rest of the time nothing runs. */
@@ -199,14 +225,18 @@ function drawLost(): void {
   }
 }
 
+const groundName = (id: string): string => (isDesign(id) ? S.screen.designs[id] : sceneData(sceneIndex(id)).name);
+
 function piles(): void {
-  const open = openDesigns(earnedCount(snap?.data.pieces ?? []), isDevBuild());
+  const open = openBackgrounds(snap?.data.pieces ?? [], isDevBuild());
+  const dot = (attr: string, text: string, art: string) =>
+    `<button type="button" class="dot" ${attr} aria-label="${text}" title="${text}">${art}</button>`;
   $('designs').innerHTML = open
     .map(
       (id) =>
-        `<button type="button" class="dot" data-design="${id}" aria-pressed="${id === design}" aria-label="${S.screen.designs[id]}" title="${S.screen.designs[id]}">${ICONS[id]}</button>`,
+        dot(`data-ground="${id}" aria-pressed="${id === ground}"`, groundName(id), BACKGROUND_ICONS[id] ?? ''),
     )
-    .join('') + `<button type="button" class="dot" data-all aria-label="${S.screen.allHome}" title="${S.screen.allHome}">${BACK}</button>`;
+    .join('') + (isDesign(ground) ? '' : dot('data-arrange', S.screen.arrange, ARRANGE)) + dot('data-all', S.screen.allHome, BACK);
   const seen = new Set<string>();
   $('shelf').innerHTML = items
     .filter((i) => i.kept)
@@ -231,7 +261,7 @@ function say(text: string): void {
 
 /** After any change that stays: store it and put everything in its place. */
 function settle(): void {
-  savePoster(design, items);
+  if (ground) savePoster(ground, items);
   draw();
   piles();
   points();
@@ -423,7 +453,8 @@ $('lost').addEventListener('click', (event) => {
 $('designs').addEventListener('click', (event) => {
   const dot = (event.target as HTMLElement).closest<HTMLElement>('.dot');
   if (!dot) return;
-  if (dot.dataset.design) show(dot.dataset.design as DesignId);
+  if (dot.dataset.ground) void choose(dot.dataset.ground);
+  else if (dot.hasAttribute('data-arrange')) openEditor(snap?.data.pieces ?? [], sceneIndex(ground));
   else {
     items = home.map((i) => ({ ...i }));
     selected = null;
@@ -536,9 +567,13 @@ function accept(next: Snapshot | null): void {
     hint = null;
     canvas.style.cursor = '';
     $('say').textContent = '';
-    savePoster(design, items);
+    if (ground) savePoster(ground, items);
   }
   locked = lock;
+  const active = backgroundToShow(next.data).id;
+  if (active !== ground && !choosing) show(active);
+  updateEditor(next.data.pieces);
+  drawBoard();
   document.body.classList.toggle('locked', locked);
   draw();
   piles();
@@ -583,6 +618,7 @@ full.addEventListener('click', toggleFull);
 document.addEventListener('fullscreenchange', fullDot);
 document.addEventListener('visibilitychange', session);
 document.addEventListener('keydown', (event) => {
+  if (isEditing()) return; // There F goes to the next floor.
   if (event.key.toLowerCase() === 'f' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat) toggleFull();
 });
 
@@ -600,10 +636,29 @@ function wake(): void {
 addEventListener('pointermove', wake);
 addEventListener('keydown', wake);
 
-function show(next: DesignId): void {
-  design = next;
-  home = homeOf(design);
-  items = loadItems(design);
+/** The scene, when the background is one, with its characters. While arranging them the editor draws it. */
+function drawBoard(): void {
+  if (isEditing()) return;
+  const scene = sceneIndex(ground);
+  board.hidden = scene < 0;
+  if (snap && scene >= 0) mountBackground(viewOf(snap.data.pieces, scene), { scene });
+}
+
+/** Chosen here: it shows at once, and from now on it is the background everywhere. */
+async function choose(id: string): Promise<void> {
+  choosing = id;
+  show(id);
+  const next = await send({ type: 'saveSettings', settings: { background: id } }).catch(() => null);
+  if (choosing !== id) return;
+  choosing = null;
+  accept(next);
+}
+
+function show(next: string): void {
+  ground = next;
+  home = homeOf(ground);
+  items = loadItems(ground);
+  drawBoard();
   selected = null;
   $('say').textContent = '';
   settle();
@@ -642,9 +697,18 @@ addEventListener('resize', () => {
 });
 chrome.storage.onChanged.addListener(() => void refresh());
 setInterval(tick, 1000);
+setupEditor({
+  onSnapshot: accept,
+  onClose: () => {
+    drawBoard();
+    draw();
+    points();
+    canvas.focus();
+  },
+  saved: () => snap?.data.pieces ?? [],
+});
 fullDot();
-show(design);
 wake();
 void refresh().then(() => {
-  if (snap?.data.state.kind === 'idle') say(S.screen.invite);
+  if (snap?.data.state.kind === 'idle') say(isDesign(ground) ? S.screen.invite : S.screen.inviteScene);
 });

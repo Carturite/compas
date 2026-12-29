@@ -25,16 +25,9 @@ export interface Item {
   kept: boolean;
 }
 
-/** Each design and how many earned pieces open it. */
-export const DESIGNS: readonly { id: DesignId; unlock: number }[] = [
-  { id: 'franjas', unlock: 0 },
-  { id: 'circulos', unlock: 5 },
-  { id: 'arcos', unlock: 25 },
-  { id: 'rayos', unlock: 60 },
-];
-
-export const openDesigns = (earned: number, all = false): DesignId[] =>
-  DESIGNS.filter((d) => all || earned >= d.unlock).map((d) => d.id);
+/** All of them come with Compaz, open from the first day. */
+export const DESIGNS: readonly DesignId[] = ['franjas', 'circulos', 'arcos', 'rayos'];
+export const isDesign = (id: unknown): id is DesignId => DESIGNS.some((d) => d === id);
 
 /** Longer than any screen, even turned: bands and rays always cross it from side to side. */
 const FAR = 20000;
@@ -148,8 +141,9 @@ const arcs = (n: number, x: number, y: number, s: number): Item[] =>
 /**
  * How its creator thought each design: where everything starts and where it goes back to. Always the clock on the
  * left, the figures in the middle and the compass on the right, touching in one or two places, only to show the negative.
+ * Over a scene (any other id) there are only the clock and a smaller compass, in the sky, off the characters.
  */
-export function homeOf(design: DesignId): Item[] {
+export function homeOf(design: string): Item[] {
   const clock = (y: number) => item('hora', 'hora', 'clock', -440, y, 0, 2.1);
   const up = -Math.PI / 2;
   const down = Math.PI / 2;
@@ -172,6 +166,8 @@ export function homeOf(design: DesignId): Item[] {
         clock(-120),
         ...compass(390, -40, 0.35, 5),
       ];
+    default:
+      return [item('hora', 'hora', 'clock', -440, -330, 0, 2.1), ...compass(560, -340, 0.35, 2.2)];
   }
 }
 

@@ -6,29 +6,6 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 #canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #canvas:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 
-/* Every control is the same white point. Its touch area is bigger than what is seen. */
-.dot {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  background: transparent;
-  color: var(--ink);
-  display: grid;
-  place-items: center;
-  touch-action: none;
-}
-.dot::before {
-  content: '';
-  position: absolute;
-  inset: 9px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 2px var(--ink);
-}
-.dot svg { position: relative; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dot:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-.dot[hidden] { display: none; }
 #grip { cursor: grab; }
 #around, #lost { position: fixed; left: 0; top: 0; z-index: 2; }
 #around .dot, #lost .dot { margin: -20px 0 0 -20px; }
@@ -100,6 +77,14 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 }
 
 /* The edges fade while a session is on, so what is around the screen stops calling. It never moves. */
+/* A scene as background: in full colour while nothing is on. In a session it turns into the same two colours, still, and
+   the characters leave until the break. */
+.board-bg { filter: none; opacity: 1; background: var(--paper); }
+.board-bg[hidden] { display: none; }
+.locked:not(.editing) .board-bg { filter: url(#two-colours); }
+.locked:not(.editing) .board-bg :is([data-piece], .blink) { display: none; }
+.editing :is(#canvas, #edges, #around, #lost, #designs, #shelf, #session, #say) { display: none; }
+
 #edges {
   position: fixed;
   inset: 0;

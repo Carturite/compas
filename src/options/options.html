@@ -6,6 +6,7 @@
     <title>compaz · ajustes</title>
     <link rel="icon" href="../icons/marca-32.png" />
     <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="../shared/editor.css" />
     <link rel="stylesheet" href="options.css" />
   </head>
   <body data-state="idle">
@@ -80,20 +81,6 @@
         </div>
       </form>
     </main>
-    <div class="editor" id="editor" hidden>
-      <div class="stack" style="gap:6px;flex:1;min-width:220px">
-        <div id="scene-tabs" class="scene-tabs" role="tablist" hidden></div>
-        <p id="editor-hint" class="small" role="status"></p>
-        <span id="tray-label" class="small muted"></span>
-        <div id="tray" class="tray"></div>
-      </div>
-      <div class="editor-actions">
-        <button type="button" class="ghost" id="rotate"></button>
-        <button type="button" class="ghost" id="to-tray"></button>
-        <button type="button" class="ghost" id="cancel-board"></button>
-        <button type="button" class="primary" id="save-board"></button>
-      </div>
-    </div>
     <script type="module" src="options.js"></script>
   </body>
 </html>

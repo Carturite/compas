@@ -1,15 +1,17 @@
 import { PROFILE_ORDER, PROFILES } from '../core/config.js';
-import { nextUnlock, openScenes, PIECE_KINDS, viewOf } from '../core/board.js';
-import { sceneData, SCENES } from '../core/scenes.js';
+import { nextUnlock, PIECE_KINDS, viewOf } from '../core/board.js';
+import { openBackgrounds } from '../core/backgrounds.js';
+import { DESIGNS } from '../core/poster.js';
+import { SCENES } from '../core/scenes.js';
 import { isDevBuild } from '../platform/env.js';
 import { parseSiteList } from '../core/sites.js';
 import type { ProfileId } from '../core/types.js';
 import { originsFor } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
-import { mountScene, sceneToShow } from '../shared/board.js';
+import { backgroundToShow, designSvg, mountActive, sceneToShow } from '../shared/board.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { isEditing, open as openEditor, setupEditor, updateEditor } from './editor.js';
+import { isEditing, open as openEditor, setupEditor, updateEditor } from '../shared/editor.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -40,20 +42,24 @@ function sessionArc(id: ProfileId): string {
   </svg>`;
 }
 
-/** Every background as a small picture; the closed ones say when they open. Drawn again only when one opens. */
+/** Every background as a small picture, first the designs that come with Compaz; the closed scenes say when they open. */
 let drawnScenes = '';
-function showScenes(open: readonly number[], shown: number): void {
+function showBackgrounds(open: readonly string[], shown: string): void {
   const pick = $('scene-pick');
   if (drawnScenes !== open.join()) {
     drawnScenes = open.join();
-    pick.innerHTML = SCENES.map(({ id, name, unlock }, i) => {
-      const closed = !open.includes(i);
+    const designs = DESIGNS.map(
+      (id) => `<label class="choice scene"><input type="radio" name="scene" value="${id}" />${designSvg(id)}<span><strong>${S.screen.designs[id]}</strong></span></label>`,
+    );
+    const scenes = SCENES.map(({ id, name, unlock }) => {
+      const closed = !open.includes(id);
       return `<label class="choice scene"><input type="radio" name="scene" value="${id}"${closed ? ' disabled' : ''} />
         <img src="../escenas/${id}/fondo.webp" alt="" />
         <span><strong>${name}</strong>${closed ? `<br><span class="small muted">${S.pieces.opensWith(unlock)}</span>` : ''}</span></label>`;
-    }).join('');
+    });
+    pick.innerHTML = [...designs, ...scenes].join('');
   }
-  pick.querySelector<HTMLInputElement>(`input[value="${sceneData(shown).id}"]`)!.checked = true;
+  pick.querySelector<HTMLInputElement>(`input[value="${shown}"]`)!.checked = true;
 }
 
 /** Board, pieces card and editor: refreshed on every change, without touching the form. */
@@ -61,16 +67,16 @@ function showPieces(snap: Snapshot): void {
   latest = snap;
   pieces = snap.data.pieces;
   const distinct = new Set(pieces.map((p) => p.kind)).size;
+  const active = backgroundToShow(snap.data);
   // The tray of the scene in the background: pieces not placed there yet.
-  const inTray = viewOf(pieces, sceneToShow(snap.data)).filter((p) => !p.placed).length;
-  const open = openScenes(pieces, isDevBuild());
+  const inTray = active.kind === 'scene' ? viewOf(pieces, active.scene).filter((p) => !p.placed).length : 0;
   const lines = pieces.length ? [S.pieces.summary(distinct, PIECE_KINDS.length, inTray)] : [S.pieces.none];
   const next = nextUnlock(pieces);
   if (next) lines.push(S.pieces.next(next.left));
   $('pieces-summary').innerHTML = lines.map((l) => `<span class="block">${l}</span>`).join('');
-  showScenes(open, sceneToShow(snap.data));
+  showBackgrounds(openBackgrounds(pieces, isDevBuild()), active.id);
   updateEditor(pieces);
-  if (!isEditing()) mountScene(snap.data);
+  if (!isEditing()) mountActive(snap.data);
 }
 
 function setText(): void {
@@ -166,13 +172,13 @@ form.addEventListener('submit', async (event) => {
 editBoard.addEventListener('click', () => openEditor(pieces, latest ? sceneToShow(latest.data) : 0));
 
 $('scene-pick').addEventListener('change', async (event) => {
-  showPieces(await send({ type: 'saveSettings', settings: { scene: (event.target as HTMLInputElement).value } }));
+  showPieces(await send({ type: 'saveSettings', settings: { background: (event.target as HTMLInputElement).value } }));
 });
 
 setupEditor({
   onSnapshot: showPieces,
   onClose: () => {
-    if (latest) mountScene(latest.data);
+    if (latest) mountActive(latest.data);
     editBoard.focus();
   },
   saved: () => pieces,

@@ -1,4 +1,5 @@
 import {
+  adjustPiece,
   cellsAt,
   firstFit,
   fits,
@@ -11,6 +12,8 @@ import {
   placePiece,
   sceneOfPiece,
   shapeSize,
+  sizeOf,
+  SIZES,
   unplacePiece,
   viewOf,
   withView,
@@ -19,13 +22,16 @@ import { castName, isObject, layerOf, sceneData } from '../core/scenes.js';
 import { isDevBuild } from '../platform/env.js';
 import type { Piece, Placed, Placement } from '../core/types.js';
 import { send } from '../platform/messaging.js';
-import { cellAtPicture, mountBackground, pieceThumb } from '../shared/board.js';
-import type { Snapshot } from '../shared/snapshot.js';
-import { S } from '../shared/strings.js';
+import { cellAtPicture, mountBackground, pieceThumb } from './board.js';
+import type { Snapshot } from './snapshot.js';
+import { S } from './strings.js';
+import { BACK, BOOK } from './icons.js';
 
 /**
- * Edit mode for the scenes. Only reachable from settings: everywhere else the chosen scene
- * is a soft background. When more than one scene is open, tabs switch between them (the album).
+ * Edit mode for the scenes, the same in settings and in the screen: a page only needs a `.board-bg` and editor.css.
+ * When more than one scene is open, tabs switch between them (the album).
+ * A piece is dragged from cell to cell. The chosen one has the same white points as the figures of the screen: one
+ * beside it, that resizes it and turns it to face the other way, back to its own size, and to the tray.
  * Every piece can stand once in each scene: the tray shows the pieces not placed yet in the scene being edited.
  * Moves are a local draft; only "Guardar" sends the whole board to the background,
  * which validates it, stores it and shares it with other devices.
@@ -36,13 +42,38 @@ type CellPos = { floor: number; x: number; y: number };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+document.body.insertAdjacentHTML(
+  'beforeend',
+  `<div id="piece-points" hidden>
+    <button type="button" class="dot" id="piece-grip"></button>
+    <button type="button" class="dot" id="piece-home"></button>
+    <button type="button" class="dot" id="piece-keep"></button>
+  </div>
+  <div class="editor" id="editor" hidden>
+    <div class="stack" style="gap:6px;flex:1;min-width:220px">
+      <div id="scene-tabs" class="scene-tabs" role="tablist" hidden></div>
+      <p id="editor-hint" class="small" role="status"></p>
+      <span id="tray-label" class="small muted"></span>
+      <div id="tray" class="tray"></div>
+    </div>
+    <div class="editor-actions">
+      <button type="button" class="ghost" id="rotate"></button>
+      <button type="button" class="ghost" id="cancel-board"></button>
+      <button type="button" class="primary" id="save-board"></button>
+    </div>
+  </div>`,
+);
+
 const host = document.querySelector<HTMLElement>('.board-bg')!;
+const pointsBox = $<HTMLDivElement>('piece-points');
+const grip = $<HTMLButtonElement>('piece-grip');
+const homeDot = $<HTMLButtonElement>('piece-home');
+const keepDot = $<HTMLButtonElement>('piece-keep');
 const editor = $<HTMLDivElement>('editor');
 const hint = $<HTMLParagraphElement>('editor-hint');
 const tray = $<HTMLDivElement>('tray');
 const tabs = $<HTMLDivElement>('scene-tabs');
 const rotateBtn = $<HTMLButtonElement>('rotate');
-const toTrayBtn = $<HTMLButtonElement>('to-tray');
 const saveBtn = $<HTMLButtonElement>('save-board');
 const cancelBtn = $<HTMLButtonElement>('cancel-board');
 
@@ -52,7 +83,17 @@ let pieces: Placed[] = [];
 let dirty = false;
 let editing = false;
 let selectedId: string | null = null;
+/** Whether the chosen piece is being carried (dragged, from the tray, or with the keyboard) or stands in its place. */
+let hand = false;
+/** How the piece in hand will be put down. */
 let flip = false;
+let size = 1;
+/** A press on a piece that may become a drag, and whether it already did. */
+let press: { x: number; y: number; moved: boolean } | null = null;
+/** The white point in hand: where it is, and how the piece was when it was taken. */
+let turning: { x: number; y: number; from: Placed[]; cx: number; cy: number; far: number; right: boolean } | null = null;
+/** On which side of the piece the white point is. */
+let right = true;
 /** Scene being edited. */
 let scene = 0;
 let cursor: CellPos = { floor: 0, x: 0, y: 0 };
@@ -65,6 +106,10 @@ let onSnapshot: (s: Snapshot) => void = () => undefined;
 let onClose: () => void = () => undefined;
 let savedPieces: () => Piece[] = () => all;
 
+/** Pixels a press can drift and still be a click, and how far the white point is from the drawing. */
+const STILL = 6;
+const OFF = 18;
+
 const selected = () => pieces.find((p) => p.id === selectedId) ?? null;
 const inScene = (p: Placed) => p.placed !== null && sceneOfPiece(pieces, p) === scene;
 
@@ -74,18 +119,23 @@ function centerOf(floor: number): CellPos {
 }
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-/** The selected kitten, roughly centered on the cell under the pointer, kept inside its floor. */
+/** The piece in hand, roughly centered on the cell under the pointer, kept inside its floor. */
 function placementAt(cell: CellPos, piece: Placed): Placement {
-  const { w, h } = shapeSize(piece.kind);
+  const { w, h } = shapeSize(piece.kind, size);
   const { cols, rows } = floorsOf(scene)[cell.floor]!;
-  return placementOf(
-    clamp(cell.x - Math.floor((w - 1) / 2), 0, cols - w),
-    clamp(cell.y - Math.floor((h - 1) / 2), 0, rows - h),
-    flip,
-    cell.floor,
-    scene,
-  );
+  return {
+    ...placementOf(
+      clamp(cell.x - Math.floor((w - 1) / 2), 0, cols - w),
+      clamp(cell.y - Math.floor((h - 1) / 2), 0, rows - h),
+      flip,
+      cell.floor,
+      scene,
+    ),
+    size,
+  };
 }
+
+const onTopOf = (base: Placed): Placement => ({ x: 0, y: 0, flip, on: base.id, size });
 
 function pieceAt(cell: CellPos): Placed | null {
   return (
@@ -102,7 +152,8 @@ function pieceAt(cell: CellPos): Placed | null {
 
 /** The kitten drawn under the pointer: its head can stick out over cells further back. */
 function pieceFromEvent(event: MouseEvent): Placed | null {
-  const id = (event.target as Element).closest?.('[data-piece]')?.getAttribute('data-piece');
+  // While dragging, the pointer belongs to the board: look at what is really under it.
+  const id = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-piece]')?.getAttribute('data-piece');
   return pieces.find((p) => p.id === id) ?? null;
 }
 
@@ -117,15 +168,15 @@ function cellFromEvent(event: MouseEvent): CellPos | null {
 
 function draw(): void {
   if (!editing) return;
-  const sel = selected();
-  const onTop = sel && hoverBase ? { x: 0, y: 0, flip, on: hoverBase.id } : null;
+  const sel = hand ? selected() : null;
+  const onTop = sel && hoverBase ? onTopOf(hoverBase) : null;
   const showGhost = sel && (pointerInside || keyboard || onTop);
   const placement = sel ? (onTop ?? placementAt(cursor, sel)) : null;
   // While holding a piece: outline every piece in this scene it could stand on, and the one under the pointer.
   const bases = sel
     ? pieces
         .filter((p) => p.id !== sel.id && holds(p.kind) && inScene(p))
-        .filter((p) => fits(pieces, sel.kind, { x: 0, y: 0, flip, on: p.id }, sel.id))
+        .filter((p) => fits(pieces, sel.kind, onTopOf(p), sel.id))
         .map((p) => p.id)
     : [];
   mountBackground(pieces, {
@@ -141,10 +192,57 @@ function draw(): void {
     fit: 'contain',
   });
   hint.textContent =
-    message || (sel ? S.pieces.hintSelected : dirty ? S.pieces.unsaved : S.pieces.hint);
-  rotateBtn.disabled = !sel;
-  toTrayBtn.disabled = !sel?.placed;
+    message || (sel ? S.pieces.hintSelected : selectedId ? S.pieces.hintChosen : dirty ? S.pieces.unsaved : S.pieces.hint);
+  rotateBtn.disabled = !selected();
+  drawPoints();
 }
+
+/** The white points, beside the chosen piece while it stands in its place. */
+function drawPoints(): void {
+  const sel = editing && !hand ? selected() : null;
+  const box = sel?.placed ? host.querySelector(`[data-piece="${sel.id}"]`)?.getBoundingClientRect() : undefined;
+  pointsBox.hidden = !box;
+  if (!box || !sel?.placed) return;
+  const side = right ? 1 : -1;
+  const inside = (x: number) => clamp(x, 20, innerWidth - 20);
+  const x = turning?.x ?? inside((right ? box.right : box.left) + side * OFF);
+  const y = turning?.y ?? Math.max(20, box.top + box.height * 0.3);
+  const put = (el: HTMLElement, left: number, top: number) => {
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+  };
+  put(grip, x, y);
+  // Its companions go below it, so they never cover the piece.
+  const own = !sel.placed.flip && sizeOf(sel.placed.size) === 1;
+  homeDot.hidden = own || turning !== null;
+  keepDot.hidden = turning !== null;
+  put(homeDot, x, y + 32);
+  put(keepDot, x, y + (own ? 32 : 64));
+}
+
+/** Changes how the chosen piece looks: in hand, for when it is put down; in its place, right there if it fits. */
+function adjust(nextFlip: boolean, nextSize: number, from = pieces): void {
+  const sel = selected();
+  if (!sel) return;
+  message = '';
+  if (hand || !sel.placed) {
+    flip = nextFlip;
+    size = sizeOf(nextSize);
+  } else {
+    const next = adjustPiece(from, sel.id, nextFlip, nextSize);
+    if (next === from) message = S.pieces.noRoom;
+    else {
+      pieces = next;
+      dirty = true;
+    }
+  }
+  draw();
+}
+/** How the chosen piece is now. */
+const look = () => {
+  const at = hand ? null : selected()?.placed;
+  return at ? { flip: at.flip, size: sizeOf(at.size) } : { flip, size };
+};
 
 function drawTabs(): void {
   const open = openScenes(all, isDevBuild());
@@ -170,42 +268,38 @@ function drawTray(): void {
     : `<span class="small muted">${S.pieces.trayEmpty}</span>`;
 }
 
-function select(piece: Placed | null): void {
+function select(piece: Placed | null, carry = false): void {
+  if (piece?.id !== selectedId) right = true;
   selectedId = piece?.id ?? null;
+  hand = piece !== null && carry;
   flip = piece?.placed?.flip ?? false;
+  size = sizeOf(piece?.placed?.size);
   message = '';
   drawTray();
   draw();
 }
 
-async function act(cell: CellPos, drawn: Placed | null = null): Promise<void> {
-  const sel = selected();
-  const hit = (sel ? null : drawn) ?? pieceAt(cell);
-  if (!sel || (hit && hit.id !== sel.id && !fits(pieces, sel.kind, placementAt(cell, sel), sel.id))) {
-    // Nothing in hand, or tapping another kitten: pick that one up.
-    if (hit) select(hit);
-    return;
-  }
-  const placement = placementAt(cell, sel);
+/** Puts down the piece in hand. It stays chosen, with its white point at hand. */
+function drop(sel: Placed, placement: Placement): void {
+  hoverBase = null;
   if (!fits(pieces, sel.kind, placement, sel.id)) {
     message = S.pieces.noFit;
     draw();
     return;
   }
   pieces = placePiece(pieces, sel.id, placement);
-  selectedId = null;
+  hand = false;
+  right = true;
   message = '';
   dirty = true;
   drawTray();
   draw();
 }
 
-/** Mirrors the kitten in hand so it faces the other way. */
+/** Mirrors the chosen piece so it faces the other way. */
 function rotate(): void {
-  if (!selected()) return;
-  flip = !flip;
-  message = '';
-  draw();
+  const now = look();
+  adjust(!now.flip, now.size);
 }
 
 function sendToTray(): void {
@@ -213,6 +307,7 @@ function sendToTray(): void {
   if (!sel?.placed) return;
   pieces = unplacePiece(pieces, sel.id);
   selectedId = null;
+  hand = false;
   dirty = true;
   drawTray();
   draw();
@@ -267,43 +362,94 @@ host.addEventListener('pointermove', (event) => {
   pointerInside = cell !== null;
   keyboard = false;
   if (cell) cursor = cell;
+  if (press && !press.moved && Math.hypot(event.clientX - press.x, event.clientY - press.y) > STILL) press.moved = hand = true;
+  // Nothing in hand: nothing changes under the pointer.
+  if (!hand) return;
   hoverBase = baseFromEvent(event, selected());
   draw();
 });
 
 host.addEventListener('pointerleave', () => {
+  if (!editing || press) return;
   pointerInside = false;
   hoverBase = null;
   draw();
 });
 
-host.addEventListener('click', (event) => {
-  if (!editing) return;
-  const drawn = pieceFromEvent(event);
+host.addEventListener('pointerdown', (event) => {
+  if (!editing || event.button !== 0 || !event.isPrimary) return;
+  host.setPointerCapture(event.pointerId);
   const cell = cellFromEvent(event);
-  const sel = selected();
-  const base = baseFromEvent(event, sel);
-  if (sel && base) putOnTop(sel, base);
-  else if (!sel && drawn) select(drawn);
-  else if (cell) void act(cell);
+  if (cell) cursor = cell;
+  if (hand) return;
+  const drawn = pieceFromEvent(event) ?? (cell && pieceAt(cell));
+  select(drawn);
+  if (drawn) press = { x: event.clientX, y: event.clientY, moved: false };
 });
 
-/** Puts the piece in hand on top of a character with room for it (a table, a drum, a hat). */
-function putOnTop(sel: Placed, base: Placed): void {
-  const placement: Placement = { x: 0, y: 0, flip, on: base.id };
-  if (!fits(pieces, sel.kind, placement, sel.id)) {
-    message = S.pieces.noFit;
+host.addEventListener('pointerup', (event) => {
+  if (!editing || event.button !== 0 || !event.isPrimary) return;
+  const dragged = press?.moved ?? false;
+  const chosen = press !== null && !dragged;
+  press = null;
+  const sel = selected();
+  if (chosen || !hand || !sel) return;
+  const base = baseFromEvent(event, sel);
+  const cell = cellFromEvent(event);
+  if (base) drop(sel, onTopOf(base));
+  else if (cell) drop(sel, placementAt(cell, sel));
+  // A drag that found no place leaves the piece where it was.
+  if (dragged && hand) {
+    hand = false;
+    hoverBase = null;
     draw();
-    return;
   }
-  pieces = placePiece(pieces, sel.id, placement);
-  selectedId = null;
+});
+
+host.addEventListener('pointercancel', () => {
+  if (press?.moved) hand = false;
+  press = null;
   hoverBase = null;
-  message = '';
-  dirty = true;
-  drawTray();
   draw();
-}
+});
+
+// ---- The white points ----
+
+grip.addEventListener('pointerdown', (event) => {
+  const sel = selected();
+  const box = sel && host.querySelector(`[data-piece="${sel.id}"]`)?.getBoundingClientRect();
+  if (!box) return;
+  grip.setPointerCapture(event.pointerId);
+  const [cx, cy] = [box.left + box.width / 2, box.top + box.height / 2];
+  const far = Math.max(24, Math.hypot(event.clientX - cx, event.clientY - cy));
+  turning = { x: event.clientX, y: event.clientY, from: pieces, cx, cy, far, right };
+  drawPoints();
+});
+grip.addEventListener('pointermove', (event) => {
+  if (!turning) return;
+  const { from, cx, cy, far } = turning;
+  const at = from.find((p) => p.id === selectedId)?.placed;
+  if (!at) return;
+  turning.x = event.clientX;
+  turning.y = event.clientY;
+  // To the other side of the piece: it turns to face the other way. Right in the middle it does not hesitate.
+  if (Math.abs(event.clientX - cx) > 8) right = event.clientX > cx;
+  const factor = Math.hypot(event.clientX - cx, event.clientY - cy) / far;
+  adjust(right === turning.right ? at.flip : !at.flip, sizeOf(at.size) * factor, from);
+});
+const letGo = () => {
+  if (!turning) return;
+  turning = null;
+  draw();
+};
+grip.addEventListener('pointerup', letGo);
+grip.addEventListener('pointercancel', letGo);
+homeDot.addEventListener('click', () => {
+  right = true;
+  adjust(false, 1);
+});
+keepDot.addEventListener('click', sendToTray);
+addEventListener('resize', drawPoints);
 
 host.addEventListener('contextmenu', (event) => {
   if (!editing) return;
@@ -336,7 +482,14 @@ host.addEventListener('keydown', (event) => {
     draw();
   } else if (event.key === 'Enter' || event.key === ' ') {
     keyboard = true;
-    void act(cursor);
+    const sel = selected();
+    if (sel && hand) drop(sel, placementAt(cursor, sel));
+    else select(pieceAt(cursor), true);
+  } else if (event.key === '+' || event.key === '-') {
+    const now = look();
+    adjust(now.flip, now.size + (event.key === '+' ? SIZES.step : -SIZES.step));
+  } else if (event.key === '0') {
+    adjust(false, 1);
   } else if (event.key === 'r' || event.key === 'R') {
     rotate();
   } else if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -361,6 +514,7 @@ function showScene(next: number): void {
   scene = next;
   pieces = viewOf(all, scene);
   selectedId = null;
+  hand = false;
   message = '';
   cursor = centerOf(0);
   drawTabs();
@@ -372,7 +526,7 @@ tray.addEventListener('click', (event) => {
   const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-id]');
   if (!btn) return;
   const piece = pieces.find((p) => p.id === btn.dataset.id) ?? null;
-  select(piece && piece.id !== selectedId ? piece : null);
+  select(piece && piece.id !== selectedId ? piece : null, true);
 });
 
 document.addEventListener('keydown', (event) => {
@@ -381,7 +535,6 @@ document.addEventListener('keydown', (event) => {
 });
 
 rotateBtn.addEventListener('click', rotate);
-toTrayBtn.addEventListener('click', sendToTray);
 saveBtn.addEventListener('click', () => void save());
 cancelBtn.addEventListener('click', () => close());
 
@@ -398,7 +551,11 @@ export function setupEditor(handlers: {
   onClose = handlers.onClose;
   savedPieces = handlers.saved;
   rotateBtn.textContent = `${S.pieces.rotate} (R)`;
-  toTrayBtn.textContent = S.pieces.toTray;
+  for (const [dot, art, text] of [[grip, '', S.pieces.grip], [homeDot, BACK, S.pieces.ownSize], [keepDot, BOOK, S.pieces.toTray]] as const) {
+    dot.innerHTML = art;
+    dot.title = text;
+    dot.setAttribute('aria-label', text);
+  }
   saveBtn.textContent = S.pieces.save;
   cancelBtn.textContent = S.pieces.cancel;
 }
@@ -424,6 +581,7 @@ export function updateEditor(next: Piece[]): void {
   }
   pieces = viewOf(all, scene);
   if (selectedId && !selected()) selectedId = null;
+  if (!selectedId) hand = false;
   drawTabs();
   drawTray();
   draw();
@@ -455,7 +613,10 @@ export function close(saved: Piece[] = savedPieces()): void {
   all = saved;
   pieces = viewOf(all, scene);
   selectedId = null;
+  hand = false;
+  press = turning = null;
   keyboard = false;
+  drawPoints();
   document.body.classList.remove('editing');
   editor.hidden = true;
   host.setAttribute('aria-hidden', 'true');

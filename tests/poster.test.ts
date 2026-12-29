@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   clusterOf, contains, detach, DESIGNS, fromSaved, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, loopsOf, move,
-  openDesigns, pivotOf, reshape, toCentre, toFront, toSaved, type Item, type Point,
+  pivotOf, reshape, toCentre, toFront, toSaved, type Item, type Point,
 } from '../src/core/poster.js';
 
 const VIEW = { w: 800, h: 500 };
@@ -21,14 +21,12 @@ const gap = (cluster: Item[], [px, py]: Point) =>
     ),
   );
 
-test('designs open with earned pieces; development opens them all', () => {
-  assert.deepEqual(openDesigns(0), ['franjas']);
-  assert.deepEqual(openDesigns(25), ['franjas', 'circulos', 'arcos']);
-  assert.equal(openDesigns(0, true).length, DESIGNS.length);
+test('over a scene there are only the clock and the compass', () => {
+  assert.deepEqual([...new Set(homeOf('jardin').map((i) => i.figure))], ['hora', 'brujula']);
 });
 
 test('every design starts with the clock left, the compass right, and only one or two figures touching', () => {
-  for (const { id } of DESIGNS) {
+  for (const id of DESIGNS) {
     const items = homeOf(id);
     const clock = get(items, 'hora');
     assert.ok(clock.x < pivotOf(clusterOf(items, 'aro'))[0], id);
@@ -79,7 +77,7 @@ test('arcs come apart the same way', () => {
 });
 
 test('the white point stays beside the outline, of the whole figure or of one piece alone', () => {
-  for (const { id } of DESIGNS) {
+  for (const id of DESIGNS) {
     for (const i of homeOf(id)) {
       for (const items of [homeOf(id), detach(homeOf(id), i.id)]) {
         const cluster = clusterOf(items, i.id);
