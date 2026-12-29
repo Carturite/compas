@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS: Settings = {
   strictWaitMinutes: 20,
   syncEnabled: true,
   background: 'jardin',
+  palette: 'azul',
   scene: 'jardin',
   music: 'jardin',
   musicOn: false,

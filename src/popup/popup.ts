@@ -8,6 +8,7 @@ import { originsFor } from '../platform/blocking.js';
 import { artUrl, mountActive } from '../shared/board.js';
 import { arrivalPiece, arrivalText, BREAK_PLACE } from '../shared/arrival.js';
 import { CLOSE, LOCK, SCREEN, TUNE } from '../shared/icons.js';
+import '../shared/palette.js';
 import { markSeen } from '../platform/seen.js';
 import {
   bindActions,
@@ -118,7 +119,7 @@ function shell(s: Snapshot): string {
     ? `<a class="ghost small" href="${DONATE_URL}" target="_blank" rel="noopener">♥ ${S.donate}</a>`
     : '';
   const item = (action: string, icon: string, text: string, pressed = '') =>
-    `<button class="ghost small" data-action="${action}"${pressed}>${icon}${text}</button>`;
+    `<button type="button" data-action="${action}"${pressed}><span class="dot big face">${icon}</span>${text}</button>`;
   // While focusing nothing invites to look around.
   return `${calm ? `<header>${brand()}</header>` : windowFor(s)}
     <main class="fade">${viewFor(s)}</main>
@@ -138,6 +139,7 @@ function render(force = false): void {
   const key = keyFor(snap);
   if (force || key !== viewKey) {
     viewKey = key;
+    document.body.classList.toggle('listing', sitesOpen);
     document.body.dataset.state = snap.data.state.kind;
     app.innerHTML = shell(snap);
     if (snap.data.state.kind === 'break') markSeen(BREAK_PLACE, snap.data.state.startedAt);

@@ -1,34 +1,49 @@
-/* One palette for every page: cream to read on, night blue to write with, and the two colours of the screen. */
+/*
+ * One palette at a time, the same in every window whatever the system theme: a pastel to rest the eyes on (--paper) and
+ * a deep colour to draw with (--ink). --night is the ink for reading. Everything else comes from those three.
+ */
 :root {
-  --bg: #fff6f1;
-  --surface: #ffffff;
-  --text: #17346f;
-  --muted: #51618a;
-  --line: #ecdcd5;
-  --accent: #2563d9;
-  --on-accent: #ffffff;
   --paper: #ffb0ab;
   --ink: #2563d9;
+  --night: #17346f;
+  --on-ink: #ffffff;
+  /* The round controls, and what is drawn and written on them. */
+  --dot: #ffffff;
+  --dot-ink: var(--ink);
+  --dot-text: var(--night);
+  /* What darkens the edges of the screen in a session. */
+  --shade: var(--night);
+
+  --bg: var(--paper);
+  --surface: color-mix(in srgb, var(--paper) 22%, #ffffff);
+  --text: var(--night);
+  --muted: color-mix(in srgb, var(--night) 84%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 28%, transparent);
+  --accent: var(--ink);
+  --on-accent: var(--on-ink);
   --radius: 14px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111a30;
-    --surface: #1a2642;
-    --text: #f7ebe6;
-    --muted: #a9b5d2;
-    --line: #2d3b5f;
-    --accent: #8fb3ff;
-    --on-accent: #10203f;
-    /* At night the two colours trade places. */
-    --paper: #17346f;
-    --ink: #ffb0ab;
-  }
+[data-palette='morado'] { --paper: #ffe08a; --ink: #7447c4; --night: #3f2380; }
+[data-palette='verde'] { --paper: #ffc492; --ink: #1f7a55; --night: #0f4632; }
+/* White on a soft black: the one for the night. */
+[data-palette='negro'] {
+  --paper: #2b2a31;
+  --ink: #f4ede4;
+  --night: #f4ede4;
+  --on-ink: #2b2a31;
+  --dot: #f4ede4;
+  --dot-ink: #2b2a31;
+  --dot-text: #2b2a31;
+  --shade: #121116;
+  --surface: #3a3942;
+  color-scheme: dark;
 }
+/* No page shows before knowing its colours (shared/palette.ts). */
+html:not([data-palette]) { visibility: hidden; }
+html { background: var(--paper); }
 
 * { box-sizing: border-box; }
 
@@ -41,14 +56,6 @@ body {
 }
 
 /* While focusing (or waiting) the world is only two colours; the characters come back with the break. */
-[data-state='focus'], [data-state='waiting'] {
-  --bg: var(--paper);
-  --muted: #2b447a;
-  --accent: var(--ink);
-}
-@media (prefers-color-scheme: dark) {
-  [data-state='focus'], [data-state='waiting'] { --surface: #0f2350; --muted: #cdd6ec; --on-accent: #17346f; }
-}
 [data-state='focus'] .board-bg, [data-state='waiting'] .board-bg { display: none; }
 
 h1, h2, p { margin: 0; }
@@ -78,7 +85,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* A plain button that still looks like one: the way out is never just text. */
 .solid { background: var(--surface); color: var(--text); padding: 11px 20px; font-weight: 600; }
-.solid.square { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
 .solid[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
 
 .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -126,13 +132,12 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
 
 /* Every control is the same white point. Its touch area is bigger than what is seen. */
 .dot {
-  --ink: #2563d9;
   position: absolute;
   width: 40px;
   height: 40px;
   padding: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--dot-ink);
   display: grid;
   place-items: center;
   touch-action: none;
@@ -142,7 +147,7 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
   position: absolute;
   inset: 9px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--dot);
   box-shadow: 0 0 0 2px var(--ink);
 }
 .dot svg { position: relative; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -151,9 +156,16 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
 /* It rises to meet the pointer. Only the drawing moves, never the touch area, so it does not slip away from it. */
 .dot::before, .dot > svg { transition: transform 150ms var(--ease), background 150ms var(--ease); }
 @media (hover: hover) {
-  .dot:hover::before, .dot:hover > svg { transform: translateY(-4px) scale(1.12); }
+  .dot:hover::before, .dot:hover > svg, button:hover > .dot::before, button:hover > .dot > svg { transform: translateY(-4px) scale(1.12); }
 }
 .dot:focus-visible::before, .dot:focus-visible > svg { transform: translateY(-4px) scale(1.12); }
+.dot[aria-pressed='true'], [aria-pressed='true'] > .dot { color: var(--dot); }
+.dot[aria-pressed='true']::before, [aria-pressed='true'] > .dot::before { background: var(--dot-ink); box-shadow: 0 0 0 2px var(--dot); }
+.dot.big { position: relative; width: 44px; height: 44px; }
+.dot.big::before { inset: 3px; }
+.dot.big > svg { width: 18px; height: 18px; }
+/* Beside a title or over a name: only the drawing, the button is around it. */
+.dot.face { position: relative; flex: none; pointer-events: none; }
 .dot:active::before, .dot:active > svg { transform: scale(0.96); }
 
 .stack { display: flex; flex-direction: column; gap: 12px; }
@@ -163,7 +175,7 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
 .fade { animation: fade 180ms var(--ease); }
 @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-/* ---- Reward garden, always behind the content ---- */
+/* ---- The background in use: the window of the popup, the whole screen ---- */
 .board-bg {
   position: fixed;
   inset: 0;
@@ -171,20 +183,15 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
   display: grid;
   place-items: center;
   pointer-events: none;
-  background: #6f9a4a;
-  /* In the background it only accompanies: the information stays in front. */
-  filter: blur(2.5px);
-  opacity: 0.32;
-  transition: filter 200ms var(--ease), opacity 200ms var(--ease);
+  background: var(--paper);
 }
-@media (prefers-color-scheme: dark) { .board-bg { opacity: 0.22; } }
 .board-bg .board { display: block; width: 100%; height: 100%; }
 /* Zero specificity, so pages can still position their own layers. */
 :where(body > :not(.board-bg)) { position: relative; z-index: 1; }
 
 .board image { image-rendering: pixelated; }
-/* A two-colour design as a picture: always the day colours, like the screen itself. */
-.poster { background: #ffb0ab; fill: #2563d9; }
+/* A two-colour design as a picture. */
+.poster { background: var(--paper); fill: var(--ink); }
 /* The grid only shows while arranging kittens. */
 .board .cell { fill: none; stroke: none; }
 .board .scene, .board .prop { pointer-events: none; }

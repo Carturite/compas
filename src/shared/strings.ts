@@ -1,5 +1,6 @@
 import type { AdviceKey } from '../core/advice.js';
 import type { DesignId, Shape } from '../core/poster.js';
+import type { PaletteId } from '../core/palette.js';
 import type { TrackId } from '../core/music.js';
 import type { ProfileId, StateKind } from '../core/types.js';
 
@@ -144,6 +145,17 @@ export const S = {
       norte: { name: 'Norte', about: 'Piano eléctrico para una tarde larga.' },
       marea: { name: 'Marea', about: 'Casi solo aire y olas.' },
     } satisfies Record<TrackId, { name: string; about: string }>,
+  },
+
+  palette: {
+    change: (name: string) => `Colores: ${name}. Toca para cambiar`,
+    chosen: (name: string) => `Ahora en ${name}, en todo compaz.`,
+    names: {
+      azul: 'azul y terracota',
+      morado: 'amarillo y morado',
+      verde: 'verde y naranjo',
+      negro: 'blanco y negro suave',
+    } satisfies Record<PaletteId, string>,
   },
 
   screen: {

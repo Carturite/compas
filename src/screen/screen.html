@@ -14,9 +14,9 @@
       <filter id="two-colours" color-interpolation-filters="sRGB">
         <feColorMatrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0" />
         <feComponentTransfer>
-          <feFuncR type="table" tableValues=".145 .145 1 1" />
-          <feFuncG type="table" tableValues=".388 .388 .69 .69" />
-          <feFuncB type="table" tableValues=".851 .851 .671 .671" />
+          <feFuncR type="table" />
+          <feFuncG type="table" />
+          <feFuncB type="table" />
         </feComponentTransfer>
       </filter>
     </svg>
@@ -33,7 +33,7 @@
     <div id="shelf" class="side" role="group"></div>
     <div id="session">
       <div id="panel"></div>
-      <div id="row"><span id="main"></span><button type="button" class="dot" id="sound" data-action="music"></button><button type="button" class="dot" id="full"></button></div>
+      <div id="row"><span id="main"></span><button type="button" class="dot big" id="sound" data-action="music"></button><button type="button" class="dot big" id="palette" data-action="palette"></button><button type="button" class="dot big" id="full"></button></div>
     </div>
     <p id="say" role="status"></p>
     <script type="module" src="screen.js"></script>

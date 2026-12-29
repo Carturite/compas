@@ -1,12 +1,13 @@
-import { chapterOf, viewOf } from '../core/board.js';
+import { chapterOf } from '../core/board.js';
 import { chosenTrack, trackSlots, type TrackId } from '../core/music.js';
 import { castName, homeOf, sceneData, SCENES } from '../core/scenes.js';
 import { send } from '../platform/messaging.js';
 import { isDevBuild } from '../platform/env.js';
 import { setMusic } from '../platform/player.js';
 import { markSeen, seenUpTo } from '../platform/seen.js';
-import { mountActive, mountBackground, sceneToShow } from '../shared/board.js';
+import { sceneToShow } from '../shared/board.js';
 import { dropArt, dropPiece } from '../shared/drop.js';
+import '../shared/palette.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 
@@ -64,7 +65,6 @@ function renderMusic(s: Snapshot): void {
   const focused = (document.activeElement as HTMLElement | null)?.dataset;
   const again = focused?.hear ? `[data-hear="${focused.hear}"]` : focused?.use ? `[data-use="${focused.use}"]` : '';
   drawn = key;
-  mountActive(s.data);
   selectTab();
   page.setAttribute('aria-labelledby', 'chapter-musica');
   const seen = seenUpTo('coleccion:musica');
@@ -120,7 +120,6 @@ function render(): void {
   drawn = key;
 
   const { id, name } = sceneData(chapter);
-  mountBackground(viewOf(pieces, chapter), { scene: chapter });
   selectTab();
   page.setAttribute('aria-labelledby', `chapter-${id}`);
 

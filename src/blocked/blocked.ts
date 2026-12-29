@@ -1,5 +1,6 @@
 import { send } from '../platform/messaging.js';
 import type { Snapshot } from '../shared/snapshot.js';
+import '../shared/palette.js';
 import { S } from '../shared/strings.js';
 import { bindActions, brand, compass, leavingPanel, leftLine, startLoop, tickTimers } from '../shared/ui.js';
 

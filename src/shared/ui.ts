@@ -1,5 +1,6 @@
 import { PROFILES } from '../core/config.js';
 import { minutesLeft, needleAngle } from '../core/time.js';
+import type { PaletteId } from '../core/palette.js';
 import type { State } from '../core/types.js';
 import { send } from '../platform/messaging.js';
 import { NOTE } from './icons.js';
@@ -67,7 +68,7 @@ export function leavingPanel(snap: Snapshot): string {
 /** Turns the music of the sessions on or off. */
 export function musicToggle(on: boolean): string {
   const text = on ? S.music.off : S.music.on;
-  return `<button type="button" class="solid square" data-action="music" aria-pressed="${on}" aria-label="${text}" title="${text}">${NOTE}</button>`;
+  return `<button type="button" class="dot big" data-action="music" aria-pressed="${on}" aria-label="${text}" title="${text}">${NOTE}</button>`;
 }
 
 export function focusMinutes(snap: Snapshot): number {
@@ -112,6 +113,9 @@ export function bindActions(
         break;
       case 'music':
         snap = await send({ type: 'saveSettings', settings: { musicOn: el.getAttribute('aria-pressed') !== 'true' } });
+        break;
+      case 'palette':
+        snap = await send({ type: 'saveSettings', settings: { palette: el.dataset.value as PaletteId } });
         break;
       case 'collection':
         await chrome.tabs.create({ url: chrome.runtime.getURL('collection/collection.html') });

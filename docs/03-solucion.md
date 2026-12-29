@@ -70,7 +70,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   de las que faltan (`nextReward`). Se guardan hasta 400; con ese tope lleno solo llegan las que faltan.
   Llega a la última escena elegida como fondo (`Settings.scene`, sincronizado); si no hay lugar, espera en su bandeja.
 - **Fondo activo** (`Settings.background`, sincronizado; `core/backgrounds.ts`): el id de un diseño de dos colores o de una escena.
-  Elegir una escena también cambia `Settings.scene`. `mountActive` lo dibuja en cada página; un diseño, como un solo trazo SVG
+  Elegir una escena también cambia `Settings.scene`. `mountActive` lo dibuja en el popup; un diseño, como un solo trazo SVG
   (`designSvg`, `evenodd`). Datos de antes usan su escena como fondo.
 - **Fondos desbloqueables:** cada escena dice con cuántos personajes ganados se abre (`desbloqueo` en su `escena.json`;
   el jardín 0, el circo 15, el teatro 40). Se cuentan los ganados en total, que nunca bajan, así un fondo abierto no se cierra.
@@ -130,8 +130,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   fila donde toca el suelo. Un personaje sobre un piso elevado va justo después del objeto que lo sostiene.
   **El último dejado queda adelante:** a la misma profundidad (misma fila, mismo árbol, cuerda o perchero) manda el orden
   en que se dejaron (`Placement.z`, que también sincroniza); entre filas distintas sigue mandando la perspectiva.
-- **Dibujo:** `shared/scene.ts` + `shared/board.ts` pintan la escena actual como SVG: en ajustes y colección, en una capa fija detrás
-  de la página, difuminada y con baja opacidad; en el popup, nítida en una franja de arriba, y solo fuera de una sesión
+- **Dibujo:** `shared/scene.ts` + `shared/board.ts` pintan la escena actual como SVG: nítida, en una franja
+  de arriba del popup y en la pantalla completa; ajustes y colección no la llevan detrás. En el popup, solo fuera de una sesión
   (`focus` y `waiting` no la dibujan, tampoco la pantalla de bloqueo); de fondo llena la pantalla (`slice`), al editar se ve entera
   (`meet`) con la cuadrícula de cada piso.
 - **Compañero del popup:** `companionOf` (`core/board.ts`) elige uno de los personajes ganados según el día; los objetos no salen.
@@ -160,7 +160,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 ## Pantalla
 
 - **Fondo:** el activo. Los diseños se pintan en el `<canvas>`; una escena va detrás, en `.board-bg`, y encima solo la hora y la
-  brújula, blancas con borde azul noche. En una sesión, un filtro SVG (`#two-colours`) la pasa a coral y azul y CSS esconde a los
+  brújula, en tinta con un borde grueso del papel. En una sesión, un filtro SVG (`#two-colours`) la pasa a los dos colores de la paleta y CSS esconde a los
   personajes.
 
 - **Núcleo** (`core/poster.ts`): figuras, tamaños mínimos y máximos, composición inicial de cada diseño (`homeOf`), separar,
@@ -177,6 +177,15 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Bordes:** una capa CSS fija (`#edges`) con máscara radial; no recibe clics ni se anima.
 - **Fin de sesión** (`shared/arrival.ts`, compartido con el popup): la pieza cae una vez, donde se vea primero. Si la pestaña
   está oculta, espera a que la persona vuelva.
+
+## Paletas
+
+- `Settings.palette` (sincronizado) es un id de `core/palette.ts`. Los colores viven solo en `shared/base.css`, un bloque
+  `[data-palette]` por paleta; un test mide el contraste de cada una.
+- `shared/palette.ts`: basta importarlo. Pone `data-palette` en `<html>`, escucha los cambios y recuerda la última en
+  `localStorage` para pintar de inmediato; hasta entonces la página está oculta. `onPalette` avisa a lo que CSS no alcanza: el
+  `<canvas>` y el filtro de la sesión.
+- La barra del navegador no cambia: ahí el color dice el estado.
 
 ## Música
 

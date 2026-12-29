@@ -3,6 +3,7 @@ import {
   reshape, toCentre, toFront, type Item, type Point, type Shape,
 } from '../core/poster.js';
 import { musicFor } from '../core/music.js';
+import { nextPalette } from '../core/palette.js';
 import { minutesLeft } from '../core/time.js';
 import { openBackgrounds } from '../core/backgrounds.js';
 import { viewOf } from '../core/board.js';
@@ -17,14 +18,15 @@ import { markSeen } from '../platform/seen.js';
 import { arrival, BREAK_PLACE } from '../shared/arrival.js';
 import { backgroundToShow, mountBackground } from '../shared/board.js';
 import { isEditing, open as openEditor, setupEditor, updateEditor } from '../shared/editor.js';
-import { ARRANGE, BACK, BACKGROUND_ICONS, BOOK, icon, NOTE } from '../shared/icons.js';
+import { ARRANGE, BACK, BACKGROUND_ICONS, BOOK, HALVES, icon, NOTE } from '../shared/icons.js';
+import { colour, onPalette } from '../shared/palette.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
 
 /**
  * The full screen: the background in use, with the clock and the compass wherever each person puts them. Over a scene
- * (a garden, a circus) they are white; the two-colour designs are drawn here. Figures are painted with "xor": where two cross, the paper shows again. Every
+ * (a garden, a circus) they have the same two colours, one as an edge; the two-colour designs are drawn here. Figures are painted with "xor": where two cross, the paper shows again. Every
  * control is a white point: one beside the figure in hand (turns and resizes it) with its two companions (back home,
  * put away), and two piles at the bottom. While a session is on nothing can be moved: it only accompanies, with its
  * edges faded and the way out always in sight. When it ends, the piece it brought arrives right here.
@@ -38,8 +40,6 @@ const grip = $<HTMLButtonElement>('grip');
 const homeDot = $<HTMLButtonElement>('home');
 const keepDot = $<HTMLButtonElement>('keep');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const INK = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
-const NIGHT = '#17346f';
 
 /** Pixels: how far the white point is from the figure, and how much of a hold still counts as still. */
 const OFF = 22;
@@ -105,21 +105,21 @@ function draw(): void {
   };
   if (isDesign(ground)) {
     ctx.globalCompositeOperation = 'xor';
-    ctx.fillStyle = INK;
+    ctx.fillStyle = colour('ink');
     each((i) => trace(i, 'fill'));
     return;
   }
-  // Over a picture: white with a night edge, to be read on any scene. All the edges first, so they never cut a piece.
+  // Over a picture: ink with an edge of paper, to be read on any scene. All the edges first, so they never cut a piece.
   ctx.globalCompositeOperation = 'source-over';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = NIGHT;
-  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = colour('paper');
+  ctx.fillStyle = colour('ink');
   each((i) => trace(i, 'stroke'));
   each((i) => trace(i, 'fill'));
 }
 
-/** Width of the edge around white figures, in units. */
-const EDGE = 9;
+/** Width of the edge around the figures, in units: thick, like a sticker, so the date reads over any drawing. */
+const EDGE = 22;
 
 function trace(i: Item, how: 'fill' | 'stroke'): void {
   if (i.shape === 'clock') {
@@ -540,7 +540,7 @@ function session(): void {
   if (key === sessionKey) return;
   sessionKey = key;
   const box = $('session');
-  const hadFocus = box.contains(document.activeElement) && !(document.activeElement as HTMLElement).closest('#sound, #full');
+  const hadFocus = box.contains(document.activeElement) && !(document.activeElement as HTMLElement).closest('#sound, #palette, #full');
   box.dataset.state = state.kind;
   [$('panel').innerHTML, $('main').innerHTML] = sessionView(snap);
   if (state.kind === 'break') markSeen(BREAK_PLACE, state.startedAt);
@@ -549,12 +549,12 @@ function session(): void {
 
 function accept(next: Snapshot | null): void {
   if (!next) return;
-  const before = snap?.data.state;
+  const before = snap?.data;
   const { state } = next.data;
   snap = next;
   if (state.kind !== 'focus') leaving = false;
   if (state.kind !== 'break') greeted = true;
-  else if (before?.kind !== 'break' || before.startedAt !== state.startedAt) greeted = false;
+  else if (before?.state.kind !== 'break' || before.state.startedAt !== state.startedAt) greeted = false;
   const lock = state.kind === 'focus' || state.kind === 'waiting';
   if (lock && !locked) {
     // Whatever was in hand stays where it was.
@@ -580,6 +580,8 @@ function accept(next: Snapshot | null): void {
   points();
   session();
   sound(next);
+  paletteDot(next);
+  if (before && before.settings.palette !== next.data.settings.palette) say(S.palette.chosen(S.palette.names[next.data.settings.palette]));
 }
 
 bindActions($('session'), {
@@ -604,6 +606,27 @@ function sound(s: Snapshot): void {
   soundDot.title = text;
   if (!hasHiddenPage()) void setMusic(musicFor(s.data, isDevBuild()));
 }
+
+const colours = $<HTMLButtonElement>('palette');
+colours.innerHTML = HALVES;
+function paletteDot({ data: { settings } }: Snapshot): void {
+  const text = S.palette.change(S.palette.names[settings.palette]);
+  colours.dataset.value = nextPalette(settings.palette);
+  colours.setAttribute('aria-label', text);
+  colours.title = text;
+}
+
+/** What CSS cannot reach: the canvas, and the filter that leaves a scene in two colours, from the darkest to the lightest. */
+function repaint(): void {
+  const pair = [colour('paper'), colour('ink')].map((hex) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16) / 255));
+  const [dark, light] = pair.sort((a, b) => a[0]! + a[1]! + a[2]! - b[0]! - b[1]! - b[2]!) as [number[], number[]];
+  ['R', 'G', 'B'].forEach((c, n) => {
+    const [d, l] = [dark[n]!.toFixed(3), light[n]!.toFixed(3)];
+    document.querySelector(`#two-colours feFunc${c}`)!.setAttribute('tableValues', `${d} ${d} ${l} ${l}`);
+  });
+  draw();
+}
+onPalette(repaint);
 
 const full = $<HTMLButtonElement>('full');
 const toggleFull = () => void (isFull() ? leaveFull() : enterFull());
@@ -707,6 +730,7 @@ setupEditor({
   },
   saved: () => snap?.data.pieces ?? [],
 });
+repaint();
 fullDot();
 wake();
 void refresh().then(() => {

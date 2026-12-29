@@ -807,3 +807,47 @@ test('a device from before, that only knows the scene, still changes the backgro
   assert.equal(saveSettings(fresh(), { scene: 'teatro' }).settings.background, 'teatro');
   assert.equal(saveSettings(saveSettings(fresh(), { background: 'arcos' }), { scene: 'teatro' }).settings.background, 'arcos');
 });
+
+// ---- Colours ----
+
+import { readFileSync } from 'node:fs';
+import { nextPalette, PALETTES } from '../src/core/palette.js';
+
+test('four palettes, one after another, and the chosen one travels between devices', () => {
+  assert.equal(PALETTES.length, 4);
+  assert.deepEqual(PALETTES.map(nextPalette), [...PALETTES.slice(1), PALETTES[0]]);
+  const d = saveSettings(fresh(), { palette: 'verde' });
+  assert.equal(decode(encode(toSynced(d)))!.settings.palette, 'verde');
+  assert.equal(saveSettings(d, { palette: 'fucsia' as never }).settings.palette, 'azul');
+});
+
+test('every palette can be read: AA for texts, and figures that stand out from the paper', () => {
+  const css = readFileSync('src/shared/base.css', 'utf8');
+  const read = (block: string) => Object.fromEntries([...block.matchAll(/--([a-z-]+): (#[0-9a-f]{6})/g)].map((m) => [m[1]!, m[2]!]));
+  const block = (from: string) => css.slice(css.indexOf(from), css.indexOf('}', css.indexOf(from)));
+  const rgb = (hex: string) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16));
+  const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v * k + b[i]! * (1 - k));
+  const light = (c: number[]) =>
+    c.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+  const contrast = (a: number[], b: number[]) => {
+    const [low, high] = [light(a), light(b)].sort((x, y) => x - y) as [number, number];
+    return (high + 0.05) / (low + 0.05);
+  };
+  const base = read(block(':root {'));
+  for (const id of PALETTES) {
+    const c = { ...base, ...(id === 'azul' ? {} : read(block(`[data-palette='${id}'] {`))) };
+    const [paper, ink, night, onInk, dot] = [c.paper!, c.ink!, c.night!, c['on-ink']!, c.dot!].map(rgb) as [number[], number[], number[], number[], number[]];
+    const surface = c.surface ? rgb(c.surface) : mix(paper, [255, 255, 255], 0.22);
+    const dotInk = c['dot-ink'] ? rgb(c['dot-ink']) : ink;
+    const muted = mix(night, paper, 0.84);
+    const at = (name: string, a: number[], b: number[], least: number) =>
+      assert.ok(contrast(a, b) >= least, `${id}: ${name} ${contrast(a, b).toFixed(2)}`);
+    at('text on paper', night, paper, 4.5);
+    at('muted on paper', muted, paper, 4.5);
+    at('muted on a card', muted, surface, 4.5);
+    at('accent on a card', ink, surface, 4.5);
+    at('button', onInk, ink, 4.5);
+    at('icon on its point', dotInk, dot, 4.5);
+    at('figures', ink, paper, 3);
+  }
+});

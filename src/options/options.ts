@@ -8,10 +8,12 @@ import { parseSiteList } from '../core/sites.js';
 import type { ProfileId } from '../core/types.js';
 import { originsFor } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
-import { backgroundToShow, designSvg, mountActive, sceneToShow } from '../shared/board.js';
+import { backgroundToShow, designSvg, sceneToShow } from '../shared/board.js';
+import '../shared/palette.js';
+import { CLOCK, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
-import { isEditing, open as openEditor, setupEditor, updateEditor } from '../shared/editor.js';
+import { open as openEditor, setupEditor, updateEditor } from '../shared/editor.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -76,28 +78,34 @@ function showPieces(snap: Snapshot): void {
   $('pieces-summary').innerHTML = lines.map((l) => `<span class="block">${l}</span>`).join('');
   showBackgrounds(openBackgrounds(pieces, isDevBuild()), active.id);
   updateEditor(pieces);
-  if (!isEditing()) mountActive(snap.data);
+}
+
+/** The name of a section, with its icon. */
+function head(id: string, art: string, text: string): void {
+  const el = $(id);
+  el.classList.add('head');
+  el.innerHTML = `<span class="dot face" aria-hidden="true">${art}</span>${text}`;
 }
 
 function setText(): void {
   const o = S.options;
   $('title').textContent = o.title;
-  $('daily-label').textContent = o.daily;
+  head('daily-label', CLOCK, o.daily);
   $('minutes').textContent = o.minutes;
-  $('profile-label').textContent = o.profile;
-  $('sites-label').textContent = o.sites;
+  head('profile-label', RING, o.profile);
+  head('sites-label', LOCK, o.sites);
   $('sites-hint').textContent = o.sitesHint;
-  $('strict-label').textContent = o.strict;
+  head('strict-label', PAUSE, o.strict);
   $('strict-hint').textContent = o.strictHint;
   $('wait-label').textContent = o.wait;
-  $('sync-label').textContent = o.sync;
+  head('sync-label', SYNC, o.sync);
   $('sync-hint').textContent = o.syncHint;
-  $('music-label').textContent = S.music.switch;
+  head('music-label', NOTE, S.music.switch);
   $('music-hint').textContent = S.music.hint;
   $('volume-label').textContent = S.music.volume;
   $('save').textContent = o.save;
   $('scene-pick-label').textContent = S.pieces.background;
-  $('pieces-title').textContent = S.pieces.title;
+  head('pieces-title', SCREEN, S.pieces.title);
   editBoard.textContent = S.pieces.edit;
   $('open-collection').textContent = S.collection.title;
   $('profiles').innerHTML = PROFILE_ORDER.map(
@@ -178,7 +186,6 @@ $('scene-pick').addEventListener('change', async (event) => {
 setupEditor({
   onSnapshot: showPieces,
   onClose: () => {
-    if (latest) mountActive(latest.data);
     editBoard.focus();
   },
   saved: () => pieces,

@@ -8,11 +8,10 @@ body { width: 300px; }
   inset: 0 0 auto;
   height: 164px;
   overflow: hidden;
-  filter: none;
-  opacity: 1;
 }
 body:not([data-state]) .board-bg { visibility: hidden; }
-@media (prefers-color-scheme: dark) { .board-bg { filter: brightness(0.8); } }
+/* The list of sites needs the room. */
+.listing :is(.window, .board-bg) { height: 108px; }
 
 .companion, .window .arrived { position: absolute; left: 0; right: 0; bottom: -10px; margin: 0 auto; }
 .companion { height: 112px; max-width: 160px; object-fit: contain; object-position: bottom; image-rendering: pixelated; }
@@ -32,12 +31,9 @@ main { display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 16px
 [data-state='focus'] header, [data-state='waiting'] header { padding: 12px 16px 0; }
 .time { font-size: 42px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 
-nav { display: flex; margin: 0 12px; padding: 4px 0; border-top: 1px solid var(--line); }
-[data-state='focus'] nav, [data-state='waiting'] nav { border-color: transparent; }
-nav > .ghost { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 2px; font-weight: 600; text-decoration: none; }
-nav .icon { width: 16px; height: 16px; transition: transform 150ms var(--ease); }
-nav > .ghost[aria-pressed='true'] { color: var(--accent); }
-@media (hover: hover) { nav > .ghost:hover .icon { transform: translateY(-3px) scale(1.15); } }
+/* The same round points as the screen, each with its name. */
+nav { display: flex; justify-content: center; gap: 8px; padding: 2px 12px 12px; }
+nav > :is(button, a) { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; background: transparent; color: var(--text); font-size: 12px; font-weight: 600; text-decoration: none; }
 
 /* The blocked sites, edited right here. */
 .sites { list-style: none; margin: 0; padding: 0; max-height: 124px; overflow-y: auto; }

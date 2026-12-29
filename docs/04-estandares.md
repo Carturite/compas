@@ -61,9 +61,10 @@ compaz/
 - Ancho del popup ≤ 320 px. Una acción principal por pantalla.
 - Accesibilidad: contraste AA, foco visible, todo usable con teclado, respeta `prefers-reduced-motion`.
 - Animaciones cortas (≤ 200 ms) y suaves. Única excepción: una pieza que llega (`.drop`, 640 ms), nunca durante una sesión.
-- Modo claro/oscuro según el sistema.
-- **Una sola paleta**, en variables de `shared/base.css`: crema para leer, azul noche para escribir, y coral (`--paper`) y azul
-  (`--ink`) para la sesión; en modo oscuro esos dos cambian de lugar. Ninguna página inventa un color propio.
+- **Los colores los elige la persona, no el sistema.** Cada paleta de `shared/base.css` tiene un pastel (`--paper`), un color
+  profundo (`--ink`) y su versión para leer (`--night`); todo lo demás sale de esos tres. La paleta negra es la de la noche.
+  Ninguna página inventa un color propio. Solo tienen más color las escenas y sus personajes.
+- **Controles redondos** (`.dot`) iguales en todas las ventanas: `big` para los principales, `face` cuando el botón los rodea.
 - **Botones** de esquinas suaves (`--radius`): `primary` para la acción principal, `solid` para la salida (nunca solo texto),
   `chip` para elegir y `ghost` para lo secundario.
 - **Todo ícono que se toca reacciona:** se levanta un poco al pasar el mouse o llegar con el teclado. Se mueve el dibujo, no su área.

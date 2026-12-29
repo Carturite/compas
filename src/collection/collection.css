@@ -21,7 +21,7 @@ h1 { font-size: 22px; font-weight: 600; }
 .slots.waiting.records .art { width: 64px; height: 64px; }
 .slot.hidden-piece .drop img { filter: brightness(0); opacity: 0.16; }
 .slot.hidden-piece .drop::before { display: none; }
-@media (prefers-color-scheme: dark) { .slot.hidden-piece .drop img { filter: brightness(0) invert(1); opacity: 0.13; } }
+[data-palette='negro'] .slot.hidden-piece .drop img { filter: brightness(0) invert(1); opacity: 0.13; }
 
 /* Music: records to hear and choose. */
 .tracks { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 28px 16px; }

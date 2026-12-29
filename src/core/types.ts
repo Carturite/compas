@@ -1,3 +1,4 @@
+import type { PaletteId } from './palette.js';
 import type { CastId } from './scenes.js';
 
 export type ProfileId = 'gentle' | 'medium' | 'deep';
@@ -19,6 +20,8 @@ export interface Settings {
   syncEnabled: boolean;
   /** The one background in use: a two-colour design (core/poster.ts) or a scene (core/scenes.ts), by id. */
   background: string;
+  /** The two colours of every window. */
+  palette: PaletteId;
   /** Scene where new characters arrive: the last one chosen as background. */
   scene: string;
   /** Track that accompanies the sessions (core/music.ts). */

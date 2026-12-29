@@ -25,11 +25,17 @@ las redes se les comen el día. No hace falta saber nada técnico.
 5. **Al acabar el recreo:** un aviso del sistema; al tocarlo se abre Compaz listo para otra sesión.
 6. **Si quiere posponer o cancelar:** puede, y recibe una sugerencia breve y amable.
 
+## Tus dos colores
+
+Todo Compaz usa dos colores a la vez, un pastel y uno profundo, y cada persona elige cuáles con un botón de la pantalla: azul y
+terracota (el de siempre), amarillo y morado, verde y naranjo, o blanco sobre un negro suave, para la noche. Valen para todas las
+ventanas y viajan entre equipos. Las escenas conservan sus propios colores y solo en una sesión toman los tuyos.
+
 ## Escenas con personajes
 
 **Al enfocarte, el mundo queda en dos colores; al descansar, vuelven los personajes.** Fuera de una sesión, el popup es una
 ventana nítida a tu escena (un jardín, un circo…), y en su borde se asoma uno de tus personajes, otro cada día; en el recreo,
-quien acaba de llegar. En ajustes y en la colección la escena va detrás, suave y difuminada, porque lo importante es lo que se lee.
+quien acaba de llegar. Ajustes y la colección tienen siempre el fondo de tu color, porque lo importante es lo que se lee.
 Durante la sesión no hay escena: solo la brújula, que es el reloj. Su aguja gira hasta llegar a la abertura, la salida.
 Cada sesión completa regala una pieza al azar: un objeto, un personaje o un personaje que parpadea (gatitos con ropa
 de época, pájaros de circo, músicos del teatro y su utilería). Desde el primer día puede salir cualquiera, de cualquier
@@ -42,7 +48,7 @@ los cuadros que corresponden a su tamaño, y siempre puede volver al suyo.
 
 **Un solo fondo activo.** Los fondos son una lista: primero los de dos colores, que vienen con Compaz, y después las escenas,
 que se van abriendo. Se elige por su imagen en ajustes (los cerrados dicen con cuántos personajes se abren) o por su ícono en
-la pantalla, y es el mismo en el popup, en las páginas y en la pantalla. Con un fondo de dos colores activo, los personajes
+la pantalla, y es el mismo en el popup y en la pantalla. Con un fondo de dos colores activo, los personajes
 siguen llegando a la última escena elegida.
 
 **Tu colección** es un libro con un capítulo por escena. Lo que ya llegó va primero y a color; lo que falta, debajo,
@@ -56,7 +62,7 @@ o desde ajustes.
 
 Una pantalla completa que cada persona compone, con el fondo activo en grande y la hora y la brújula donde quiera.
 
-**Con una escena** (jardín, circo, teatro) se ve a todo color, con sus personajes, y la hora y la brújula van en blanco. Durante
+**Con una escena** (jardín, circo, teatro) se ve a todo color, con sus personajes, y la hora y la brújula van en tus dos colores. Durante
 una sesión la escena queda en los mismos dos colores, quieta y sin personajes; vuelven con el recreo.
 
 **Con un diseño de dos colores** no hay cuadrícula ni piezas. Solo dos colores, y donde dos figuras se cruzan se ve el negativo. Las figuras son grandes y pueden salirse de la pantalla:

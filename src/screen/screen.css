@@ -1,10 +1,8 @@
 /* Two colours only. Where two figures cross, the paper shows again: that is the negative. */
-/* Always the day colours: this screen is the picture itself, whatever the system theme. */
-:root { --paper: #ffb0ab; --ink: #2563d9; }
 html, body { height: 100%; overflow: hidden; touch-action: none; }
 body { background: var(--paper); touch-action: none; user-select: none; -webkit-user-select: none; }
 #canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-#canvas:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+#canvas:focus-visible { outline: 2px solid var(--dot); outline-offset: -4px; }
 
 #grip { cursor: grab; }
 #around, #lost { position: fixed; left: 0; top: 0; z-index: 2; }
@@ -17,8 +15,6 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 .side .dot { position: relative; width: 44px; height: 44px; }
 .side .dot::before { inset: 5px; }
 .side .dot svg { width: 20px; height: 20px; }
-.side .dot[aria-pressed='true']::before { background: var(--ink); box-shadow: 0 0 0 2px #fff; }
-.side .dot[aria-pressed='true'] { color: #fff; }
 
 #say {
   position: fixed;
@@ -28,8 +24,8 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
   transform: translateX(-50%);
   padding: 6px 14px;
   border-radius: 999px;
-  background: #fff;
-  color: #17346f;
+  background: var(--dot);
+  color: var(--dot-text);
   font-size: 13px;
   text-align: center;
   pointer-events: none;
@@ -49,30 +45,13 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
   align-items: center;
   gap: 10px;
 }
-/* Paper white, day or night: this screen has its own two colours. */
-#panel {
-  --surface: #fff;
-  --text: #17346f;
-  --muted: #51618a;
-  --line: transparent;
-  --accent: var(--ink);
-  color: var(--text);
-  color-scheme: light;
-}
-#panel .primary { color: #fff; }
 #panel .card { width: min(320px, 90vw); text-align: center; }
 #panel:empty { display: none; }
 #row { display: flex; align-items: center; gap: 6px; transition: opacity 200ms var(--ease); }
-.pill { background: #fff; color: #17346f; padding: 10px 20px; font-weight: 600; white-space: nowrap; }
+.pill { background: var(--dot); color: var(--dot-text); padding: 10px 20px; font-weight: 600; white-space: nowrap; }
 #main { display: inline-block; transition: transform 150ms var(--ease); }
 @media (hover: hover) { #main:hover .pill { transform: translateY(-3px); } #main .pill:active { transform: scale(0.97); } }
-.pill:focus-visible { outline-color: #17346f; }
-#sound, #full { position: relative; width: 44px; height: 44px; background: transparent; }
-#sound::before, #full::before { inset: 3px; }
-#sound[aria-pressed='true']::before { background: var(--ink); box-shadow: 0 0 0 2px #fff; }
-#sound[aria-pressed='true'] { color: #fff; }
-#sound svg, #full svg { width: 18px; height: 18px; }
-
+.pill:focus-visible { outline-color: var(--text); }
 @media (max-width: 760px) {
   #session { bottom: 112px; }
   #say { bottom: 168px; width: max-content; max-width: 90vw; }
@@ -81,7 +60,6 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 /* The edges fade while a session is on, so what is around the screen stops calling. It never moves. */
 /* A scene as background: in full colour while nothing is on. In a session it turns into the same two colours, still, and
    the characters leave until the break. */
-.board-bg { filter: none; opacity: 1; background: var(--paper); }
 .board-bg[hidden] { display: none; }
 .locked:not(.editing) .board-bg { filter: url(#two-colours); }
 .locked:not(.editing) .board-bg :is([data-piece], .blink) { display: none; }
@@ -93,7 +71,7 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
   z-index: 1;
   pointer-events: none;
   opacity: 0;
-  background: rgb(23 52 111 / 0.42);
+  background: color-mix(in srgb, var(--shade) 42%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   -webkit-mask: radial-gradient(ellipse 72% 72% at 50% 50%, transparent 62%, #000 100%);
@@ -110,4 +88,5 @@ body { background: var(--paper); touch-action: none; user-select: none; -webkit-
 /* The way out never disappears, it only gets softer. */
 .quiet #row:not(:has(:focus-visible)) { opacity: 0.85; }
 .locked.quiet, .locked.quiet #canvas { cursor: none; }
-.locked #canvas { filter: saturate(0.65); }
+/* Over a scene, that is already softer, the clock keeps all its colour. */
+.locked .board-bg[hidden] ~ #canvas { filter: saturate(0.65); }

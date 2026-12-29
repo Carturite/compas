@@ -1,6 +1,7 @@
 import { awardPiece } from './board.js';
 import { isBackground } from './backgrounds.js';
 import { isTrack } from './music.js';
+import { isPalette } from './palette.js';
 import { sceneIndex } from './scenes.js';
 import { DEFAULT_SETTINGS, HISTORY_LIMIT, PROFILES, PROFILE_ORDER } from './config.js';
 import { dayKey, MINUTE } from './time.js';
@@ -131,6 +132,7 @@ export function saveSettings(data: AppData, patch: Partial<Settings>): AppData {
     strictWaitMinutes: clamp(Math.round(merged.strictWaitMinutes), 1, 120),
     syncEnabled: merged.syncEnabled !== false,
     background: isBackground(merged.background) ? merged.background : DEFAULT_SETTINGS.background,
+    palette: isPalette(merged.palette) ? merged.palette : DEFAULT_SETTINGS.palette,
     scene: sceneIndex(merged.scene) >= 0 ? merged.scene : DEFAULT_SETTINGS.scene,
     music: isTrack(merged.music) ? merged.music : DEFAULT_SETTINGS.music,
     musicOn: merged.musicOn === true,
