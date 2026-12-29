@@ -4,13 +4,13 @@ import { send } from '../platform/messaging.js';
 import { ownMusic } from '../platform/presence.js';
 import { setMusic } from '../platform/player.js';
 import { markSeen, seenUpTo } from '../platform/seen.js';
-import { NOTE, PAUSE, PLAY, TRACK_ICONS } from '../shared/icons.js';
+import { NOTE, PAUSE, PLAY, SPEAKER, TRACK_ICONS } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 
 /**
  * The music in the panel of the collection: touching a track chooses it. With the music on, that is already hearing it;
- * with it off, each one can be heard first, only while the panel is open.
+ * with it off, each one can be heard first, only while the panel is open. The volume is right there, and is heard as it moves.
  */
 
 const PLACE = 'coleccion:musica';
@@ -23,6 +23,15 @@ let seen = 0;
 let drawn = '';
 let on: { snapshot(s: Snapshot): void; say(text: string): void };
 
+/** Kept apart from what is drawn again, so it can be moved without being replaced. */
+const loud = document.createElement('label');
+loud.className = 'loud';
+loud.title = S.music.volume;
+loud.innerHTML = `${SPEAKER}<input type="range" min="5" max="100" step="5" aria-label="${S.music.volume}">`;
+const volume = loud.querySelector('input')!;
+/** It is being moved and not stored yet. */
+let volumeTimer = 0;
+
 const slots = () => (snap ? trackSlots(snap.data.pieces, opensAll(snap.data)) : []);
 const newest = () => Math.max(0, ...slots().map((t) => t.since));
 
@@ -32,7 +41,7 @@ export const hasNew = (): boolean => newest() > (showing ? seen : seenUpTo(PLACE
 function hear(track: TrackId | null): void {
   if (track === hearing) return;
   hearing = track;
-  void setMusic(track && snap ? { track, volume: snap.data.settings.musicVolume || 50 } : ownMusic());
+  void setMusic(track ? { track, volume: Number(volume.value) } : ownMusic());
 }
 
 function draw(): void {
@@ -54,6 +63,7 @@ function draw(): void {
   box.innerHTML = `<h3><span class="dot face" aria-hidden="true">${NOTE}</span>${S.music.title}<span class="small muted">${S.collection.have(open.length, all.length)}</span></h3>
     <p class="small muted">${S.music.story}</p><ul class="tracks">${items.join('')}</ul>
     ${closed.length ? `<p class="small muted to-come">${S.collection.toCome}</p><div class="waiting" aria-hidden="true">${closed.join('')}</div>` : ''}`;
+  box.querySelector('h3 > .muted')!.before(loud);
   const again = heard ? `[data-hear="${heard}"]` : use ? `[data-use="${use}"]` : '';
   if (again) box.querySelector<HTMLElement>(again)?.focus({ preventScroll: true });
 }
@@ -69,6 +79,7 @@ export function show(next: boolean): void {
 
 export function update(next: Snapshot): void {
   snap = next;
+  if (!volumeTimer) volume.value = String(next.data.settings.musicVolume);
   if (next.data.settings.musicOn) hear(null);
   draw();
 }
@@ -76,6 +87,20 @@ export function update(next: Snapshot): void {
 export function setup(handlers: typeof on): void {
   on = handlers;
 }
+
+// It follows the hand, without a write for every pixel.
+volume.addEventListener('input', () => {
+  clearTimeout(volumeTimer);
+  const musicVolume = Number(volume.value);
+  if (hearing) void setMusic({ track: hearing, volume: musicVolume });
+  volumeTimer = window.setTimeout(async () => {
+    const mine = volumeTimer;
+    const next = await send({ type: 'saveSettings', settings: { musicVolume } });
+    if (mine !== volumeTimer) return;
+    volumeTimer = 0;
+    if (next) on.snapshot(next);
+  }, 100);
+});
 
 box.addEventListener('click', async (event) => {
   const el = (event.target as HTMLElement).closest<HTMLElement>('[data-hear], [data-use]');

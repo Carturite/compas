@@ -11,7 +11,7 @@ import { tried } from '../platform/tried.js';
 import { loadShelf, saveShelf } from '../platform/shelf.js';
 import { BREAK_PLACE } from '../shared/arrival.js';
 import { mountBackground, pieceThumb } from '../shared/board.js';
-import { BACK, BACKGROUND_ICONS, BOOK, CLOSE, MEDAL, NOTE, PLUS } from '../shared/icons.js';
+import { BACK, BACKGROUND_ICONS, BOOK, CLOSE, MEDAL, NOTE, PLUS, TUNE } from '../shared/icons.js';
 import { projection } from '../shared/scene.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
@@ -658,11 +658,14 @@ export function setup(handlers: typeof on): void {
     [keepDot, BOOK, S.screen.keep],
     [more, PLUS, S.collection.title],
     [$<HTMLButtonElement>('shut-drawer'), CLOSE, S.pieces.shut],
+    [$<HTMLButtonElement>('drawer-settings'), TUNE, S.settings],
+    [$<HTMLButtonElement>('settings'), TUNE, S.settings],
   ] as const) {
     dot.innerHTML = art;
     dot.title = text;
     dot.setAttribute('aria-label', text);
   }
+  $('drawer-settings').addEventListener('click', () => void chrome.runtime.openOptionsPage());
   $('drawer-title').textContent = S.collection.title;
   $('worlds').innerHTML = [...SCENES.map((s) => [s.id, s.name, BACKGROUND_ICONS[s.id] ?? ''] as const), ['musica', S.music.title, NOTE] as const, ['medallas', S.medals.title, MEDAL] as const]
     .map(([id, name, art]) => `<button type="button" class="dot big" data-go="${id}" aria-label="${name}" title="${name}">${art}</button>`)

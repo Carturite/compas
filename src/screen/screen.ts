@@ -575,7 +575,7 @@ function session(): void {
   if (key === sessionKey) return;
   sessionKey = key;
   const box = $('session');
-  const hadFocus = box.contains(document.activeElement) && !(document.activeElement as HTMLElement).closest('#sound, #palette, #full');
+  const hadFocus = box.contains(document.activeElement) && !(document.activeElement as HTMLElement).closest('#sound, #palette, #full, #settings');
   box.dataset.state = state.kind;
   [$('panel').innerHTML, $('main').innerHTML] = sessionView(snap);
   if (state.kind === 'break') markSeen(BREAK_PLACE, state.startedAt);
