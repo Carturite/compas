@@ -991,3 +991,63 @@ test('with the keyboard: a step passes over others, and every place with room is
   assert.equal(places.length, floorsOf(0).length);
   assert.ok(places.every((p) => p.flip && p.size === 1.2 && fits(pieces, '1-09', p, 'a')));
 });
+
+// ---- Medals ----
+
+import { giveMedals, joinMedals, MEDALS, medalsFrom, medalsSince } from '../src/core/medals.js';
+
+const DAY = 24 * 60 * MINUTE;
+
+test('medals arrive with good moments, once, and are never lost', () => {
+  let d = giveMedals(completeNow(fresh(), T0), T0);
+  assert.deepEqual(Object.keys(d.medals), ['primera']);
+  assert.equal(giveMedals(d, T0 + DAY), d, 'only once, with its first date');
+  // Three days, any of them.
+  d = giveMedals(completeNow(d, T0 + 5 * DAY), T0 + 5 * DAY);
+  assert.ok(!('tres' in d.medals));
+  d = giveMedals(completeNow(d, T0 + 30 * DAY), T0 + 30 * DAY);
+  assert.equal(d.medals.tres, T0 + 30 * DAY);
+  // The day, the deep one and the own one.
+  d = giveMedals(completeNow(saveSettings(d, { dailyMinutes: 60, profile: 'deep' }), T0 + 31 * DAY), T0 + 31 * DAY);
+  assert.ok(d.medals.dia && d.medals.profunda && !d.medals.medida);
+  d = giveMedals(completeNow(saveSettings(d, { profile: 'own', ownFocus: 5 }), T0 + 32 * DAY), T0 + 32 * DAY);
+  assert.ok(d.medals.medida);
+  const { medals } = giveMedals({ ...saveSettings(d, { dailyMinutes: 900 }), history: [] }, T0 + 40 * DAY);
+  assert.deepEqual(medals, d.medals, 'nothing that changes later takes one away');
+});
+
+test('cancelling gives none, and a session is never interrupted by one', () => {
+  const d = giveMedals(cancel(start(fresh(), T0), T0 + 10 * MINUTE), T0 + 10 * MINUTE);
+  assert.deepEqual(d.medals, {});
+  const busy = start(noteTried(fresh(), 'acomodar'), T0);
+  assert.equal(giveMedals(busy, T0 + MINUTE), busy);
+  assert.ok(giveMedals({ ...busy, state: { kind: 'idle' } }, T0).medals.pantalla);
+});
+
+test('a whole break has its medal; leaving it before does not', () => {
+  const d = completeNow(fresh(), T0);
+  assert.ok(!('recreo' in endBreak(d).medals));
+  const rest = advance(d, T0 + 60 * MINUTE);
+  assert.ok(rest.medals.recreo! < T0 + 60 * MINUTE, 'at the moment it ended');
+});
+
+test('who comes from before has the medals already deserved, without announcing them', () => {
+  const old = completeNow(fresh(), T0);
+  const medals = medalsFrom(old);
+  assert.deepEqual(Object.keys(medals), ['primera']);
+  assert.deepEqual(medalsSince(medals, 0), []);
+  assert.deepEqual(medalsSince({ ...medals, regalo: T0, dia: T0 - 1 }, 0), ['dia', 'regalo']);
+});
+
+test('medals travel between devices and keep their first date', () => {
+  const a = { ...fresh(), medals: { primera: T0, dia: T0 + 5 } };
+  const b = { ...fresh(), medals: { primera: T0 + 9, regalo: T0 + 1 } };
+  const shared = decode(encode(toSynced(b)))!;
+  assert.deepEqual(shared.medals, b.medals);
+  assert.deepEqual(merge(a, shared).medals, { primera: T0, dia: T0 + 5, regalo: T0 + 1 });
+  assert.equal(hasNews(a, shared), true);
+  assert.equal(hasNews(merge(a, shared), toSynced(merge(a, shared))), false);
+  assert.deepEqual(merge(a, { ...shared, medals: null }).medals, a.medals);
+  assert.deepEqual(joinMedals({}, { nada: 3 } as never), {});
+  assert.equal(MEDALS.length, 9);
+});

@@ -12,13 +12,14 @@ Para funcionar, compaz guarda en el almacenamiento de tu navegador:
 - la sesión en curso y un historial breve (fecha, minutos y si la sesión se completó, se canceló o se pospuso);
 - las piezas de tu colección y dónde las pusiste;
 - lo que llena la barra de regalos: qué opciones ya probaste y una marca corta por cada sitio que agregaste, sin su nombre;
+- las medallas que ganaste y cuándo;
 - cómo acomodaste la pantalla de dos colores.
 
 No tenemos servidores ni cuentas. Nadie de compaz puede ver esta información.
 
 ## Sincronización
 
-Si está activada (viene activada y se apaga en Ajustes), tus ajustes, tu historial, tus piezas y tu barra de regalos viajan entre tus equipos con la
+Si está activada (viene activada y se apaga en Ajustes), tus ajustes, tu historial, tus piezas, tu barra de regalos y tus medallas viajan entre tus equipos con la
 sincronización de tu propio navegador. La maneja el proveedor de tu navegador (por ejemplo, Google o Mozilla) según su
 propia política de privacidad. Compaz no recibe una copia.
 

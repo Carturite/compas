@@ -1,6 +1,7 @@
 import type { AdviceKey } from '../core/advice.js';
 import type { DesignId, Shape } from '../core/poster.js';
 import type { PaletteId, Tone } from '../core/palette.js';
+import type { MedalId } from '../core/medals.js';
 import type { TrackId } from '../core/music.js';
 import type { ProfileId, StateKind } from '../core/types.js';
 
@@ -173,6 +174,24 @@ export const S = {
     see: 'Ver mi colección',
   },
 
+  medals: {
+    title: 'Medallas',
+    story: 'Recuerdos de buenos momentos. No tienen orden ni apuro, y nunca se pierden.',
+    one: (name: string) => `Medalla nueva: ${name}`,
+    several: (n: number) => `Llegaron ${n} medallas nuevas`,
+    each: {
+      primera: { name: 'Primera sesión', how: 'Completar una sesión' },
+      recreo: { name: 'Buen recreo', how: 'Descansar un recreo entero' },
+      pantalla: { name: 'A tu gusto', how: 'Acomodar tu pantalla' },
+      dia: { name: 'Tu día', how: 'Llegar a tu tiempo del día' },
+      medida: { name: 'A tu medida', how: 'Completar una sesión propia' },
+      tres: { name: 'Tres días', how: 'Los que sean, sin apuro' },
+      profunda: { name: 'Bien profundo', how: 'Completar una sesión Profunda' },
+      regalo: { name: 'Primer regalo', how: 'Llenar la barra una vez' },
+      diez: { name: 'Diez sesiones', how: 'Completarlas a tu ritmo' },
+    } satisfies Record<MedalId, { name: string; how: string }>,
+  },
+
   /** Development builds only. */
   trial: {
     title: 'Modo de prueba',
@@ -184,6 +203,8 @@ export const S = {
     step: 'Sumar un poquito',
     fill: 'Llenar la barra',
     session: 'Completar una sesión',
+    rest: 'Terminar el recreo',
+    medals: 'Traer las medallas',
     stop: 'Volver a mi colección',
     mark: 'prueba',
   },

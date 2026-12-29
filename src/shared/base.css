@@ -272,3 +272,11 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
 /* The piece that just arrived: the only big thing in the break. */
 .arrival { gap: 10px; align-items: center; }
 .arrived { width: 104px; height: 104px; padding: 4px; background: transparent; border-radius: var(--radius); }
+
+/* A medal that just arrived, in one line. */
+.medal { display: block; image-rendering: pixelated; }
+.medal-note { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 12px 6px 8px; background: var(--surface); color: var(--text); font-weight: 600; text-align: left; }
+.medal-row { display: flex; flex: none; }
+.medal-row .drop { width: 40px; height: 40px; }
+.medal-row .drop + .drop { margin-left: -14px; }
+.medal-row .drop::before { display: none; }

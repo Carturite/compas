@@ -12,7 +12,7 @@ bajo la misma licencia. Se entrega sin garantía. Incluye las partituras de la m
 
 La GPL **no** cubre:
 
-- las ilustraciones de escenas, personajes y objetos (`img/`, `public/escenas/`);
+- las ilustraciones de escenas, personajes y objetos (`img/`, `public/escenas/`), y las medallas (`public/medallas/`);
 - los discos de la música (`public/musica/`);
 - el logo y los íconos (`public/icons/`);
 - las imágenes de la tienda (`tienda/imagenes/`);

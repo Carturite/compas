@@ -1,5 +1,6 @@
 import type { PaletteId, Tone } from './palette.js';
 import type { Tried } from './gifts.js';
+import type { MedalId } from './medals.js';
 import type { CastId } from './scenes.js';
 
 export type ProfileId = 'gentle' | 'medium' | 'deep' | 'own';
@@ -106,6 +107,7 @@ export interface AppData {
   history: SessionRecord[];
   pieces: Piece[];
   progress: Progress;
+  medals: Medals;
   /** Development only: when this collection from scratch began, apart from the real one, to see how it feels to begin. */
   trial?: number;
   /** When synced parts last changed on this device, for "last edit wins" when merging. */
@@ -124,6 +126,9 @@ export interface Progress {
   scenes: Record<string, number>;
 }
 
+/** When each medal arrived (core/medals.ts). */
+export type Medals = Partial<Record<MedalId, number>>;
+
 export interface Stamps {
   settings: number;
   board: number;
@@ -139,8 +144,8 @@ export type Command =
   | { type: 'saveSettings'; settings: Partial<Settings> }
   /** Something that only pages see was used: the screen, the collection, full screen. */
   | { type: 'tried'; what: Tried }
-  /** Development only: the collection from scratch (start, stop), and moving it forward (step, fill, session). */
-  | { type: 'trial'; act: 'start' | 'stop' | 'step' | 'fill' | 'session' }
+  /** Development only: the collection from scratch (start, stop), and moving it forward (step, fill, session, rest, medals). */
+  | { type: 'trial'; act: 'start' | 'stop' | 'step' | 'fill' | 'session' | 'rest' | 'medals' }
   /** The screen, after moving pieces: every position of a scene at once, per scene id. */
   | { type: 'saveBoard'; layouts: Record<string, Record<string, Placement | null>> };
 

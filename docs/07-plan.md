@@ -33,7 +33,7 @@ No es un juego para completar.
   alguno, y 3 figuritas al azar que caen una por una; después vuelve a empezar. Nunca baja ni interrumpe una sesión. Cada sesión
   sigue trayendo su figurita, y los fondos se abren solo con regalos. En desarrollo, un modo de prueba permite empezar de cero y
   llenar la barra sin tocar la colección real.
-- [ ] **8. Medallas.** Brújulas dibujadas como los escenarios, varias y fáciles, que no se pierden. Para empezar: bronce, la primera
+- [x] **8. Medallas.** Brújulas dibujadas como los escenarios, varias y fáciles, que no se pierden. Para empezar: bronce, la primera
   sesión; plata, cumplir el tiempo de un día; oro, una sesión Profunda.
 - [ ] **9. La hora se separa.** Como la brújula: se puede deshacer hasta letra por letra, mover cada parte y guardarla, y sigue
   dando la hora.

@@ -1,5 +1,6 @@
 import { normalizePieces, piecesFromHistory } from '../core/board.js';
 import { normalizeProgress, progressFrom } from '../core/gifts.js';
+import { medalsFrom, normalizeMedals } from '../core/medals.js';
 import { createInitialData, DEFAULT_SETTINGS } from '../core/config.js';
 import type { AppData } from '../core/types.js';
 
@@ -13,14 +14,17 @@ export async function loadData(): Promise<AppData> {
   const history = Array.isArray(raw.history) ? raw.history : [];
   // Data from before the board existed gets one piece per session already completed.
   const pieces = Array.isArray(raw.pieces) ? normalizePieces(raw.pieces) : piecesFromHistory(history);
+  const progress = normalizeProgress(raw.progress) ?? progressFrom(pieces);
+  // Before designs and scenes were one list, the background was the scene.
+  const settings = { ...DEFAULT_SETTINGS, background: raw.settings?.scene ?? DEFAULT_SETTINGS.background, ...raw.settings };
   return {
     version: 1,
-    // Before designs and scenes were one list, the background was the scene.
-    settings: { ...DEFAULT_SETTINGS, background: raw.settings?.scene ?? DEFAULT_SETTINGS.background, ...raw.settings },
+    settings,
     state: raw.state ?? { kind: 'idle' },
     history,
     pieces,
-    progress: normalizeProgress(raw.progress) ?? progressFrom(pieces),
+    progress,
+    medals: normalizeMedals(raw.medals) ?? medalsFrom({ history, progress, settings }),
     ...(raw.trial && { trial: raw.trial }),
     stamps: {
       settings: Number(raw.stamps?.settings) || 0,

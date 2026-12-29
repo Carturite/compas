@@ -54,6 +54,7 @@ export function createInitialData(): AppData {
     history: [],
     pieces: [],
     progress: { since: 0, done: [], given: 0, scenes: {} },
+    medals: {},
     stamps: { settings: 0, board: 0 },
   };
 }

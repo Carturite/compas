@@ -71,3 +71,17 @@ parche termina siendo el personaje completo: pesa más y en cada parpadeo se not
    si un personaje puede pararse sobre él (los objetos nunca se suben a otro); "cuelga" si cuelga de sus patitas en los lugares para colgar; "escala" si en la hoja
    quedó más grande o más chico que los demás (con "Probar" lo comparas). "Probar" lo muestra sobre los pisos con su tamaño real.
 5. **Guardar y regenerar:** escribe `escena.json`, recorta y achica todo y regenera los datos. Recarga la extensión para verlo.
+
+## Medallas
+
+Son nueve imágenes cuadradas con fondo transparente en `public/medallas/<id>.png` (`primera`, `recreo`, `pantalla`, `dia`, `medida`,
+`tres`, `profunda`, `regalo`, `diez`). Hoy las dibuja `node scripts/medallas.mjs`, en 80 × 80. Una hecha aparte reemplaza su archivo,
+sin tocar código; después no hay que volver a correr el script, que las sobrescribe.
+
+Texto para pedirlas con el mismo estilo de los escenarios, cambiando lo que va entre corchetes:
+
+> Pixel art detallado de una medalla con forma de brújula, estilo teatro y circo antiguo: un anillo grueso de [bronce / plata / oro]
+> con remaches, abierto arriba a la derecha, y una aguja color marfil que sale por esa abertura. Interior de terciopelo [verde / azul
+> / rojo] con marcas finas. Abajo, un escudo pequeño con [un brote / una taza / un cuadro / un sol / un reloj de arena / tres flores
+> / una luna / un regalo / una estrella]. Contorno oscuro, luz cálida desde arriba a la izquierda, sin texto, centrada, vista de
+> frente, fondo transparente, imagen cuadrada.

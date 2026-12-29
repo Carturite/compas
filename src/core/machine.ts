@@ -1,5 +1,6 @@
 import { awardPiece } from './board.js';
 import { isBackground } from './backgrounds.js';
+import { rested } from './medals.js';
 import { isTrack } from './music.js';
 import { isPalette } from './palette.js';
 import { sceneIndex } from './scenes.js';
@@ -79,6 +80,11 @@ export function completeNow(data: AppData, now: number): AppData {
   return advance({ ...d, state: { ...d.state, endsAt: now } }, now);
 }
 
+/** Development helper: the break ends right now, as if its time had passed. */
+export function restNow(data: AppData, now: number): AppData {
+  return data.state.kind === 'break' ? advance({ ...data, state: { ...data.state, endsAt: now } }, now) : data;
+}
+
 /** Applies every transition whose time has come. Safe to call at any moment. */
 export function advance(data: AppData, now: number): AppData {
   let current = data;
@@ -111,6 +117,7 @@ function step(data: AppData, now: number): AppData {
       };
     }
     case 'break':
+      return now >= state.endsAt ? { ...data, state: { kind: 'idle' }, medals: rested(data.medals, state.endsAt) } : data;
     case 'waiting':
       return now >= state.endsAt ? { ...data, state: { kind: 'idle' } } : data;
     case 'idle':

@@ -86,6 +86,8 @@ export function bindActions(
     onLocal: (action: string, el: HTMLElement) => void;
     /** Touching who just arrived, where they can be shown right there. Elsewhere it opens the screen. */
     onArrival?: () => void;
+    /** The same with the medals. */
+    onMedals?: () => void;
   },
 ): void {
   root.addEventListener('click', async (event) => {
@@ -128,6 +130,10 @@ export function bindActions(
       case 'collection':
         if (handlers.onArrival) handlers.onArrival();
         else await chrome.tabs.create({ url: chrome.runtime.getURL('screen/screen.html#llegada') });
+        break;
+      case 'medals':
+        if (handlers.onMedals) handlers.onMedals();
+        else await chrome.tabs.create({ url: chrome.runtime.getURL('screen/screen.html#medallas') });
         break;
       case 'screen':
         await chrome.tabs.create({ url: chrome.runtime.getURL('screen/screen.html') });

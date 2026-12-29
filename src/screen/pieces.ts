@@ -11,10 +11,11 @@ import { tried } from '../platform/tried.js';
 import { loadShelf, saveShelf } from '../platform/shelf.js';
 import { BREAK_PLACE } from '../shared/arrival.js';
 import { mountBackground, pieceThumb } from '../shared/board.js';
-import { BACK, BACKGROUND_ICONS, BOOK, CLOSE, NOTE, PLUS } from '../shared/icons.js';
+import { BACK, BACKGROUND_ICONS, BOOK, CLOSE, MEDAL, NOTE, PLUS } from '../shared/icons.js';
 import { projection } from '../shared/scene.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
+import * as medals from './medals.js';
 import * as tracks from './tracks.js';
 import { wheelOf } from '../shared/wheel.js';
 
@@ -218,9 +219,10 @@ function drawOut(): void {
   if (!open) seen = [];
   if (opens) seen = SCENES.map((_, world) => seenUpTo(placeOf(world)));
   tracks.show(open);
+  medals.show(open);
   const rest = inCollection();
   const fresh = rest.filter(isNew);
-  const news = !open && (fresh.length > 0 || tracks.hasNew());
+  const news = !open && (fresh.length > 0 || tracks.hasNew() || medals.hasNew());
   more.classList.toggle('new', news);
   more.title = news ? S.collection.news : S.collection.title;
   more.setAttribute('aria-label', more.title);
@@ -235,11 +237,12 @@ function drawOut(): void {
   const go = (id: string) => drawer.querySelector<HTMLElement>(`[data-go="${id}"]`);
   SCENES.forEach(({ id }, world) => go(id)?.classList.toggle('new', fresh.some((p) => homeOf(p.kind) === world)));
   go('musica')?.classList.toggle('new', tracks.hasNew());
+  go('medallas')?.classList.toggle('new', medals.hasNew());
   if (!opens) return;
   // It opens at what just arrived; otherwise, at the pieces drawn for this scene.
   const world = fresh[0] ? homeOf(fresh[0].kind) : scene;
-  if (fresh.length || !tracks.hasNew()) goTo(world < 0 ? '' : sceneData(world).id);
-  else goTo('musica');
+  if (fresh.length || !(tracks.hasNew() || medals.hasNew())) goTo(world < 0 ? '' : sceneData(world).id);
+  else goTo(tracks.hasNew() ? 'musica' : 'medallas');
 }
 
 /** One world of the collection: who is here, and only the silhouette of who is still to come. */
@@ -265,8 +268,10 @@ function goTo(world: string, behavior: ScrollBehavior = 'auto'): void {
   else drawer.scrollTop = 0;
 }
 
-export function openCollection(): void {
-  if (!locked) setOpen(true);
+export function openCollection(world?: string): void {
+  if (locked) return;
+  setOpen(true);
+  if (world) goTo(world);
 }
 
 /** Meets the last one a session brought: chosen, if it is standing in this scene; otherwise, in the collection. */
@@ -659,7 +664,7 @@ export function setup(handlers: typeof on): void {
     dot.setAttribute('aria-label', text);
   }
   $('drawer-title').textContent = S.collection.title;
-  $('worlds').innerHTML = [...SCENES.map((s) => [s.id, s.name, BACKGROUND_ICONS[s.id] ?? ''] as const), ['musica', S.music.title, NOTE] as const]
+  $('worlds').innerHTML = [...SCENES.map((s) => [s.id, s.name, BACKGROUND_ICONS[s.id] ?? ''] as const), ['musica', S.music.title, NOTE] as const, ['medallas', S.medals.title, MEDAL] as const]
     .map(([id, name, art]) => `<button type="button" class="dot big" data-go="${id}" aria-label="${name}" title="${name}">${art}</button>`)
     .join('');
   drawer.setAttribute('aria-labelledby', 'drawer-title');

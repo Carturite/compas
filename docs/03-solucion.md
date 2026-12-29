@@ -86,6 +86,11 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   - **Datos de antes:** la barra parte en cero (`progressFrom`) y quien ya tenía un fondo abierto lo conserva; para eso queda `desbloqueo`.
   - **Dibujo** (`shared/gift.ts`, `gift.css`, `pixels.ts`): la barra avanza desde lo último que se vio en ese equipo
     (`platform/seen.ts`) y el regalo es un `<dialog>` que se muestra una vez. Con "reducir movimiento" no hay chispitas ni caídas.
+- **Medallas** (`core/medals.ts`, puro): cada una es una regla sobre el historial y la barra; `AppData.medals` guarda cuándo llegó.
+  Guardada la fecha, nada la quita. `giveMedals` las da en el fondo, nunca durante una sesión; la del recreo la da la máquina de
+  estados cuando el descanso termina solo. Viajan en la sincronización (`m`) y al juntar equipos queda la primera fecha. Quien viene
+  de antes recibe las que ya merecía, sin aviso. `shared/medal.ts` las cuenta una vez (popup, tarjeta del recreo o una frase en
+  Pantalla) y `screen/medals.ts` las muestra en el panel (`#medallas`).
 - **Una carpeta por escena** en `img/escenas/<id>/`: `fondo.png`, una o más hojas de personajes y `escena.json`:
   - `nombre`, `orden`, `desbloqueo` (personajes que lo abrían antes de los regalos; 0 = abierto desde el principio), `fondo`, `hojas` (cada una con `archivo` y `celda`: cuántos píxeles de la hoja mide un cuadrito,
     así los personajes de una hoja mantienen su tamaño relativo). Opcionales por hoja: `papel` (hoja dibujada sobre
@@ -255,7 +260,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   colección tiene una pieza de cada tipo (`withCatalog`, ids `dev-…`). Esas piezas no se sincronizan ni cuentan para
   llenar la barra.
 - **Modo de prueba** (Ajustes, solo en compilaciones locales): empieza una colección de cero, con botones para sumar un poquito,
-  llenar la barra o completar una sesión. La real se guarda aparte (`compaz:real`), sin tocarla, y vuelve igual con "Volver a mi
+  llenar la barra, completar una sesión, terminar el recreo o traer las medallas. La real se guarda aparte (`compaz:real`), sin tocarla, y vuelve igual con "Volver a mi
   colección". Mientras dura (`AppData.trial`) no se sincroniza nada y los fondos se ven cerrados, como en la tienda.
 
 ## Publicación

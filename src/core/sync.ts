@@ -1,9 +1,10 @@
 import { DEV_PREFIX, firstFit, fits, normalizePieces, sceneAt, viewOf, withView } from './board.js';
 import { HISTORY_LIMIT, isProfile } from './config.js';
 import { joinProgress, normalizeProgress, progressFrom, progressHasNews } from './gifts.js';
+import { joinMedals, medalsFrom, normalizeMedals } from './medals.js';
 import { saveSettings } from './machine.js';
 import { dayKey } from './time.js';
-import type { AppData, Outcome, Piece, Placement, ProfileId, Progress, SessionRecord, Settings } from './types.js';
+import type { AppData, Medals, Outcome, Piece, Placement, ProfileId, Progress, SessionRecord, Settings } from './types.js';
 
 /**
  * What travels between devices through the browser's own sync: settings, history and pieces.
@@ -20,6 +21,8 @@ export interface Synced {
   pieces: Piece[];
   /** Null when it was shared by a version from before the bar. */
   progress: Progress | null;
+  /** The same with a version from before the medals. */
+  medals: Medals | null;
   boardAt: number;
 }
 
@@ -38,6 +41,7 @@ export function toSynced(data: AppData): Synced {
     history: data.history,
     pieces: shared(data.pieces),
     progress: data.progress,
+    medals: data.medals,
     boardAt: data.stamps.board,
   };
 }
@@ -72,6 +76,7 @@ const recordKey = (r: SessionRecord) => `${r.at}|${r.outcome}`;
 export function hasNews(local: AppData, remote: Synced): boolean {
   if (local.stamps.board > remote.boardAt || local.stamps.settings > remote.settingsAt) return true;
   if (progressHasNews(local.progress, remote.progress)) return true;
+  if (Object.keys(local.medals).some((id) => !(id in (remote.medals ?? {})))) return true;
   const pieceIds = new Set(remote.pieces.map((p) => p.id));
   if (shared(local.pieces).some((p) => !pieceIds.has(p.id))) return true;
   const records = new Set(remote.history.map(recordKey));
@@ -118,6 +123,8 @@ export function merge(local: AppData, remote: Synced): AppData {
     history,
     pieces,
     progress: joinProgress(local.progress, remote.progress ?? progressFrom(remote.pieces)),
+    // What another device did before there were medals counts, without announcing it here.
+    medals: joinMedals(local.medals, remote.medals ?? medalsFrom({ ...remote, settings: data.settings, progress: remote.progress ?? progressFrom(remote.pieces) })),
     stamps: {
       settings: Math.max(local.stamps.settings, remote.settingsAt),
       board: Math.max(local.stamps.board, remote.boardAt),
@@ -175,6 +182,7 @@ export function encode(s: Synced): string {
     ),
     // The bar: since when, gifts given, open backgrounds and what was tried.
     g: s.progress && [s.progress.since, s.progress.given, s.progress.scenes, s.progress.done],
+    m: s.medals,
     ba: s.boardAt,
   });
 }
@@ -207,7 +215,7 @@ function legacyRow(row: unknown[], kittens: boolean): Record<string, unknown> {
 
 /** Parses what another device wrote. Anything malformed is dropped rather than trusted. */
 export function decode(text: string): Synced | null {
-  let raw: { v?: unknown; s?: unknown; sa?: unknown; h?: unknown; p?: unknown; ba?: unknown; z?: unknown; k?: unknown; g?: unknown };
+  let raw: { v?: unknown; s?: unknown; sa?: unknown; h?: unknown; p?: unknown; ba?: unknown; z?: unknown; k?: unknown; g?: unknown; m?: unknown };
   try {
     raw = JSON.parse(text);
   } catch {
@@ -260,6 +268,7 @@ export function decode(text: string): Synced | null {
     history,
     pieces: normalizePieces(pieceObjects),
     progress: Array.isArray(raw.g) ? normalizeProgress({ since, given, scenes, done }) : null,
+    medals: normalizeMedals(raw.m),
     boardAt: typeof raw.ba === 'number' ? raw.ba : 0,
   };
 }

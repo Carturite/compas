@@ -10,6 +10,7 @@ import { artUrl, mountActive } from '../shared/board.js';
 import { arrivalPiece, arrivalText, BREAK_PLACE } from '../shared/arrival.js';
 import { CLOSE, LOCK, SCREEN, TUNE } from '../shared/icons.js';
 import { showProgress } from '../shared/gift.js';
+import { medalNote, medalsTold } from '../shared/medal.js';
 import '../shared/palette.js';
 import { markSeen } from '../platform/seen.js';
 import {
@@ -76,6 +77,7 @@ function viewFor(s: Snapshot): string {
           <h1 class="title">${state.remindAt ? S.idle.reminder : S.state.idle}</h1>
           <p class="small muted">${reached ? S.idle.goalReached : S.idle.progress(s.todayMinutes)}</p>
         </div>
+        ${medalNote(s.data)}
         ${suggestion}
         <button class="primary start" data-action="start"><span class="logo" aria-hidden="true"></span>${S.idle.start(focusMinutes(s))}</button>`;
     }
@@ -86,6 +88,7 @@ function viewFor(s: Snapshot): string {
         <div class="row"><button class="solid" data-action="leave">${S.focus.leave}</button>${musicToggle(settings.musicOn)}</div>`;
     case 'break':
       return `<div>${arrivalText(s, state.startedAt)}<p class="small muted" data-left>${leftLine(state)}</p></div>
+        ${medalNote(s.data)}
         <button class="primary outline" data-action="refocus">${S.break.back}</button>`;
     case 'waiting':
       return `<h1 class="title center">${S.waiting.title}</h1>
@@ -125,7 +128,7 @@ function keyFor(s: Snapshot): string {
   const { state, settings } = s.data;
   // Stored objects come back with their keys in another order: sort them, or the same view would be drawn twice.
   const flat = (o: object) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
-  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.suggestion, leaving, sitesOpen, siteNote, s.data.pieces.length, s.data.trial]);
+  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.suggestion, leaving, sitesOpen, siteNote, s.data.pieces.length, Object.keys(s.data.medals).length, s.data.trial]);
 }
 
 function render(force = false): void {
@@ -148,6 +151,7 @@ function render(force = false): void {
 function accept(next: Snapshot | null): void {
   if (!next) return;
   if (next.data.state.kind !== 'focus') leaving = false;
+  else medalsTold();
   snap = next;
   // A session began somewhere else: the list steps aside.
   if (isTwoTone(next)) sitesOpen = false;

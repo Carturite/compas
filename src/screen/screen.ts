@@ -22,6 +22,8 @@ import { colour, onPalette } from '../shared/palette.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { bindActions, focusMinutes, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
+import { medalNote, medalsTold, medalWords } from '../shared/medal.js';
+import * as medals from './medals.js';
 import * as stage from './pieces.js';
 import * as tracks from './tracks.js';
 import { wheelOf } from '../shared/wheel.js';
@@ -558,7 +560,7 @@ function sessionView(s: Snapshot): [string, string] {
     case 'break':
       if (greeted) return ['', pill('refocus', S.break.back)];
       return [
-        `<div class="card stack fade">${arrival(s, state.startedAt)}
+        `<div class="card stack fade">${arrival(s, state.startedAt)}${medalNote(s.data)}
           <p class="small muted"><span data-left>${leftLine(state)}</span></p></div>`,
         pill('refocus', S.break.back),
       ];
@@ -569,7 +571,7 @@ function sessionView(s: Snapshot): [string, string] {
 function session(): void {
   if (!snap || document.hidden) return;
   const { state } = snap.data;
-  const key = [state.kind, isTimed(state) ? state.startedAt : 0, leaving, greeted, focusMinutes(snap)].join();
+  const key = [state.kind, isTimed(state) ? state.startedAt : 0, leaving, greeted, focusMinutes(snap), Object.keys(snap.data.medals).length].join();
   if (key === sessionKey) return;
   sessionKey = key;
   const box = $('session');
@@ -589,6 +591,7 @@ function accept(next: Snapshot | null): void {
   const { state } = next.data;
   snap = next;
   if (state.kind !== 'focus') leaving = false;
+  else medalsTold();
   if (state.kind !== 'break') greeted = true;
   else if (before?.state.kind !== 'break' || before.state.startedAt !== state.startedAt) greeted = false;
   const lock = state.kind === 'focus' || state.kind === 'waiting';
@@ -609,6 +612,7 @@ function accept(next: Snapshot | null): void {
   const active = backgroundToShow(next.data).id;
   if (active !== ground && !choosing) show(active);
   tracks.update(next);
+  medals.update(next.data.medals);
   stage.update(next.data.pieces, locked);
   document.body.classList.toggle('locked', locked);
   draw();
@@ -616,6 +620,11 @@ function accept(next: Snapshot | null): void {
   points();
   session();
   progress();
+  // Outside the break there is no card: it is only said.
+  if (before && state.kind === 'idle' && !document.hidden) {
+    const news = medalWords(next.data);
+    if (news) say(news);
+  }
   sound(next);
   paletteDot(next);
   const { palette, tone } = next.data.settings;
@@ -639,6 +648,7 @@ bindActions($('session'), {
     session();
   },
   onArrival: () => stage.meet(),
+  onMedals: () => stage.openCollection('medallas'),
 });
 // Starting from here is the focus mode: it fills the screen. It must be asked within the click itself.
 $('session').addEventListener('click', (event) => {
@@ -789,6 +799,7 @@ void refresh().then(() => {
   const to = location.hash;
   if (to) history.replaceState(null, '', location.pathname);
   if (to === '#coleccion') stage.openCollection();
+  else if (to === '#medallas') stage.openCollection('medallas');
   else if (to === '#llegada') stage.meet();
-  else if (snap?.data.state.kind === 'idle') say(stage.arrivedHere() || (isDesign(ground) ? S.screen.invite : S.screen.inviteScene));
+  else if (snap?.data.state.kind === 'idle') say(stage.arrivedHere() || medalWords(snap.data) || (isDesign(ground) ? S.screen.invite : S.screen.inviteScene));
 });

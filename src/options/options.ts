@@ -198,7 +198,7 @@ function showTrial({ data }: Snapshot): void {
   trial = data.trial;
   $('trial').hidden = false;
   const busy = data.state.kind === 'focus' || data.state.kind === 'waiting';
-  const acts = data.trial ? (['step', 'fill', 'session', 'start', 'stop'] as const) : (['start'] as const);
+  const acts = data.trial ? (['step', 'fill', 'session', 'rest', 'medals', 'start', 'stop'] as const) : (['start'] as const);
   $('trial-hint').textContent = data.trial ? S.trial.on : busy ? S.trial.busy : S.trial.hint;
   const html = acts
     .map((act) => `<button type="button" class="chip" data-act="${act}"${busy ? ' disabled' : ''}>${act === 'start' && data.trial ? S.trial.again : S.trial[act]}</button>`)

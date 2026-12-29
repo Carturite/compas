@@ -6,11 +6,13 @@ import {
   endBreak,
   isBlocking,
   postpone,
+  restNow,
   saveSettings,
   start,
 } from '../core/machine.js';
 import { decode, encode, hasNews, merge, restamp, toSynced, touch } from '../core/sync.js';
 import { giveGifts, noteChanges, noteTried, pushBar } from '../core/gifts.js';
+import { allMedals, giveMedals } from '../core/medals.js';
 import { musicFor } from '../core/music.js';
 import { badgeText } from '../core/time.js';
 import type { AppData, Command, StateKind } from '../core/types.js';
@@ -62,7 +64,19 @@ function applyCommand(data: AppData, cmd: Command, now: number): AppData {
     case 'trial':
       // Only the collection being tried can be pushed forward.
       if (!data.trial) return data;
-      return cmd.act === 'session' ? completeNow(data, now) : cmd.act === 'step' || cmd.act === 'fill' ? pushBar(data, cmd.act === 'fill') : data;
+      switch (cmd.act) {
+        case 'step':
+        case 'fill':
+          return pushBar(data, cmd.act === 'fill');
+        case 'session':
+          return completeNow(data, now);
+        case 'rest':
+          return restNow(data, now);
+        case 'medals':
+          return allMedals(data, now);
+        default:
+          return data;
+      }
     case 'getSnapshot':
       return data;
   }
@@ -80,7 +94,7 @@ async function process(cmd?: Command, forceBlockingSync = false): Promise<Snapsh
   // Development builds have every piece at hand (those extra pieces never travel to other devices).
   const before = opensAll(loaded) ? { ...loaded, pieces: withCatalog(loaded.pieces) } : loaded;
   const advanced = advance(before, now);
-  const local = touch(before, giveGifts(cmd ? applyCommand(advanced, cmd, now) : advanced, now), now);
+  const local = touch(before, giveMedals(giveGifts(cmd ? applyCommand(advanced, cmd, now) : advanced, now), now), now);
   const after = await syncWithOtherDevices(local, now);
   if (after !== before) await saveData(after);
 
