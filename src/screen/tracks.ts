@@ -1,6 +1,7 @@
 import { chosenTrack, trackSlots, type TrackId } from '../core/music.js';
 import { isDevBuild } from '../platform/env.js';
 import { send } from '../platform/messaging.js';
+import { ownMusic } from '../platform/presence.js';
 import { setMusic } from '../platform/player.js';
 import { markSeen, seenUpTo } from '../platform/seen.js';
 import { NOTE, PAUSE, PLAY, TRACK_ICONS } from '../shared/icons.js';
@@ -8,8 +9,8 @@ import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 
 /**
- * The music in the panel of the collection: touching a track chooses it, and beside it, it can be heard first. It is
- * only heard while the panel is open and no session is on: during a session its own music may be sounding.
+ * The music in the panel of the collection: touching a track chooses it. With the music on, that is already hearing it;
+ * with it off, each one can be heard first, only while the panel is open.
  */
 
 const PLACE = 'coleccion:musica';
@@ -25,21 +26,21 @@ let on: { snapshot(s: Snapshot): void; say(text: string): void };
 const slots = () => trackSlots(snap?.data.pieces ?? [], isDevBuild());
 const newest = () => Math.max(...slots().map((t) => t.since));
 
-export const isHearing = (): boolean => hearing !== null;
 /** A track opened and the panel has not shown it yet. */
 export const hasNew = (): boolean => newest() > (showing ? seen : seenUpTo(PLACE));
 
 function hear(track: TrackId | null): void {
   if (track === hearing) return;
   hearing = track;
-  void setMusic(track && snap ? { track, volume: snap.data.settings.musicVolume || 50 } : null);
+  void setMusic(track && snap ? { track, volume: snap.data.settings.musicVolume || 50 } : ownMusic());
 }
 
 function draw(): void {
   if (!snap || !showing) return;
   const all = slots();
   const chosen = chosenTrack(snap.data, isDevBuild());
-  const key = JSON.stringify([all, chosen, hearing, seen]);
+  const { musicOn } = snap.data.settings;
+  const key = JSON.stringify([all, chosen, hearing, seen, musicOn]);
   if (key === drawn) return;
   drawn = key;
   const { hear: heard, use } = box.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset : {};
@@ -47,7 +48,7 @@ function draw(): void {
   const items = open.map(({ id, since }) => {
     const { name, about } = S.music.tracks[id];
     const listen = `${hearing === id ? S.music.stop : S.music.listen}: ${name}`;
-    return `<li><button type="button" class="track${since > seen ? ' new' : ''}" data-use="${id}" aria-pressed="${id === chosen}" title="${id === chosen ? S.music.using : S.music.use}"><span class="dot face">${TRACK_ICONS[id]}</span><span><strong>${name}</strong><br><span class="small muted">${about}</span></span></button><button type="button" class="dot big" data-hear="${id}" aria-pressed="${hearing === id}" aria-label="${listen}" title="${listen}">${hearing === id ? PAUSE : PLAY}</button></li>`;
+    return `<li><button type="button" class="track${since > seen ? ' new' : ''}" data-use="${id}" aria-pressed="${id === chosen}" title="${id === chosen ? S.music.using : S.music.use}"><span class="dot face">${TRACK_ICONS[id]}</span><span><strong>${name}</strong><br><span class="small muted">${about}</span></span></button>${musicOn ? '' : `<button type="button" class="dot big" data-hear="${id}" aria-pressed="${hearing === id}" aria-label="${listen}" title="${listen}">${hearing === id ? PAUSE : PLAY}</button>`}</li>`;
   });
   const closed = all.filter((t) => !t.open).map((t) => `<span class="dot face">${TRACK_ICONS[t.id]}</span>`);
   box.innerHTML = `<h3><span class="dot face" aria-hidden="true">${NOTE}</span>${S.music.title}<span class="small muted">${S.collection.have(open.length, all.length)}</span></h3>
@@ -68,6 +69,7 @@ export function show(next: boolean): void {
 
 export function update(next: Snapshot): void {
   snap = next;
+  if (next.data.settings.musicOn) hear(null);
   draw();
 }
 

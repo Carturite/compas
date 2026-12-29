@@ -35,11 +35,13 @@ test('tracks open with earned pieces, say when, and never close', () => {
   assert.ok(trackSlots([], true).every((t) => t.open));
 });
 
-test('music is off by default and only sounds while focusing', () => {
+test('music is off by default, and sounds while focusing or with a page of Compaz open', () => {
   const data = { ...createInitialData(), pieces: earn(10) };
   assert.equal(musicFor(start(data, 0)), null);
   const on = saveSettings(data, { musicOn: true, music: 'caja' });
   assert.equal(musicFor(on), null, 'not in pause');
+  assert.deepEqual(musicFor(on, false, true), { track: 'caja', volume: 40 });
+  assert.equal(musicFor(data, false, true), null, 'an open page never turns it on');
   assert.deepEqual(musicFor(start(on, 0)), { track: 'caja', volume: 40 });
   assert.equal(musicFor(start(saveSettings(on, { musicVolume: 0 }), 0)), null);
   assert.equal(chosenTrack({ ...on, pieces: [] }), 'jardin', 'a closed track waits');

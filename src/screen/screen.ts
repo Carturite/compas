@@ -2,7 +2,6 @@ import {
   clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
   refit, reshape, toCentre, toFront, type Item, type Point, type Shape, type View,
 } from '../core/poster.js';
-import { musicFor } from '../core/music.js';
 import { nextColour, nextPalette } from '../core/palette.js';
 import { minutesLeft } from '../core/time.js';
 import { openBackgrounds } from '../core/backgrounds.js';
@@ -10,9 +9,8 @@ import { sceneData, sceneIndex } from '../core/scenes.js';
 import { isDevBuild } from '../platform/env.js';
 import { canFill, enterFull, isFull, leaveFull } from '../platform/fullscreen.js';
 import { send } from '../platform/messaging.js';
-import { hasHiddenPage } from '../platform/music.js';
-import { setMusic } from '../platform/player.js';
 import { loadItems, loadView, savePoster } from '../platform/poster.js';
+import { keepCompany } from '../platform/presence.js';
 import { markSeen } from '../platform/seen.js';
 import { arrival, BREAK_PLACE } from '../shared/arrival.js';
 import { backgroundToShow } from '../shared/board.js';
@@ -640,8 +638,6 @@ function sound(s: Snapshot): void {
   soundDot.setAttribute('aria-pressed', String(s.data.settings.musicOn));
   soundDot.setAttribute('aria-label', text);
   soundDot.title = text;
-  // While a track is being heard in the panel, that is what sounds.
-  if (!hasHiddenPage() && !tracks.isHearing()) void setMusic(musicFor(s.data, isDevBuild()));
 }
 
 const colours = $<HTMLButtonElement>('palette');
@@ -768,6 +764,7 @@ stage.setup({
 });
 fullDot();
 wake();
+keepCompany();
 void refresh().then(() => {
   // Settings and the popup lead here: to the collection, or to who just arrived. Only the first time, not on reload.
   const to = location.hash;

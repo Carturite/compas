@@ -72,6 +72,11 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, monospace; 
 .switch input:checked + .track::after { transform: translateX(16px); background: var(--on-accent); }
 .switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+.tracks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.song { gap: 2px; padding: 8px 4px 10px; }
+.song:has(input:disabled) .dot { opacity: 0.45; }
+.song input:checked ~ .dot { color: var(--dot); }
+.song input:checked ~ .dot::before { background: var(--dot-ink); box-shadow: 0 0 0 2px var(--dot); }
 #wait-row[hidden], #music-row[hidden] { display: none; }
 input[type='range'] { flex: 1; accent-color: var(--accent); }
 
@@ -86,4 +91,4 @@ input[type='range'] { flex: 1; accent-color: var(--accent); }
 .card { border-color: transparent; }
 
 #pieces-summary .block { display: block; }
-@media (max-width: 480px) { .choices { grid-template-columns: repeat(2, 1fr); } #scene-pick { --card: 160px; } }
+@media (max-width: 480px) { .choices { grid-template-columns: repeat(2, 1fr); } .tracks { grid-template-columns: repeat(3, 1fr); } #scene-pick { --card: 160px; } }

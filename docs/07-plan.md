@@ -26,7 +26,7 @@ No es un juego para completar.
   reemplazó a la página de colección. Muestra lo que está por descubrir, cada pista tiene su ícono y un puntito avisa lo nuevo.
 - [x] **5. Ajustes.** "Tus fondos" en carrusel: el activo al guardar queda por defecto. "Acomodar pantalla". Tiempo de 1, 2, 3 o
   4 horas, o los minutos que se quiera. Sesión propia de 5 a 90 minutos; las muy cortas dicen, con amabilidad, que son para probar.
-- [ ] **6. Música.** Un módulo después de los sitios, con pista y volumen general. Apagada al principio; encendida, suena mientras
+- [x] **6. Música.** Un módulo después de los sitios, con pista y volumen general. Apagada al principio; encendida, suena mientras
   haya una pantalla de Compaz abierta, una sola vez aunque haya muchas pestañas.
 - [ ] **7. Barra y regalos.** Reemplaza a "Fondo nuevo en N". Pixel art, con chispitas al avanzar. Suma la primera vez que se usa
   cada opción, cada sesión completa y cada sitio nuevo guardado (el mismo, una sola vez). Al llenarse regala un fondo, si falta

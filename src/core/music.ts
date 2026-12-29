@@ -2,7 +2,7 @@ import { earnedDates } from './board.js';
 import type { AppData, Piece } from './types.js';
 
 /**
- * Soft music for the sessions, written here as notes: nothing recorded, nothing borrowed. Each track is a loop of about
+ * Soft music to keep company, written here as notes: nothing recorded, nothing borrowed. Each track is a loop of about
  * a minute, always the same. Pure: `platform/synth.ts` turns the notes into sound.
  */
 
@@ -72,10 +72,10 @@ export interface MusicOrder {
   volume: number;
 }
 
-/** What should sound now: only while focusing, and only if the person turned it on. */
-export function musicFor(data: AppData, all = false): MusicOrder | null {
+/** What should sound now, only if the person turned it on: in a session, or while a page of Compaz is `open`. */
+export function musicFor(data: AppData, all = false, open = false): MusicOrder | null {
   const { musicOn, musicVolume } = data.settings;
-  if (data.state.kind !== 'focus' || !musicOn || musicVolume <= 0) return null;
+  if (!musicOn || musicVolume <= 0 || (data.state.kind !== 'focus' && !open)) return null;
   return { track: chosenTrack(data, all), volume: musicVolume };
 }
 

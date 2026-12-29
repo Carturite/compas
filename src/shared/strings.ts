@@ -136,9 +136,12 @@ export const S = {
 
   music: {
     title: 'Música',
-    story: 'Pistas suaves en bucle, hechas para compaz. Suenan solo durante tus sesiones, si tú quieres.',
-    switch: 'Música suave en tus sesiones',
-    hint: 'Empieza y termina con cada sesión. La eliges y la escuchas antes en tu colección.',
+    story: 'Pistas suaves en bucle, hechas para compaz. Suenan solo si tú quieres.',
+    switch: 'Música suave',
+    hint: 'Te acompaña en tus sesiones y mientras tengas abiertos Pantalla o Ajustes. Suena una sola vez, aunque abras muchas pestañas.',
+    /** Where the browser has no hidden page to play from. */
+    hintOpen: 'Te acompaña mientras tengas abiertos Pantalla o Ajustes. Suena una sola vez, aunque abras muchas pestañas.',
+    pick: 'Pista',
     volume: 'Volumen',
     on: 'Poner música',
     off: 'Quitar música',

@@ -16,6 +16,7 @@ import { applyBlocking, clearBlocking } from '../platform/blocking.js';
 import { isDevBuild } from '../platform/env.js';
 import { isMessage } from '../platform/messaging.js';
 import { orderMusic } from '../platform/music.js';
+import { isPageOpen } from '../platform/presence.js';
 import { loadData, saveData } from '../platform/storage.js';
 import { readSynced, writeSynced } from '../platform/sync.js';
 import { buildSnapshot, type Snapshot } from '../shared/snapshot.js';
@@ -73,7 +74,7 @@ async function process(cmd?: Command, forceBlockingSync = false): Promise<Snapsh
   const kindChanged = before.state.kind !== after.state.kind;
   const sitesChanged = before.settings.blockedSites.join() !== after.settings.blockedSites.join();
   await syncBrowser(after, now, kindChanged || sitesChanged || forceBlockingSync);
-  orderMusic(musicFor(after, isDevBuild()));
+  orderMusic(musicFor(after, isDevBuild(), await isPageOpen()));
   await notifyTransitions(before, advanced, now);
   return buildSnapshot(after, now);
 }

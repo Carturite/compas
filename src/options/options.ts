@@ -6,11 +6,14 @@ import { SCENES } from '../core/scenes.js';
 import { isDevBuild } from '../platform/env.js';
 import { parseSiteList } from '../core/sites.js';
 import type { ProfileId, Settings } from '../core/types.js';
+import { chosenTrack, trackSlots } from '../core/music.js';
+import { hasHiddenPage } from '../platform/music.js';
+import { keepCompany } from '../platform/presence.js';
 import { originsFor } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
 import { backgroundToShow, designSvg } from '../shared/board.js';
 import '../shared/palette.js';
-import { CLOCK, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC } from '../shared/icons.js';
+import { CLOCK, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 import { wheelOf } from '../shared/wheel.js';
@@ -205,7 +208,8 @@ function setText(): void {
   head('sync-label', SYNC, o.sync);
   $('sync-hint').textContent = o.syncHint;
   head('music-label', NOTE, S.music.switch);
-  $('music-hint').textContent = S.music.hint;
+  $('music-hint').textContent = hasHiddenPage() ? S.music.hint : S.music.hintOpen;
+  $('tracks').setAttribute('aria-label', S.music.pick);
   $('volume-label').textContent = S.music.volume;
   $('save').textContent = o.save;
   pick.setAttribute('aria-label', S.pieces.background);
@@ -245,9 +249,6 @@ function fill(snap: Snapshot): void {
   wait.value = String(s.strictWaitMinutes);
   waitRow.hidden = !s.strictMode;
   sync.checked = s.syncEnabled;
-  music.checked = s.musicOn;
-  volume.value = String(s.musicVolume);
-  musicRow.hidden = !s.musicOn;
   form.querySelector<HTMLInputElement>(`input[name="profile"][value="${s.profile}"]`)!.checked = true;
   showOwn();
 }
@@ -263,13 +264,36 @@ sync.addEventListener('change', async () => {
   showPieces(await send({ type: 'saveSettings', settings: { syncEnabled: sync.checked } }));
 });
 
-// Both at once: during a session they are heard right away.
-music.addEventListener('change', async () => {
-  musicRow.hidden = !music.checked;
-  await send({ type: 'saveSettings', settings: { musicOn: music.checked } });
+let drawnTracks = '';
+/** The music: what is chosen here is heard at once, so nothing waits for the button to save. */
+function showMusic({ data }: Snapshot): void {
+  const slots = trackSlots(data.pieces, isDevBuild());
+  const key = slots.map((t) => t.open).join();
+  if (key !== drawnTracks) {
+    drawnTracks = key;
+    $('tracks').innerHTML = slots
+      .map(({ id, open, unlock }) => `<label class="choice song" title="${S.music.tracks[id].about}"><input type="radio" name="track" value="${id}"${open ? '' : ' disabled'} />
+        <span class="dot face">${TRACK_ICONS[id]}</span><span class="small">${S.music.tracks[id].name}${open ? '' : `<br><span class="muted">${S.pieces.opensWith(unlock)}</span>`}</span></label>`)
+      .join('');
+  }
+  const { musicOn, musicVolume } = data.settings;
+  $('tracks').querySelector<HTMLInputElement>(`[value="${chosenTrack(data, isDevBuild())}"]`)!.checked = true;
+  music.checked = musicOn;
+  musicRow.hidden = !musicOn;
+  if (document.activeElement !== volume) volume.value = String(musicVolume);
+}
+
+$('tracks').addEventListener('change', async (event) => {
+  showMusic(await send({ type: 'saveSettings', settings: { music: (event.target as HTMLInputElement).value } }));
 });
-volume.addEventListener('change', async () => {
-  await send({ type: 'saveSettings', settings: { musicVolume: Number(volume.value) } });
+music.addEventListener('change', async () => {
+  showMusic(await send({ type: 'saveSettings', settings: { musicOn: music.checked } }));
+});
+// It follows the hand, without a write for every pixel.
+let volumeTimer = 0;
+volume.addEventListener('input', () => {
+  clearTimeout(volumeTimer);
+  volumeTimer = window.setTimeout(() => void send({ type: 'saveSettings', settings: { musicVolume: Number(volume.value) } }), 100);
 });
 
 form.addEventListener('submit', async (event) => {
@@ -310,10 +334,16 @@ $('edit-board').addEventListener('click', () => {
 });
 
 // Another page (popup, background) changed something: keep the card in sync.
-chrome.storage.onChanged.addListener(async () => showPieces(await send({ type: 'getSnapshot' })));
+chrome.storage.onChanged.addListener(async () => {
+  const snap = await send({ type: 'getSnapshot' });
+  showPieces(snap);
+  showMusic(snap);
+});
 
 setText();
+keepCompany();
 void send({ type: 'getSnapshot' }).then((snap) => {
   fill(snap);
   showPieces(snap);
+  showMusic(snap);
 });

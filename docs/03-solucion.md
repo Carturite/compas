@@ -159,8 +159,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Guardado:** no hay que confirmar. Cada cambio manda la disposición de esa escena al background (`saveBoard`), que la valida
   entera con `core/` (o no aplica nada); su respuesta es la que queda. Lo que llega mientras se mueve una pieza espera a que se suelte.
 - **La colección** (`#drawer`, en `screen/pieces.ts`): lee `chapterOf` (cada pieza de un mundo y cuántas hay). Es la única, así
-  que + está también en los fondos de dos colores; ahí solo se mira. `screen/tracks.ts` dibuja la música: una pista se escucha
-  mientras el panel está abierto y no hay sesión. Con `#coleccion` la pantalla abre el panel (ajustes) y con `#llegada` muestra a
+  que + está también en los fondos de dos colores; ahí solo se mira. `screen/tracks.ts` dibuja la música: con la música apagada,
+  una pista se puede escuchar antes mientras el panel está abierto. Con `#coleccion` la pantalla abre el panel (ajustes) y con `#llegada` muestra a
   quien acaba de llegar (la pieza del recreo).
 - **Aviso de lo nuevo** (`.new`): compara `earnedAt` con lo ya visto en cada mundo. Lo que la persona guarda o devuelve no es
   noticia. Si una pieza llegó de pie a la escena y nadie vio el recreo, la pantalla lo dice una vez al abrirse.
@@ -206,13 +206,16 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 ## Música
 
 - **Partituras** (`core/music.ts`): cada pista son notas escritas en código, siempre iguales (azar con semilla). También decide
-  qué pistas están abiertas (`trackSlots`) y qué debe sonar (`musicFor`: solo en enfoque y encendida).
+  qué pistas están abiertas (`trackSlots`) y qué debe sonar (`musicFor`: encendida, y en enfoque o con una página abierta).
 - **Sonido** (`platform/synth.ts`): Web Audio convierte las notas en un bucle de cerca de un minuto, en el propio equipo y una
   sola vez; después solo se repite. Empieza unos segundos antes del bucle para que los ecos del final ya suenen sobre el
   comienzo: la unión no se nota. Todas quedan con el mismo volumen. No hay archivos de audio.
 - **Quién suena** (`platform/music.ts`): en Chrome, una página oculta (`chrome.offscreen`, permiso `offscreen`) que existe
-  solo mientras hay música; el service worker le da las órdenes. Firefox no tiene esa API: ahí suena la pantalla de dos
-  colores mientras está abierta, y el manifiesto no lleva el permiso.
+  solo mientras hay música; el service worker le da las órdenes. Firefox no tiene esa API: ahí suena una de las páginas
+  abiertas, así que en una sesión hace falta tener una, y el manifiesto no lleva el permiso.
+- **Quién está abierto** (`platform/presence.ts`): Pantalla y Ajustes sostienen un candado compartido del navegador
+  (`navigator.locks`) mientras viven; se suelta solo al cerrarlas. La página oculta espera a que no quede ninguno y despierta al
+  service worker para que decida. Sin página oculta, otro candado deja sonar a una sola pestaña y pasa a la siguiente al cerrarla.
 - `musicOn` y `musicVolume` son de cada equipo y no se sincronizan; `music` (la pista) sí.
 
 ## Sincronización entre equipos

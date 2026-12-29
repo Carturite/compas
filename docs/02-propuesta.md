@@ -92,11 +92,14 @@ ganada cae ahí mismo y se puede volver a enfocar o jugar con las figuras durant
 
 ### Música
 
-Pistas suaves en bucle, hechas para compaz y sin derechos de terceros. **Apagadas por defecto:** suenan solo durante una sesión
-y solo si la persona las enciende (popup, pantalla o ajustes). Entran y salen de a poco.
+Pistas suaves en bucle, hechas para compaz y sin derechos de terceros. **Apagadas por defecto:** suenan solo si la persona las
+enciende (popup, pantalla o ajustes). Encendidas, acompañan cada sesión y también mientras haya una Pantalla o Ajustes abiertos,
+una sola vez aunque haya muchas pestañas. Al cerrar la última, se van de a poco. Abrir el popup no las hace sonar.
 
+- Ajustes tiene su módulo, después de los sitios: encender, elegir la pista y el volumen general. Todo se oye al momento.
 - Son cinco y se abren con 0, 10, 20, 35 y 50 piezas ganadas. Una vez abierta, una pista no se cierra.
-- Viven en "Música", en el panel de la colección, cada una con su ícono: ahí se escuchan antes y se elige cuál acompaña.
+- Viven en "Música", en el panel de la colección, cada una con su ícono: ahí se elige cuál acompaña y, con la
+  música apagada, se pueden escuchar antes.
 - La pista elegida viaja entre equipos; que suene y su volumen no, para que otro equipo nunca suene solo.
 
 ## Bloqueo inicial
