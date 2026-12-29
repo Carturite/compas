@@ -171,10 +171,14 @@ function waits(show: () => void): void {
   bar.append(button);
 }
 
-/** First it arrives closed; whoever it is for opens it. */
+let tellOpened: () => void = () => undefined;
+/** Called when a gift has shown what it brings: only then its things are news. */
+export const onGift = (then: () => void): void => void (tellOpened = then);
+
+/** First it arrives closed; whoever it is for opens it. It counts as opened when what it brings is shown, not before. */
 function present(gift: Gift, when: number, then: () => void): void {
   const el = document.createElement('dialog');
-  let opened = false;
+  let phase: 'closed' | 'opening' | 'open' = 'closed';
   closedNow = when;
   let opening = 0;
   dialog = el;
@@ -184,21 +188,39 @@ function present(gift: Gift, when: number, then: () => void): void {
   el.innerHTML = `<button type="button" class="present" data-open aria-label="${S.gift.open}"><svg width="160" height="160" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true"><g class="rays">${rays()}</g><g class="box">${giftBox(10, 10)}</g></svg></button>
     <h2 class="title" id="gift-title">${S.gift.arrived}</h2><p class="small muted">${S.gift.touch}</p>
     <button type="button" class="chip" data-close>${S.gift.later}</button>`;
-  const open = () => {
-    if (opened) return;
-    opened = true;
-    closedNow = 0;
+  const show = () => {
+    clearTimeout(opening);
+    phase = 'open';
     markSeen(place('regalo'), when);
-    if (isCalm()) return reveal(el, gift);
+    reveal(el, gift);
+    tellOpened();
+  };
+  const open = () => {
+    if (phase !== 'closed') return;
+    phase = 'opening';
+    closedNow = 0;
+    // Another page that has it closed steps aside.
+    markSeen(place('abre'), Date.now());
+    if (isCalm()) return show();
     el.classList.add('opening');
     setTimeout(() => sparks(el, el.clientWidth / 2, 80, 24, 90), 450);
-    opening = window.setTimeout(() => reveal(el, gift), OPENING_MS);
+    opening = window.setTimeout(show, OPENING_MS);
   };
   el.addEventListener('click', (event) => {
     const on = event.target as HTMLElement;
     if (on.closest('[data-open]')) return open();
+    // The second touch of a double click falls on what is below: it must not close a gift that is opening.
+    if (phase === 'opening' || (phase === 'open' && event.detail > 1)) return;
     if (on.closest('[data-see]')) toCollection();
-    if (on === el || on.closest('[data-close], [data-see]')) el.close();
+    const box = el.getBoundingClientRect();
+    const outside = on === el && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
+    if (outside || on.closest('[data-close], [data-see]')) el.close();
+  });
+  // Esc while it opens only hurries it.
+  el.addEventListener('cancel', (event) => {
+    if (phase !== 'opening') return;
+    event.preventDefault();
+    show();
   });
   el.addEventListener('close', () => {
     clearTimeout(opening);
@@ -206,9 +228,9 @@ function present(gift: Gift, when: number, then: () => void): void {
     dialog = null;
     closedNow = 0;
     document.documentElement.classList.remove('has-gift');
-    if (opened) return then();
+    if (phase === 'open') return then();
     // A session that starts closes it too, and that is not leaving it for later.
-    if (resting()) {
+    if (phase === 'closed' && resting()) {
       markSeen(place('despues'), when);
       // Next time the bar only takes its last step, not the whole way again.
       if (host) markSeen(place('barra'), at - GIFT.size / LONG);
@@ -221,7 +243,7 @@ function present(gift: Gift, when: number, then: () => void): void {
   // The dialog itself takes the focus, so the gift arrives without a frame around it.
   el.focus();
   // It lands with a little dust.
-  setTimeout(() => el.classList.contains('closed') && !opened && sparks(el, el.clientWidth / 2, 130, 10, 50), 480);
+  setTimeout(() => phase === 'closed' && sparks(el, el.clientWidth / 2, 130, 10, 50), 480);
 }
 
 /** What it brings: the background, if any, and the figures falling one by one. */
@@ -241,7 +263,7 @@ function reveal(el: HTMLDialogElement, gift: Gift): void {
 
 document.addEventListener('visibilitychange', run);
 // The popup and the screen can be open together: it is one gift, so opening it (or leaving it) in one closes it in the other.
-onSeen(() => {
-  if (closedNow && Math.max(seenUpTo(place('regalo')), seenUpTo(place('despues'))) >= closedNow) dialog?.close();
+onSeen((what) => {
+  if (closedNow && [place('abre'), place('regalo'), place('despues')].includes(what)) dialog?.close();
   else run();
 });

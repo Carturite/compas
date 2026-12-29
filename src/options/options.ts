@@ -12,6 +12,7 @@ import { keepCompany } from '../platform/presence.js';
 import { originsFor } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
 import { backgroundToShow, designSvg } from '../shared/board.js';
+import { newBackgrounds, onFresh, touchedBackground } from '../shared/fresh.js';
 import { showProgress } from '../shared/gift.js';
 import '../shared/palette.js';
 import { nextPalette } from '../core/palette.js';
@@ -85,7 +86,31 @@ function toMiddle(input: HTMLInputElement, behavior: ScrollBehavior): void {
   turnBackgrounds();
 }
 
+/** A small point on each one that just arrived, until it is touched. */
+let latest: Snapshot | null = null;
+function freshDots(): void {
+  if (!latest) return;
+  touchedBackground(active, latest.data);
+  const fresh = newBackgrounds(latest.data);
+  pick.querySelectorAll('input').forEach((i) => {
+    const isNew = fresh.includes(i.value);
+    i.parentElement!.classList.toggle('new', isNew);
+    i.parentElement!.title = isNew ? S.gift.fresh(i.parentElement!.textContent!.trim()) : '';
+  });
+}
+onFresh(freshDots);
+pick.addEventListener('click', (event) => {
+  const id = (event.target as HTMLElement).closest('.scene')?.querySelector<HTMLInputElement>('input:enabled')?.value;
+  if (!id || !latest) return;
+  touchedBackground(id, latest.data);
+  freshDots();
+});
+
 function choose(input: HTMLInputElement): void {
+  if (latest) {
+    touchedBackground(input.value, latest.data);
+    freshDots();
+  }
   input.checked = true;
   picked = input.value === active ? null : input.value;
   clearTimeout(statusTimer);
@@ -185,6 +210,8 @@ function showPieces(snap: Snapshot): void {
   const lines = pieces.length ? [S.pieces.summary(distinct, PIECE_KINDS.length, waiting)] : [S.pieces.none];
   $('pieces-summary').innerHTML = lines.map((l) => `<span class="block">${l}</span>`).join('');
   showBackgrounds(openBackgrounds(snap.data, opensAll(snap.data)), active.id);
+  latest = snap;
+  freshDots();
   showPalette(snap);
   showProgress(snap, $('bar'));
   showTrial(snap);

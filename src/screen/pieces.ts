@@ -635,7 +635,14 @@ function giveBack(id: string): void {
 more.addEventListener('click', () => setOpen(!open));
 $('worlds').addEventListener('click', (event) => {
   const el = (event.target as HTMLElement).closest<HTMLElement>('[data-go]');
-  if (el) goTo(el.dataset.go!, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  if (!el) return;
+  // Touched: no longer news.
+  const world = SCENES.findIndex((s) => s.id === el.dataset.go);
+  if (world >= 0) seen[world] = Date.now();
+  else if (el.dataset.go === 'musica') tracks.looked();
+  else if (el.dataset.go === 'medallas') medals.looked();
+  el.classList.remove('new');
+  goTo(el.dataset.go!, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 });
 $('shut-drawer').addEventListener('click', () => {
   setOpen(false);

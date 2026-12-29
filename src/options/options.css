@@ -95,3 +95,5 @@ input[type='range'] { flex: 1; accent-color: var(--accent); }
 
 #pieces-summary .block { display: block; }
 @media (max-width: 480px) { .choices { grid-template-columns: repeat(2, 1fr); } .tracks { grid-template-columns: repeat(3, 1fr); } #scene-pick { --card: 160px; } }
+/* Aside it is drawn small: its point is bigger, to be seen. */
+.scene.new::after { right: 10px; top: 10px; width: 24px; height: 24px; }

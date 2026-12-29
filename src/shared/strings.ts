@@ -180,6 +180,8 @@ export const S = {
     later: 'Después',
     scene: (name: string) => `Fondo nuevo: ${name}.`,
     sceneHint: 'Ya puedes elegirlo.',
+    /** On its button, until it is touched. */
+    fresh: (name: string) => `${name}, fondo nuevo`,
     track: (name: string) => `Música: ${name}`,
     /** Under a background or a track that is still closed. */
     closed: 'Llega en un regalo',

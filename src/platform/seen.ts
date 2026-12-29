@@ -5,11 +5,11 @@
 const key = (place: string) => `compaz:visto:${place}`;
 
 /** Where the bar and its gifts are remembered; what was seen of a test collection is apart, and starts again with it. */
-export const giftPlace = (what: 'barra' | 'regalo' | 'despues', trial?: number): string => (trial ? `${what}:prueba:${trial}` : what);
+export const giftPlace = (what: 'barra' | 'regalo' | 'despues' | 'abre' | `fondo:${string}`, trial?: number): string => (trial ? `${what}:prueba:${trial}` : what);
 
 /** Another page of Compaz, open at the same time, has just shown something. */
-export const onSeen = (cb: () => void): void =>
-  window.addEventListener('storage', (event) => event.key?.startsWith(key('')) && cb());
+export const onSeen = (cb: (place: string) => void): void =>
+  window.addEventListener('storage', (event) => event.key?.startsWith(key('')) && cb(event.key.slice(key('').length)));
 
 /** Time of the newest piece already shown in that place (0 = nothing yet). */
 export function seenUpTo(place: string): number {

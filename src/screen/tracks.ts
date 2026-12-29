@@ -20,6 +20,8 @@ let hearing: TrackId | null = null;
 let showing = false;
 /** Up to when it had been seen before this visit. */
 let seen = 0;
+/** Already touched in this visit: no longer news. */
+const touched = new Set<string>();
 let drawn = '';
 let on: { snapshot(s: Snapshot): void; say(text: string): void };
 
@@ -51,7 +53,7 @@ function draw(): void {
   const all = slots();
   const chosen = chosenTrack(snap.data, opensAll(snap.data));
   const { musicOn } = snap.data.settings;
-  const key = JSON.stringify([all, chosen, hearing, seen, musicOn]);
+  const key = JSON.stringify([all, chosen, hearing, seen, [...touched], musicOn]);
   if (key === drawn) return;
   drawn = key;
   const { hear: heard, use } = box.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset : {};
@@ -59,7 +61,7 @@ function draw(): void {
   const items = open.map(({ id, since }) => {
     const { name, about } = S.music.tracks[id];
     const listen = `${hearing === id ? S.music.stop : S.music.listen}: ${name}`;
-    return `<li><button type="button" class="track${since > seen ? ' new' : ''}" data-use="${id}" aria-pressed="${id === chosen}" title="${id === chosen ? S.music.using : S.music.use}"><span class="dot face">${TRACK_ICONS[id]}</span><span><strong>${name}</strong><br><span class="small muted">${about}</span></span></button>${musicOn ? '' : `<button type="button" class="dot big" data-hear="${id}" aria-pressed="${hearing === id}" aria-label="${listen}" title="${listen}">${hearing === id ? PAUSE : PLAY}</button>`}</li>`;
+    return `<li><button type="button" class="track${since > seen && !touched.has(id) ? ' new' : ''}" data-use="${id}" aria-pressed="${id === chosen}" title="${id === chosen ? S.music.using : S.music.use}"><span class="dot face">${TRACK_ICONS[id]}</span><span><strong>${name}</strong><br><span class="small muted">${about}</span></span></button>${musicOn ? '' : `<button type="button" class="dot big" data-hear="${id}" aria-pressed="${hearing === id}" aria-label="${listen}" title="${listen}">${hearing === id ? PAUSE : PLAY}</button>`}</li>`;
   });
   const closed = all.filter((t) => !t.open).map((t) => `<span class="dot face">${TRACK_ICONS[t.id]}</span>`);
   box.innerHTML = `<h3><span class="dot face" aria-hidden="true">${NOTE}</span>${S.music.title}<span class="small muted">${S.collection.have(open.length, all.length)}</span></h3>
@@ -77,6 +79,12 @@ export function show(next: boolean): void {
   if (!showing) return hear(null);
   draw();
   markSeen(PLACE, newest());
+}
+
+/** Its section was touched. */
+export function looked(): void {
+  seen = newest();
+  draw();
 }
 
 export function update(next: Snapshot): void {
@@ -117,10 +125,12 @@ box.addEventListener('click', async (event) => {
   if (!el) return;
   if (el.dataset.hear) {
     const track = el.dataset.hear as TrackId;
+    touched.add(track);
     hear(hearing === track ? null : track);
     return draw();
   }
   const id = el.dataset.use as TrackId;
+  touched.add(id);
   const next = await send({ type: 'saveSettings', settings: { music: id } });
   if (!next) return;
   on.snapshot(next);

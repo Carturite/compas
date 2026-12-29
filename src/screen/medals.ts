@@ -37,6 +37,12 @@ export function show(next: boolean): void {
   if (showing) markSeen(PLACE, newestMedal(medals));
 }
 
+/** Its section was touched. */
+export function looked(): void {
+  seen = newestMedal(medals);
+  draw();
+}
+
 export function update(next: Medals): void {
   medals = next;
 }

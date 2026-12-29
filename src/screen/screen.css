@@ -87,8 +87,6 @@ body { --side: 0px; }
 .waiting .dot { opacity: 0.45; }
 
 /* Something that arrived and was not seen yet: a small point, still. */
-.new { position: relative; }
-.new::after { content: ''; position: absolute; right: 4px; top: 4px; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--dot-ink); box-shadow: 0 0 0 2px var(--dot); pointer-events: none; }
 .held.falls .mini { animation: drop 640ms both; }
 
 .tracks { list-style: none; margin: 0; padding: 0; }

@@ -279,3 +279,7 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
 .medal-row .drop { width: 40px; height: 40px; }
 .medal-row .drop + .drop { margin-left: -14px; }
 .medal-row .drop::before { display: none; }
+
+/* Something that just arrived: a small point, until it is touched. */
+.new { position: relative; }
+.new::after { content: ''; position: absolute; right: 4px; top: 4px; z-index: 1; width: 10px; height: 10px; border-radius: 50%; background: var(--dot-ink); box-shadow: 0 0 0 2px var(--dot); pointer-events: none; }

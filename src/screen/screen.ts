@@ -1,3 +1,4 @@
+import { newBackgrounds, onFresh, touchedBackground } from '../shared/fresh.js';
 import { FACE_FONTS, nextFace, type FaceId } from '../core/face.js';
 import {
   clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
@@ -245,6 +246,28 @@ const turnDesigns = wheelOf($('designs'));
 const turnShelf = wheelOf($('shelf'));
 const allHome = $('all');
 let pilesKey = '';
+/** A small point on each background that just arrived, until it is touched. The first time, the wheel turns to it. */
+let shownFresh = '';
+function freshDots(): void {
+  if (!snap) return;
+  if (ground) touchedBackground(ground, snap.data);
+  const fresh = newBackgrounds(snap.data);
+  $('designs').querySelectorAll<HTMLElement>('[data-ground]').forEach((dot) => {
+    const id = dot.dataset.ground!;
+    const isNew = fresh.includes(id);
+    dot.classList.toggle('new', isNew);
+    dot.title = isNew ? S.gift.fresh(groundName(id)) : groundName(id);
+    dot.setAttribute('aria-label', dot.title);
+  });
+  if (shownFresh !== fresh.join() && fresh.length) {
+    $('designs').querySelector('.new')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    turnDesigns();
+    // The controls may be asleep: news would pass unseen.
+    wake();
+  }
+  shownFresh = fresh.join();
+}
+onFresh(freshDots);
 function piles(): void {
   const open = snap ? openBackgrounds(snap.data, opensAll(snap.data)) : [];
   const dot = (attr: string, text: string, art: string) =>
@@ -262,6 +285,7 @@ function piles(): void {
     $('designs').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     turnDesigns();
   }
+  freshDots();
   const seen = new Set<string>();
   $('shelf').innerHTML = items
     .filter((i) => i.kept)

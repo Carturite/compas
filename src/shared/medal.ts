@@ -14,7 +14,7 @@ let telling: MedalId[] = [];
 let fell = 0;
 
 /** A gift that is still closed here: what it brings is not told before opening it. */
-const giftWaits = ({ pieces, progress, trial }: AppData) =>
+export const giftWaits = ({ pieces, progress, trial }: AppData) =>
   progress.given > 0 && giftDate(pieces, progress.given) > seenUpTo(giftPlace('regalo', trial));
 
 function look(data: AppData): void {
