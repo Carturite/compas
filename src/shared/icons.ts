@@ -17,6 +17,7 @@ export const HALVES = '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
 export const ONE = (tone: 'ink' | 'paper'): string =>
   `<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" style="fill:var(--${tone})"/></svg>`;
 export const CLOSE = icon('<path d="M6 6l8 8M14 6l-8 8"/>');
+export const HEART = icon('<path d="M10 16.500C5.500 13.300 3 10.700 3 7.800A3.600 3.600 0 0 1 10 6.600 3.600 3.600 0 0 1 17 7.800c0 2.900-2.500 5.500-7 8.700z"/>');
 export const PLUS = icon('<path d="M10 4.500v11M4.500 10h11"/>');
 export const BOOK = icon('<path d="M10 5c-2-1.500-4.500-1.500-7-1v11c2.500-.5 5-.5 7 1 2-1.500 4.500-1.500 7-1V4c-2.500-.5-5-.5-7 1zM10 5v11"/>');
 export const MEDAL = icon('<circle cx="10" cy="12.500" r="4.500"/><path d="M7.500 8.500 5 3h3.500L10 6.500 11.500 3H15l-2.500 5.500"/>');

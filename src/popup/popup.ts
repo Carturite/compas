@@ -8,7 +8,7 @@ import { dayKey } from '../core/time.js';
 import { originsFor } from '../platform/blocking.js';
 import { artUrl, mountActive } from '../shared/board.js';
 import { arrivalPiece, arrivalText, BREAK_PLACE } from '../shared/arrival.js';
-import { CLOSE, LOCK, SCREEN, TUNE } from '../shared/icons.js';
+import { CLOSE, HEART, LOCK, SCREEN, TUNE } from '../shared/icons.js';
 import { showProgress } from '../shared/gift.js';
 import { medalNote, medalsTold } from '../shared/medal.js';
 import '../shared/palette.js';
@@ -115,12 +115,12 @@ function windowFor(s: Snapshot): string {
 
 function shell(s: Snapshot): string {
   const calm = isTwoTone(s);
-  const donate = DONATE_URL
-    ? `<a class="ghost small" href="${DONATE_URL}" target="_blank" rel="noopener">♥ ${S.donate}</a>`
+  // While focusing nothing invites to look around.
+  const donate = DONATE_URL && !calm
+    ? `<a href="${DONATE_URL}" target="_blank" rel="noopener"><span class="dot big face">${HEART}</span>${S.donate}</a>`
     : '';
   const item = (action: string, icon: string, text: string, pressed = '') =>
     `<button type="button" data-action="${action}"${pressed}><span class="dot big face">${icon}</span>${text}</button>`;
-  // While focusing nothing invites to look around.
   return `${calm ? `<header>${brand()}</header>` : windowFor(s)}
     <main class="fade">${viewFor(s)}</main>
     <nav>${item('screen', SCREEN, S.screen.open)}${calm ? '' : item('sites', LOCK, S.options.sitesNav, ` aria-pressed="${sitesOpen}"`)}${s.data.state.kind === 'focus' ? '' : item('options', TUNE, S.settings)}${donate}</nav>`;
