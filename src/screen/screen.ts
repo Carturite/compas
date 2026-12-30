@@ -416,6 +416,7 @@ function freshDots(): void {
 onFresh(freshDots);
 function piles(): void {
   const open = snap ? openBackgrounds(snap.data, opensAll(snap.data)) : [];
+  stage.scenesOpen(open.some((id) => !isDesign(id)));
   const dot = (attr: string, text: string, art: string) =>
     `<button type="button" class="dot" ${attr} aria-label="${text}" title="${text}">${art}</button>`;
   // Drawn only when they change, so the wheel stays where it was turned to.

@@ -75,7 +75,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   parpadea; `tipo` en `escena.json`) y luego una pieza de ese tipo, de cualquier escena aunque su fondo siga cerrado.
   Pueden repetirse (cada repetida es una pieza más), pero si la última fue repetida y falta alguna, la siguiente es una
   de las que faltan (`nextReward`). Se guardan hasta 400; con ese tope lleno solo llegan las que faltan.
-  Llega a la última escena elegida como fondo (`Settings.scene`, sincronizado); si no hay lugar, espera en la colección.
+  Llega a la última escena elegida como fondo (`Settings.scene`, sincronizado); si no hay lugar, o todavía no hay escenas, espera en la colección.
 - **Fondo activo** (`Settings.background`, sincronizado; `core/backgrounds.ts`): el id de un diseño de dos colores o de una escena.
   Elegir una escena también cambia `Settings.scene`. `mountActive` lo dibuja en el popup; un diseño, como un solo trazo SVG
   (`designSvg`, `evenodd`). Datos de antes usan su escena como fondo.
@@ -88,6 +88,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
     nombre; los que vienen de fábrica no suman.
   - `giveGifts` da lo que esté listo, nunca durante una sesión ni una espera: el siguiente fondo cerrado y 3 premios: piezas (`g<n>-<i>`),
     que esperan en la colección y no suman a la barra, y en la mitad de los regalos una pista cerrada en lugar de una pieza.
+  - **Escenas:** ninguna viene abierta; se empieza en Franjas y los regalos las abren en orden (Jardín, Circo, Teatro). Quien ya
+    tenía una posterior conserva el Jardín (`withFirst`), y donde ya hay una pieza puesta no se cierra.
   - **Datos de antes:** la barra parte en cero (`progressFrom`) y quien ya tenía un fondo abierto lo conserva; para eso queda `desbloqueo`. Lo
     mismo con la música (`tracksFrom`: las que se abrían con 0, 10 y 20 piezas).
   - **Dibujo** (`shared/gift.ts`, `gift.css`, `pixels.ts`): la barra avanza desde lo último que se vio en ese equipo
@@ -105,7 +107,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   la sesión lo recuerda (`own`): así llega aunque la página se cierre.
 - **Lo que falta no se muestra:** ni en el panel (`reached`, `hasAny`) ni en Ajustes. Para verlo como en la tienda, el modo de prueba.
 - **Una carpeta por escena** en `img/escenas/<id>/`: `fondo.png`, una o más hojas de personajes y `escena.json`:
-  - `nombre`, `orden`, `desbloqueo` (personajes que lo abrían antes de los regalos; 0 = abierto desde el principio), `fondo`, `hojas` (cada una con `archivo` y `celda`: cuántos píxeles de la hoja mide un cuadrito,
+  - `nombre`, `orden`, `desbloqueo` (personajes que lo abrían antes de los regalos), `fondo`, `hojas` (cada una con `archivo` y `celda`: cuántos píxeles de la hoja mide un cuadrito,
     así los personajes de una hoja mantienen su tamaño relativo). Opcionales por hoja: `papel` (hoja dibujada sobre
     pergamino, con marco y figuras juntas: si sigue opaca el script borra el pergamino, las líneas de la cuadrícula y el
     borde blanco tipo sticker, y separa las figuras más fino), `borrar` (rectángulos de la hoja que se limpian antes de

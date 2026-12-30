@@ -594,7 +594,7 @@ test('floor and scene travel between devices', () => {
 const withPieces = (pieces: Piece[]): AppData => ({ ...fresh(), pieces, progress: progressFrom(pieces) });
 
 test('who had backgrounds open before the gifts keeps them, and the bar starts from there', () => {
-  assert.deepEqual(openScenes(fresh()), [0]);
+  assert.deepEqual(openScenes(fresh()), [], 'the first gift opens the first one');
   assert.deepEqual(openScenes(fresh(), true), [0, 1, 2], 'development opens them all');
   let pieces: Piece[] = [];
   for (let i = 0; i < 14; i++) pieces = awardPiece(pieces, T0 + i * MINUTE);
@@ -634,9 +634,9 @@ test('a full bar gives a background, while one is closed, and three things; then
   let d = giveGifts(pushBar(fresh(), true), T0);
   assert.equal(d.progress.given, 1);
   assert.equal(pointsOf(d), GIFT.size);
-  assert.deepEqual(openScenes(d), [0, 1]);
+  assert.deepEqual(openScenes(d), [0]);
   const gift = giftOf(d, 1);
-  assert.equal(gift.scene, 1);
+  assert.equal(gift.scene, 0);
   assert.equal(gift.kinds.length + gift.tracks.length, GIFT.pieces);
   assert.ok(d.pieces.every((p) => p.spots.length === 0), 'they wait in the collection');
   assert.equal(giveGifts(d, T0 + 1), d, 'only once');
@@ -725,6 +725,15 @@ test('a gift waits for the session to end, and each session brings it closer', (
   assert.ok(arrivedAt(d.pieces, T0 + 25 * MINUTE));
 });
 
+test('before the first scene, what the sessions bring waits in the collection', () => {
+  const d = completeNow(fresh(), T0);
+  assert.equal(d.pieces.length, 1);
+  assert.deepEqual(d.pieces[0]!.spots, []);
+  assert.deepEqual(openScenes(d), [], 'and it does not open one by itself');
+  const opened = completeNow(giveGifts(pushBar(endBreak(d), true), T0 + MINUTE), T0 + 2 * MINUTE);
+  assert.equal(opened.pieces.at(-1)!.spots.length, 1, 'then they go right in');
+});
+
 test('two devices join their bars without going back or giving twice', () => {
   const base = noteTried(fresh(), 'pantalla');
   const a = giveGifts(pushBar(base, true), T0);
@@ -804,7 +813,8 @@ test('new pieces arrive in the chosen scene, and the background follows settings
   assert.equal(p!.spots[0]?.scene, 'circo');
   assert.equal(inGarden([p!])[0]!.placed, null, 'and wait in the garden tray');
   const data = { ...fresh(), settings: { ...fresh().settings, scene: 'circo' } };
-  assert.equal(backgroundScene(data), 0, 'the circus is still closed');
+  assert.equal(backgroundScene(data), -1, 'no scene is open yet');
+  assert.equal(backgroundScene({ ...data, progress: { ...data.progress, scenes: { jardin: 1 } } }), 0, 'the circus is still closed');
   assert.equal(backgroundScene(data, true), 1, 'development shows it');
 });
 
@@ -956,19 +966,22 @@ test('a size is kept per scene, on top of others too, and travels between device
 import { activeBackground, openBackgrounds } from '../src/core/backgrounds.js';
 
 test('designs come with Compaz and scenes open later; exactly one is in use', () => {
-  assert.deepEqual(openBackgrounds(fresh()), ['franjas', 'circulos', 'arcos', 'rayos', 'jardin']);
+  assert.deepEqual(openBackgrounds(fresh()), ['franjas', 'circulos', 'arcos', 'rayos']);
   const d = saveSettings(fresh(), { background: 'rayos' });
   assert.deepEqual(activeBackground(d), { kind: 'design', id: 'rayos' });
   assert.equal(d.settings.scene, 'jardin', 'characters keep arriving in the last scene');
   const circus = saveSettings(d, { background: 'circo' });
   assert.equal(circus.settings.scene, 'circo');
-  assert.equal(activeBackground(circus).id, 'jardin', 'still closed here');
+  assert.equal(activeBackground(circus).id, 'franjas', 'no scene here yet');
+  const garden = { ...circus, progress: { ...circus.progress, scenes: { jardin: 1 } } };
+  assert.equal(activeBackground(garden).id, 'jardin', 'the circus is still closed here');
+  assert.equal(normalizeProgress({ scenes: { circo: 1 } }, [])!.scenes.jardin, 0, 'who began with the garden open keeps it');
   assert.equal(activeBackground(circus, true).id, 'circo');
-  assert.equal(saveSettings(d, { background: 'nada' }).settings.background, 'jardin');
+  assert.equal(saveSettings(d, { background: 'nada' }).settings.background, 'franjas');
 });
 
 test('a device from before, that only knows the scene, still changes the background', () => {
-  assert.equal(saveSettings(fresh(), { scene: 'teatro' }).settings.background, 'teatro');
+  assert.equal(saveSettings(saveSettings(fresh(), { background: 'jardin' }), { scene: 'teatro' }).settings.background, 'teatro');
   assert.equal(saveSettings(saveSettings(fresh(), { background: 'arcos' }), { scene: 'teatro' }).settings.background, 'arcos');
 });
 

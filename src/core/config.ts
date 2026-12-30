@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   strictMode: false,
   strictWaitMinutes: 20,
   syncEnabled: true,
-  background: 'jardin',
+  background: 'franjas',
   palette: 'azul',
   tone: 'ink',
   face: 'sistema',

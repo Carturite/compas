@@ -301,6 +301,7 @@ export const S = {
     edit: 'Acomodar pantalla',
     shut: 'Cerrar la colección',
     noneLeft: 'Por ahora, nada por aquí.',
+    noScene: 'Te esperan aquí. La primera escena llega en un regalo.',
     needsScene: 'Los personajes van en las escenas. Elige una abajo, a la izquierda.',
     here: (name: string) => `Llegó: ${name}. Ya está en tu escena.`,
     placed: 'Ya está en la escena. Arrástrala donde quieras.',

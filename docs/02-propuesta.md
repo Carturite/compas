@@ -44,7 +44,8 @@ Cada sesión completa regala una pieza al azar: un objeto, un personaje o un per
 de época, pájaros de circo, músicos del teatro y su utilería). Desde el primer día puede salir cualquiera, de cualquier
 escena. A veces se repite, pero nunca dos veces seguidas mientras falte alguna: la colección siempre se puede completar. Se acomoda sola, en perspectiva: los de adelante se ven más grandes y tapan a los
 de atrás; los personajes también pueden subirse a bancos, tarimas o trapecios, y a una mesa, un tambor o una caja (un objeto nunca va sobre otro). Cada pieza se puede poner una vez en cada escena.
-Los fondos cerrados llegan en regalos.
+Las escenas llegan en regalos: al empezar no hay ninguna, y el primer regalo abre el Jardín. Hasta entonces, las piezas esperan en
+la colección.
 Se acomodan en la misma pantalla, sin otro editor: los arrastras de cuadro en cuadro. El elegido lleva un punto blanco: lo
 agranda y lo achica un poco, y llevado al otro lado lo gira para que mire hacia allá. Ocupa los cuadros que corresponden a su
 tamaño, y siempre puede volver al suyo. "Guardar" lo deja abajo, a mano, en una rueda si son muchos; su × lo devuelve a la

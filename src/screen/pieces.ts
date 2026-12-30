@@ -78,6 +78,9 @@ let right = true;
 /** The panel of the collection is open. */
 let open = false;
 let locked = false;
+/** Whether some scene is already open to put them in. */
+let anyScene = true;
+export const scenesOpen = (yes: boolean): void => void (anyScene = yes);
 let timer = 0;
 let saving = 0;
 /** Something changed elsewhere while a piece was in hand. */
@@ -604,7 +607,7 @@ function source(box: HTMLElement, from: 'wheel' | 'collection'): void {
     if (dragged) return;
     const el = (event.target as HTMLElement).closest<HTMLElement>('[data-held], [data-shut]');
     if (!el) return;
-    if (scene < 0) return on.say(S.pieces.needsScene);
+    if (scene < 0) return on.say(anyScene ? S.pieces.needsScene : S.pieces.noScene);
     const { held: id, shut } = el.dataset;
     if (shut) giveBack(shut);
     const piece = pieces.find((p) => p.id === id);

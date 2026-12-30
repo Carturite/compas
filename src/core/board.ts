@@ -297,12 +297,12 @@ export function stepPiece(pieces: Placed[], id: string, dx: number, dy: number):
 }
 
 /**
- * Scenes available as background: the first one, those a gift opened (core/gifts.ts), or any where something already
- * stands. None closes again. `all` opens every scene (development builds).
+ * Scenes available as background: those a gift opened (core/gifts.ts), or any where something already stands. At the
+ * beginning there is none. None closes again. `all` opens every scene (development builds).
  */
 export function openScenes({ pieces, progress }: Pick<AppData, 'pieces' | 'progress'>, all = false): number[] {
   const used = new Set(pieces.flatMap((p) => p.spots.filter((s) => s.on === undefined).map(sceneAt)));
-  return SCENES.flatMap((s, i) => (all || i === 0 || s.id in progress.scenes || used.has(i) ? [i] : []));
+  return SCENES.flatMap((s, i) => (all || s.id in progress.scenes || used.has(i) ? [i] : []));
 }
 
 /** Pieces really earned (not the ones development builds add). */
@@ -323,10 +323,11 @@ export function companionOf(pieces: readonly Piece[], day: string): PieceKind | 
   return kinds[Math.floor(Date.parse(day) / 86_400_000) % kinds.length]!;
 }
 
-/** The scene drawn behind the pages: the one chosen in settings if it is open; otherwise the first. */
+/** The scene where characters arrive: the one chosen in settings if it is open; otherwise the first open one, or -1 while there is none. */
 export function backgroundScene(data: Pick<AppData, 'pieces' | 'progress' | 'settings'>, all = false): number {
   const chosen = sceneIndex(data.settings.scene);
-  return openScenes(data, all).includes(chosen) ? chosen : 0;
+  const open = openScenes(data, all);
+  return open.includes(chosen) ? chosen : (open[0] ?? -1);
 }
 
 /** Deterministic hash, so the core stays testable without randomness. */
@@ -396,12 +397,13 @@ export function chapterOf(pieces: readonly Piece[], scene: number): Slot[] {
 
 /**
  * Adds the piece earned by a session completed at `at`. It goes to the first free spot of the chosen
- * scene; if there is no room it waits in that scene's tray.
+ * scene; if there is no room, or no scene yet (-1), it waits in the collection.
  */
 export function awardPiece(pieces: readonly Piece[], at: number, scene = GARDEN): Piece[] {
   const n = pieces.length;
   const kind = nextReward(pieces, at + n * 7919);
   if (!kind) return [...pieces];
+  if (scene < 0) return [...pieces, { id: `p${at.toString(36)}-${n.toString(36)}`, kind, earnedAt: at, spots: [] }];
   const view = viewOf(pieces, scene);
   const placed = firstFit(view, kind, scene);
   if (placed) placed.z = nextZ(view);

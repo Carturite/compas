@@ -47,7 +47,7 @@ export function tracksFrom(pieces: readonly Piece[]): Progress['tracks'] {
 /** For data from before the bar: it starts today, and the backgrounds that were open stay open. */
 export function progressFrom(pieces: readonly Piece[]): Progress {
   const mine = pieces.filter(isSession);
-  const scenes = SCENES.flatMap((s, i) => (i > 0 && mine.length >= s.unlock ? [[s.id, 0]] : []));
+  const scenes = SCENES.flatMap((s) => (mine.length > 0 && mine.length >= s.unlock ? [[s.id, 0]] : []));
   return { ...emptyProgress(), since: Math.max(0, ...mine.map((p) => p.earnedAt)), scenes: Object.fromEntries(scenes), tracks: tracksFrom(pieces) };
 }
 
@@ -62,6 +62,10 @@ const table = (raw: unknown, known: (id: string) => boolean): Record<string, num
       .sort(),
   );
 
+/** Gifts open them in order: who has a later one is from when the first came open, and keeps it. */
+const withFirst = (scenes: Record<string, number>) =>
+  Object.keys(scenes).length ? { ...scenes, [SCENES[0]!.id]: scenes[SCENES[0]!.id] ?? 0 } : scenes;
+
 /** Validates what was stored or came from another device, with its pieces. Null when there is nothing. */
 export function normalizeProgress(raw: unknown, pieces: readonly Piece[]): Progress | null {
   if (typeof raw !== 'object' || raw === null) return null;
@@ -70,7 +74,7 @@ export function normalizeProgress(raw: unknown, pieces: readonly Piece[]): Progr
     since: count(since),
     done: [...new Set(Array.isArray(done) ? done.filter((k): k is string => typeof k === 'string' && k.length <= 40) : [])].sort(),
     given: count(given),
-    scenes: table(scenes, (id) => sceneIndex(id) > 0),
+    scenes: withFirst(table(scenes, (id) => sceneIndex(id) >= 0)),
     // Data from before music came in gifts does not have this.
     tracks: table(tracks ?? tracksFrom(pieces), (id) => GIFT_TRACKS.some((t) => t === id)),
   };
@@ -174,7 +178,7 @@ function give(data: AppData, now: number): AppData {
     // They wait in the collection: where they go is for the person to choose.
     pieces = [...pieces, { id: giftId(n, i), kind, earnedAt, spots: [] }];
   }
-  const scenes = closed > 0 ? { ...data.progress.scenes, [sceneData(closed).id]: n } : data.progress.scenes;
+  const scenes = closed >= 0 ? { ...data.progress.scenes, [sceneData(closed).id]: n } : data.progress.scenes;
   const tracks = track ? { ...data.progress.tracks, [track]: n } : data.progress.tracks;
   return { ...data, pieces, progress: { ...data.progress, given: n, scenes, tracks } };
 }
