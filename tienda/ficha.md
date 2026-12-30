@@ -97,8 +97,10 @@ Add English as another language of the listing, with these texts and the picture
 
 **Código remoto:** No. Todo el código viene en el paquete.
 
-**Uso de datos:** no marcar ninguna categoría, porque nada se envía a compaz ni a terceros. Marcar las tres declaraciones
-(no se venden, no se usan para otros fines y no se usan para evaluar crédito).
+**Uso de datos:** marcar solo "Historial web". Google pide declarar también lo que se maneja dentro del equipo: compaz guarda
+la lista de sitios elegidos y usa la dirección bloqueada para volver a ella al terminar. Nada llega a compaz. Marcar las tres
+declaraciones (no se venden, no se usan para otros fines y no se usan para evaluar crédito).
+Fuente: `https://developer.chrome.com/docs/webstore/program-policies/user-data-faq`.
 
 ## Imágenes
 
@@ -108,6 +110,7 @@ Add English as another language of the listing, with these texts and the picture
 | `en/captura-1.png` a `en/captura-5.png` | Las mismas, en inglés |
 | `promo-pequena.png` | Mosaico promocional pequeño, 440 × 280 |
 | `promo-grande.png` | Imagen de marquesina, 1400 × 560 (opcional) |
+| `en/promo-grande.png` | La misma, en inglés |
 
 Las capturas salen de la extensión real: `npm run package` y `node scripts/capturas.mjs` las renuevan todas.
 
