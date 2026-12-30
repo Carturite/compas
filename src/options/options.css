@@ -86,7 +86,7 @@ input[type='range'] { flex: 1; accent-color: var(--accent); }
 #status { flex: 1; text-align: right; }
 /* One touch takes the whole address, for who writes from another place. */
 #contact-mail { color: var(--text); user-select: all; -webkit-user-select: all; }
-#trial[hidden] { display: none; }
+#trial[hidden], #support-card[hidden] { display: none; }
 
 #pieces-card { margin-bottom: 12px; }
 .inline.wrap { flex-wrap: wrap; }

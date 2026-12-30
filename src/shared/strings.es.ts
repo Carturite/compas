@@ -134,6 +134,8 @@ export const ES = {
     contactHint: 'Cuéntanos qué te pasó o qué te gustaría. Se abre tu correo y nada sale hasta que tú lo envíes.',
     contactOpen: 'Escríbenos',
     contactOr: 'O escribe a',
+    support: 'Apoyar compaz',
+    supportHint: 'compaz es gratis para siempre. Si te hace bien, puedes dejar un aporte. Si no, todo sigue igual.',
     save: 'Guardar',
     saved: 'Guardado',
     permissionDenied: 'Sin permiso para algunos sitios; no se bloquearán.',

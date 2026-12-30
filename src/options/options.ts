@@ -16,10 +16,10 @@ import { newBackgrounds, onFresh, touchedBackground } from '../shared/fresh.js';
 import { showProgress } from '../shared/gift.js';
 import '../shared/palette.js';
 import { nextPalette } from '../core/palette.js';
-import { CLOCK, HALVES, LOCK, MAIL, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
+import { CLOCK, HALVES, HEART, LOCK, MAIL, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { namePage, S, sceneTitle } from '../shared/strings.js';
-import { CONTACT_MAIL } from '../shared/ui.js';
+import { CONTACT_MAIL, DONATE_URL } from '../shared/ui.js';
 import { wheelOf } from '../shared/wheel.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -215,6 +215,8 @@ function showPieces(snap: Snapshot): void {
   freshDots();
   showPalette(snap);
   showProgress(snap, $('bar'));
+  // As in the popup: never asked for during a session.
+  $('support-card').hidden = !DONATE_URL || snap.data.state.kind === 'focus' || snap.data.state.kind === 'waiting';
   showTrial(snap);
 }
 
@@ -274,6 +276,10 @@ function setText(): void {
   $<HTMLAnchorElement>('contact').href = `mailto:${CONTACT_MAIL}?subject=${subject}`;
   $('contact-or').textContent = o.contactOr;
   $('contact-mail').textContent = CONTACT_MAIL;
+  head('support-label', HEART, o.support);
+  $('support-hint').textContent = o.supportHint;
+  $('support').textContent = S.donate;
+  $<HTMLAnchorElement>('support').href = DONATE_URL;
   head('music-label', NOTE, S.music.switch);
   $('music-hint').textContent = hasHiddenPage() ? S.music.hint : S.music.hintOpen;
   $('tracks').setAttribute('aria-label', S.music.pick);

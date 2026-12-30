@@ -259,6 +259,8 @@ export const EN: Strings = {
     contactHint: 'Tell us what happened or what you would like. It opens your email, and nothing leaves until you send it.',
     contactOpen: 'Write to us',
     contactOr: 'Or write to',
+    support: 'Support compaz',
+    supportHint: 'compaz is free forever. If it does you good, you can chip in. If not, everything stays the same.',
     save: 'Save',
     saved: 'Saved',
     permissionDenied: 'No permission for some sites; they will not be blocked.',

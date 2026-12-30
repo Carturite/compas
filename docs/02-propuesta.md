@@ -146,6 +146,11 @@ En Ajustes, una tarjeta invita a contar una duda o una idea. Abre el correo de l
 vista; la dirección también está escrita, para quien usa el correo en otra parte. Nada sale hasta que la persona lo envía. No
 se pide en otro lugar ni con avisos.
 
+## Apoyar
+
+Un enlace a la página de donaciones, en el popup y al final de Ajustes. No aparece durante una sesión, no da nada a cambio y nunca
+se pide con avisos.
+
 ## Bloqueo inicial
 
 TikTok, Instagram, YouTube y Twitch. La lista se puede editar en el mismo popup (Bloqueo, con un candado) o en ajustes.
