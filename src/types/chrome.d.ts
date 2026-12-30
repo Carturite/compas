@@ -33,6 +33,11 @@ declare namespace chrome {
     function closeDocument(): Promise<void>;
   }
 
+  namespace i18n {
+    /** The language of the browser itself: `es-419`, `en-US`. */
+    function getUILanguage(): string;
+  }
+
   namespace storage {
     interface StorageChange {
       oldValue?: unknown;

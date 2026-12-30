@@ -156,7 +156,7 @@ a.chip { border-radius: var(--radius); text-decoration: none; }
 /* It rises to meet the pointer. Only the drawing moves, never the touch area, so it does not slip away from it. */
 .dot::before, .dot > svg { transition: transform 150ms var(--ease), background 150ms var(--ease); }
 @media (hover: hover) {
-  .dot:hover::before, .dot:hover > svg, button:hover > .dot::before, button:hover > .dot > svg { transform: translateY(-4px) scale(1.12); }
+  .dot:hover::before, .dot:hover > svg, :is(button, a):hover > .dot::before, :is(button, a):hover > .dot > svg { transform: translateY(-4px) scale(1.12); }
 }
 .dot:focus-visible::before, .dot:focus-visible > svg { transform: translateY(-4px) scale(1.12); }
 .dot[aria-pressed='true'], [aria-pressed='true'] > .dot { color: var(--dot); }

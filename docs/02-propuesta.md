@@ -27,6 +27,10 @@ las redes se les comen el día. No hace falta saber nada técnico.
 6. **Si quiere posponer o cancelar:** puede, y recibe una sugerencia breve y amable. Lo que llevaba ya cuenta, y ese día puede
    seguir con lo que falta ("Seguir 24 min") o empezar una entera. El popup dice cuánto lleva y cuánto queda de su tiempo del día.
 
+## Idiomas
+
+Compaz habla el idioma del navegador: español o inglés. En cualquier otro idioma se ve en inglés. No hay nada que elegir.
+
 ## Tus dos colores
 
 Todo Compaz usa dos colores a la vez, un pastel y uno profundo, y cada persona elige cuáles con un botón de la pantalla, que también está en ajustes, junto a "Tu colección": azul y

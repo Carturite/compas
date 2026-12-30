@@ -3,7 +3,7 @@ import {
   chapterOf, sizeOf, SIZES, stepPiece, unplacePiece, viewOf,
 } from '../core/board.js';
 import { isGiftPiece } from '../core/gifts.js';
-import { castName, homeOf, isObject, layerOf, sceneData, SCENES } from '../core/scenes.js';
+import { homeOf, isObject, layerOf, sceneData, SCENES } from '../core/scenes.js';
 import type { Piece, Placed, Placement } from '../core/types.js';
 import { send } from '../platform/messaging.js';
 import { markSeen, seenUpTo } from '../platform/seen.js';
@@ -14,7 +14,7 @@ import { mountBackground, pieceThumb } from '../shared/board.js';
 import { BACK, BACKGROUND_ICONS, BOOK, CLOSE, MEDAL, NOTE, PLUS, TUNE } from '../shared/icons.js';
 import { projection } from '../shared/scene.js';
 import type { Snapshot } from '../shared/snapshot.js';
-import { S } from '../shared/strings.js';
+import { castTitle, S, sceneTitle } from '../shared/strings.js';
 import * as medals from './medals.js';
 import * as tracks from './tracks.js';
 import { wheelOf } from '../shared/wheel.js';
@@ -98,7 +98,7 @@ export const isOpen = (): boolean => open;
 /** Who is chosen, to say it aloud. */
 export function chosenName(): { id: string; name: string } | null {
   const piece = chosen();
-  return piece && { id: piece.id, name: castName(piece.kind) };
+  return piece && { id: piece.id, name: castTitle(piece.kind) };
 }
 /** The pieces standing in the scene, to go through them with the keyboard. */
 export const standing = (): string[] => pieces.filter(inScene).map((p) => p.id);
@@ -176,7 +176,7 @@ const isNew = (p: Placed): boolean => {
 
 function item(piece: Placed, first: boolean, shut: boolean, cls = ''): string {
   const { id, kind } = piece;
-  const name = castName(kind);
+  const name = castTitle(kind);
   const back = S.pieces.giveBack(name);
   return `<span class="held${cls}"><button type="button" class="dot" data-held="${id}" tabindex="${first ? 0 : -1}" aria-label="${scene < 0 ? name : S.pieces.putIn(name)}" title="${name}">${pieceThumb(kind)}</button>${
     shut ? `<button type="button" class="shut" data-shut="${id}" tabindex="-1" aria-label="${back}" title="${back}">${CLOSE}</button>` : ''
@@ -260,7 +260,8 @@ const reached = (): number[] => SCENES.map((_, world) => world).filter((world) =
 
 /** One world of the collection: who is here. */
 function worldView(world: number, rest: readonly Placed[], fresh: readonly Placed[], opens: boolean): string {
-  const { id, name } = sceneData(world);
+  const { id } = sceneData(world);
+  const name = sceneTitle(id);
   const cast = chapterOf(everything, world);
   const have = S.collection.count(cast.filter((s) => s.count).length, cast.length);
   const own = rest.filter((p) => homeOf(p.kind) === world);
@@ -294,7 +295,7 @@ export function meet(): void {
   if (locked) return;
   if (!last || !standing().includes(last.id)) return setOpen(true);
   choose(last.id);
-  on.say(S.pieces.here(castName(last.kind)));
+  on.say(S.pieces.here(castTitle(last.kind)));
 }
 
 /** Who is standing here since a session whose break nobody saw. It is said once. */
@@ -302,7 +303,7 @@ export function arrivedHere(): string {
   const [last] = pieces.filter((p) => inScene(p) && p.earnedAt > seenUpTo(BREAK_PLACE)).sort((a, b) => b.earnedAt - a.earnedAt);
   if (!last) return '';
   markSeen(BREAK_PLACE, last.earnedAt);
-  return S.pieces.here(castName(last.kind));
+  return S.pieces.here(castTitle(last.kind));
 }
 
 function setOpen(next: boolean): void {
@@ -686,7 +687,7 @@ export function setup(handlers: typeof on): void {
     dot.setAttribute('aria-label', text);
   }
   $('drawer-title').textContent = S.collection.title;
-  $('worlds').innerHTML = [...SCENES.map((s) => [s.id, s.name, BACKGROUND_ICONS[s.id] ?? ''] as const), ['musica', S.music.title, NOTE] as const, ['medallas', S.medals.title, MEDAL] as const]
+  $('worlds').innerHTML = [...SCENES.map((s) => [s.id, sceneTitle(s.id), BACKGROUND_ICONS[s.id] ?? ''] as const), ['musica', S.music.title, NOTE] as const, ['medallas', S.medals.title, MEDAL] as const]
     .map(([id, name, art]) => `<button type="button" class="dot big" data-go="${id}" aria-label="${name}" title="${name}">${art}</button>`)
     .join('');
   drawer.setAttribute('aria-labelledby', 'drawer-title');

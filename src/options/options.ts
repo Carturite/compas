@@ -18,7 +18,7 @@ import '../shared/palette.js';
 import { nextPalette } from '../core/palette.js';
 import { CLOCK, HALVES, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
-import { S } from '../shared/strings.js';
+import { namePage, S, sceneTitle } from '../shared/strings.js';
 import { wheelOf } from '../shared/wheel.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -67,9 +67,9 @@ function showBackgrounds(open: readonly string[], shown: string): void {
     );
     // The ones still to arrive are not mentioned.
     const scenes = SCENES.filter((s) => open.includes(s.id)).map(
-      ({ id, name }) => `<label class="choice scene"><input type="radio" name="scene" value="${id}" />
+      ({ id }) => `<label class="choice scene"><input type="radio" name="scene" value="${id}" />
         <img src="../escenas/${id}/fondo.webp" alt="" draggable="false" />
-        <span><strong>${name}</strong></span></label>`,
+        <span><strong>${sceneTitle(id)}</strong></span></label>`,
     );
     pick.innerHTML = [...designs, ...scenes].join('');
   }
@@ -252,6 +252,7 @@ function head(id: string, art: string, text: string): void {
 
 function setText(): void {
   const o = S.options;
+  namePage(o.title);
   $('title').textContent = o.title;
   head('daily-label', CLOCK, o.daily);
   $('minutes').textContent = o.minutes;

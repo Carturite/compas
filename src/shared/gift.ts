@@ -1,12 +1,12 @@
 import { giftDate } from '../core/music.js';
 import { GIFT, giftOf, pointsOf, type Gift } from '../core/gifts.js';
-import { castName, sceneData } from '../core/scenes.js';
+import { sceneData } from '../core/scenes.js';
 import { giftPlace, markSeen, onSeen, seenUpTo } from '../platform/seen.js';
 import { drop, dropPiece } from './drop.js';
 import { TRACK_ICONS } from './icons.js';
 import { BRIGHT, giftBox, isCalm, rays, sparks } from './pixels.js';
 import type { Snapshot } from './snapshot.js';
-import { S } from './strings.js';
+import { castTitle, S, sceneTitle } from './strings.js';
 
 /**
  * The bar and the gift it brings, drawn in pixels. What was added since the last time it was seen here fills it little
@@ -136,7 +136,7 @@ const FALL = { falls: true, wait: LANDS, gap: 420 };
 const fig = (art: string, name: string) => `<span class="fig">${art}<span class="small">${name}</span></span>`;
 const figs = (gift: Gift) =>
   [
-    ...gift.kinds.map((kind, i) => fig(dropPiece(kind, { ...FALL, order: i }), castName(kind))),
+    ...gift.kinds.map((kind, i) => fig(dropPiece(kind, { ...FALL, order: i }), castTitle(kind))),
     ...gift.tracks.map((t, i) => fig(drop(`<span class="disc">${TRACK_ICONS[t]}</span>`, { ...FALL, order: gift.kinds.length + i }), S.gift.track(S.music.tracks[t].name))),
   ].join('');
 
@@ -252,7 +252,7 @@ function reveal(el: HTMLDialogElement, gift: Gift): void {
   el.className = 'gift';
   el.innerHTML = `<svg class="present" width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${giftBox()}</svg>
     <h2 class="title" id="gift-title">${S.gift.title}</h2>
-    ${scene ? `<div class="new-scene"><img src="../escenas/${scene.id}/fondo.webp" alt="" draggable="false"><p class="small"><strong>${S.gift.scene(scene.name)}</strong> ${S.gift.sceneHint}</p></div>` : ''}
+    ${scene ? `<div class="new-scene"><img src="../escenas/${scene.id}/fondo.webp" alt="" draggable="false"><p class="small"><strong>${S.gift.scene(sceneTitle(scene.id))}</strong> ${S.gift.sceneHint}</p></div>` : ''}
     <div class="figs">${figs(gift)}</div>
     <div class="row"><button type="button" class="primary" data-close>${S.gift.thanks}</button><button type="button" class="chip" data-see>${S.gift.see}</button></div>`;
   el.querySelector<HTMLElement>('.primary')!.focus();
