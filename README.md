@@ -36,7 +36,7 @@ La sincronización usa la cuenta de Firefox: Firefox ↔ Firefox sí, Chrome ↔
 ```bash
 npm install
 npm run build      # compila a dist/ (Chrome) y dist-firefox/
-npm test           # tests del núcleo
+npm test           # tests
 npm run typecheck
 npm run package    # paquetes para las tiendas, en paquetes/
 node scripts/capturas.mjs   # capturas de las tiendas, en español e inglés (usa Google Chrome)
