@@ -11,7 +11,7 @@ Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están 
 | Nombre | compaz |
 | Resumen (sale del manifiesto) | Concéntrate un rato y descansa sin culpa. Bloquea distracciones durante tus sesiones. |
 | Categoría | Productividad → Flujo de trabajo y planificación |
-| Idioma | Español |
+| Idiomas | Español e inglés |
 | Ícono | `public/icons/marca-128.png` |
 | Política de privacidad | URL pública con el texto de `docs/06-privacidad.md` |
 
@@ -45,6 +45,38 @@ Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están 
 > • Sin cuentas, sin anuncios y sin rastreo. Tus datos viven en tu navegador.
 > • Si quieres, tu colección viaja entre tus equipos con la sincronización de tu navegador.
 
+## English listing
+
+Add English as another language of the listing, with these texts and the pictures in `tienda/imagenes/en/`.
+
+> compaz keeps you company while you focus for a while, and then rest without guilt.
+>
+> Choose how much time you want to set aside today and begin with one click. While the session lasts, the sites that distract you are paused. When it ends, you get your break and a new piece for your collection.
+>
+> HOW IT WORKS
+> • One click to begin: sessions of 25, 50 or 90 minutes, or your own, always with a break.
+> • The sites you choose are replaced by a calm screen with the time that is left.
+> • When the session ends they come back by themselves, and you return to where you were going.
+>
+> A FOCUS SCREEN THAT IS YOURS
+> • A full screen in two colors, with the time and large figures you can move, turn and take apart.
+> • During the session it stays still and soft. The way out is always in sight.
+>
+> A COLLECTION WITHOUT PRESSURE
+> • Every full session brings a piece: kittens in evening dress, circus birds, theater musicians.
+> • You arrange them in their scenes. Nothing is lost, and there are no streaks, points or comparisons.
+>
+> SOFT MUSIC, IF YOU LIKE
+> • Calm looping tracks, made for compaz. They come turned off. If you turn them on, they keep you company in your sessions and while compaz is open.
+>
+> NEVER TRAPPED
+> • You can postpone or end whenever you need to, with no punishment.
+> • If you want an extra nudge, strict mode adds a short wait. It turns off with a switch.
+>
+> PRIVATE AND FREE
+> • No accounts, no ads, no tracking. Your data lives in your browser.
+> • If you like, your collection travels between your devices with your browser's own sync.
+
 ## Prácticas de privacidad
 
 **Propósito único**
@@ -72,15 +104,18 @@ Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están 
 
 | Archivo | Uso |
 |---|---|
-| `captura-1.png` a `captura-5.png` | Capturas, 1280 × 800, en ese orden |
+| `es/captura-1.png` a `es/captura-5.png` | Capturas en español, 1280 × 800, en ese orden |
+| `en/captura-1.png` a `en/captura-5.png` | Las mismas, en inglés |
 | `promo-pequena.png` | Mosaico promocional pequeño, 440 × 280 |
 | `promo-grande.png` | Imagen de marquesina, 1400 × 560 (opcional) |
+
+Las capturas salen de la extensión real: `npm run package` y `node scripts/capturas.mjs` las renuevan todas.
 
 ## Antes de publicar
 
 1. Crear la cuenta de desarrollador (tiene un pago único) y verificar el correo de contacto.
 2. Comprobar que la política abre sin iniciar sesión:
-   `https://github.com/Carturite/compas/blob/main/docs/06-privacidad.md` (cuando esta rama llegue a `main`).
+   `https://github.com/Carturite/compas/blob/main/docs/06-privacidad.md`.
 3. `npm run package` y subir `paquetes/compaz-1.1.0-chrome.zip`.
 4. Copiar los textos de esta ficha y subir las imágenes.
 5. Al aprobarse, instalar desde la tienda y hacer una sesión corta de prueba. El ID cambia: la colección de la versión
