@@ -35,7 +35,7 @@ Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están 
 > • Las acomodas en sus escenas. Nada se pierde y no hay rachas, puntos ni comparaciones.
 >
 > MÚSICA SUAVE, SI QUIERES
-> • Pistas tranquilas en bucle, hechas para compaz. Vienen apagadas. Si las enciendes, te acompañan en tus sesiones y mientras tengas compaz abierto.
+> • Pistas tranquilas en bucle, hechas para compaz. Vienen apagadas. Si las enciendes, te acompañan mientras tengas compaz abierto en una pestaña.
 >
 > NUNCA ATRAPADO
 > • Puedes posponer o terminar cuando lo necesites, sin castigos.
@@ -67,7 +67,7 @@ Add English as another language of the listing, with these texts and the picture
 > • You arrange them in their scenes. Nothing is lost, and there are no streaks, points or comparisons.
 >
 > SOFT MUSIC, IF YOU LIKE
-> • Calm looping tracks, made for compaz. They come turned off. If you turn them on, they keep you company in your sessions and while compaz is open.
+> • Calm looping tracks, made for compaz. They come turned off. If you turn them on, they keep you company while compaz is open in a tab.
 >
 > NEVER TRAPPED
 > • You can postpone or end whenever you need to, with no punishment.
@@ -99,7 +99,7 @@ Agregar "Portugués (Brasil)" como idioma de la ficha, con estos textos y las im
 > • Você as arruma em suas cenas. Nada se perde, e não há sequências, pontos nem comparações.
 >
 > MÚSICA SUAVE, SE QUISER
-> • Faixas tranquilas em loop, feitas para o compaz. Vêm desligadas. Se você ligar, acompanham suas sessões e tocam enquanto o compaz estiver aberto.
+> • Faixas tranquilas em loop, feitas para o compaz. Vêm desligadas. Se você ligar, acompanham você enquanto o compaz estiver aberto em uma aba.
 >
 > NUNCA SEM SAÍDA
 > • Você pode adiar ou encerrar quando precisar, sem castigos.
@@ -131,7 +131,7 @@ Agregar "Francés" como idioma de la ficha, con estos textos y las imágenes de 
 > • Tu les arranges dans leurs scènes. Rien ne se perd, et il n’y a ni séries, ni points, ni comparaisons.
 >
 > MUSIQUE DOUCE, SI TU VEUX
-> • Des morceaux calmes en boucle, faits pour compaz. Au départ, la musique est coupée. Si tu la mets, elle t’accompagne pendant tes séances et tant que compaz est ouvert.
+> • Des morceaux calmes en boucle, faits pour compaz. Au départ, la musique est coupée. Si tu la mets, elle t’accompagne tant que compaz est ouvert dans un onglet.
 >
 > TOUJOURS UNE SORTIE
 > • Tu peux reporter ou terminer quand tu en as besoin, sans punition.
@@ -154,7 +154,7 @@ Agregar "Francés" como idioma de la ficha, con estos textos y las imágenes de 
 | `storage` | Guarda en el navegador los ajustes, la sesión en curso, el historial breve de sesiones y la colección. |
 | `alarms` | Termina la sesión y el recreo a la hora correcta y actualiza los minutos que faltan en el ícono. |
 | `notifications` | Avisa cuando termina la sesión o el recreo, y cuando la persona pidió retomar más tarde. |
-| `offscreen` | Reproduce la música suave durante la sesión o mientras haya una página de la extensión abierta, solo si la persona la encendió. Se cierra al terminar. |
+| `offscreen` | Reproduce la música suave, una sola vez, mientras haya una página de la extensión abierta, solo si la persona la encendió. Se cierra con la última. |
 | `declarativeNetRequestWithHostAccess` | Durante una sesión, reemplaza los sitios elegidos por la pantalla de calma de la extensión. No lee ni modifica el contenido de las páginas. |
 | Acceso a sitios (TikTok, Instagram, YouTube, Twitch) | Son los sitios que se bloquean por defecto; redirigirlos durante una sesión necesita acceso a ellos. La lista se puede editar. |
 | Acceso opcional a otros sitios | Solo se pide si la persona agrega otro sitio a su lista, y solo para ese sitio. |

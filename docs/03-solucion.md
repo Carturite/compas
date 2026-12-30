@@ -248,13 +248,13 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 ## Música
 
 - **Partituras** (`core/music.ts`): cada pista son notas escritas en código, siempre iguales (azar con semilla). También decide
-  qué pistas están abiertas (`trackSlots`) y qué debe sonar (`musicFor`: encendida, y en enfoque o con una página abierta).
+  qué pistas están abiertas (`trackSlots`) y qué debe sonar (`musicFor`: encendida, y con una página de Compaz abierta; una sesión sola no suena).
 - **Sonido** (`platform/synth.ts`): Web Audio convierte las notas en un bucle de cerca de un minuto, en el propio equipo y una
   sola vez; después solo se repite. Empieza unos segundos antes del bucle para que los ecos del final ya suenen sobre el
   comienzo: la unión no se nota. Todas quedan con el mismo volumen. No hay archivos de audio.
 - **Quién suena** (`platform/music.ts`): en Chrome, una página oculta (`chrome.offscreen`, permiso `offscreen`) que existe
   solo mientras hay música; el service worker le da las órdenes. Firefox no tiene esa API: ahí suena una de las páginas
-  abiertas, así que en una sesión hace falta tener una, y el manifiesto no lleva el permiso.
+  abiertas, y el manifiesto no lleva el permiso. El popup muestra su botón de música solo si hay una abierta.
 - **Quién está abierto** (`platform/presence.ts`): Pantalla y Ajustes sostienen un candado compartido del navegador
   (`navigator.locks`) mientras viven; se suelta solo al cerrarlas. La página oculta espera a que no quede ninguno y despierta al
   service worker para que decida. Sin página oculta, otro candado deja sonar a una sola pestaña y pasa a la siguiente al cerrarla.
@@ -350,7 +350,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 ## Permisos mínimos
 
 - `storage`, `alarms`, `notifications` (avisos de fin de sesión, fin de recreo y recordatorio al posponer).
-- `offscreen` (solo Chrome): hacer sonar la música de la sesión.
+- `offscreen` (solo Chrome): hacer sonar la música una sola vez, aunque haya varias páginas de Compaz abiertas.
 - `declarativeNetRequestWithHostAccess`: redirigir requiere acceso al sitio.
 - `host_permissions` solo para los cuatro sitios iniciales. Para sitios nuevos se pide permiso
   (`optional_host_permissions`) al guardar en ajustes; si la persona lo niega, ese sitio no se bloquea.

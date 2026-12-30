@@ -136,7 +136,7 @@ ganada cae ahí mismo, la pantalla completa se cierra sola, como cada vez que te
 ### Música
 
 Pistas suaves en bucle, hechas para compaz y sin derechos de terceros. **Apagadas por defecto:** suenan solo si la persona las
-enciende (popup, pantalla o ajustes). Encendidas, acompañan cada sesión y también mientras haya una Pantalla o Ajustes abiertos,
+enciende (popup, pantalla o ajustes). Encendidas, acompañan mientras haya una Pantalla o Ajustes abiertos, en una sesión o fuera de ella,
 una sola vez aunque haya muchas pestañas. Al cerrar la última, se van de a poco. Abrir el popup no las hace sonar.
 
 - Ajustes tiene su módulo, después de los sitios: encender, elegir la pista y el volumen general. Todo se oye al momento.

@@ -64,10 +64,10 @@ export interface MusicOrder {
   volume: number;
 }
 
-/** What should sound now, only if the person turned it on: in a session, or while a page of Compaz is `open`. */
+/** What should sound now: only if the person turned it on, and while a page of Compaz is `open`. A session alone is silent. */
 export function musicFor(data: AppData, all = false, open = false): MusicOrder | null {
   const { musicOn, musicVolume } = data.settings;
-  if (!musicOn || musicVolume <= 0 || (data.state.kind !== 'focus' && !open)) return null;
+  if (!musicOn || musicVolume <= 0 || !open) return null;
   return { track: chosenTrack(data, all), volume: musicVolume };
 }
 

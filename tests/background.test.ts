@@ -158,6 +158,7 @@ test('two pages asking at the same time: neither change is lost', async () => {
 for (const what of ['sync', 'notifications', 'toolbar', 'music'] as const) {
   test(`a session goes on from beginning to end without: ${what}`, async () => {
     const b = await new Browser({ hiddenPage: true }).open();
+    b.openPages = 1;
     await b.save({ musicOn: true });
     b.broken.add(what);
     await b.send({ type: 'start' });
@@ -212,12 +213,21 @@ test('with sync off, nothing leaves this device', async () => {
 test('the hidden page of the music lives only while it sounds', async () => {
   const b = await new Browser({ hiddenPage: true }).open();
   await b.save({ musicOn: true });
-  assert.equal(b.hiddenPages, 0);
   await b.send({ type: 'start' });
   await b.settle();
-  assert.equal(b.hiddenPages, 1);
-  await b.pass(25);
-  assert.equal(b.hiddenPages, 0);
+  assert.equal(b.hiddenPages, 0, 'a session with no page of Compaz open is silent');
+  const look = async (openPages: number) => {
+    b.openPages = openPages;
+    // What a page does when it opens, and the hidden page when the last one closes.
+    await b.send({ type: 'getSnapshot' });
+    await b.settle();
+    return b.hiddenPages;
+  };
+  assert.equal(await look(1), 1);
+  assert.equal(await look(2), 1, 'many pages, only one that sounds');
+  assert.equal(await look(1), 1);
+  assert.equal(await look(0), 0, 'the session goes on, in silence');
+  assert.equal(b.data.state.kind, 'focus');
 });
 
 test('messages that are not of compaz are left alone', async () => {

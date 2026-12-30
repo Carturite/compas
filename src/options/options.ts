@@ -7,7 +7,6 @@ import { isDevBuild, opensAll } from '../platform/env.js';
 import { mergeSites, parseSiteList } from '../core/sites.js';
 import type { Command, ProfileId, Settings } from '../core/types.js';
 import { chosenTrack, trackSlots } from '../core/music.js';
-import { hasHiddenPage } from '../platform/music.js';
 import { keepCompany } from '../platform/presence.js';
 import { askAccess, onAccess } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
@@ -285,7 +284,7 @@ function setText(): void {
   $('support').textContent = S.donate;
   $<HTMLAnchorElement>('support').href = DONATE_URL;
   head('music-label', NOTE, S.music.switch);
-  $('music-hint').textContent = hasHiddenPage() ? S.music.hint : S.music.hintOpen;
+  $('music-hint').textContent = S.music.hint;
   $('tracks').setAttribute('aria-label', S.music.pick);
   $('volume-label').textContent = S.music.volume;
   $('save').textContent = o.save;

@@ -66,7 +66,7 @@ export function leavingPanel(snap: Snapshot): string {
   </div>`;
 }
 
-/** Turns the music of the sessions on or off. */
+/** Turns the music on or off. */
 export function musicToggle(on: boolean): string {
   const text = on ? S.music.off : S.music.on;
   return `<button type="button" class="dot big" data-action="music" aria-pressed="${on}" aria-label="${text}" title="${text}">${NOTE}</button>`;

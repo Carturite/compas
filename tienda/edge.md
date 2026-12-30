@@ -53,7 +53,7 @@ En inglés, para quien revisa.
 | `storage` | Keeps the settings, the current session, a short session history and the collection in the browser. |
 | `alarms` | Ends the session and the break on time, and updates the minutes left on the icon. |
 | `notifications` | Tells the person when a session or a break ends, and when they asked to be reminded later. |
-| `offscreen` | Plays the soft music during a session, or while a page of the extension is open, only if the person turned it on. It closes when it ends. |
+| `offscreen` | Plays the soft music, just once, while a page of the extension is open, only if the person turned it on. It closes with the last page. |
 | `declarativeNetRequestWithHostAccess` | During a session, replaces the chosen sites with the calm screen of the extension. It does not read or change page content. |
 | Host access (TikTok, Instagram, YouTube, Twitch) | These are the sites blocked by default; redirecting them during a session needs access to them. The list can be edited. |
 | Optional host access | Asked only when the person adds another site, and only for that site. |
