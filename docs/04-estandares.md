@@ -51,7 +51,7 @@ compaz/
 ## Tests
 
 - Test runner nativo de Node (`node:test`), con `npm test`. Toda regla de tiempos o de estados en `core/` tiene test; lo de
-  `platform/` se prueba con un navegador simulado (`tests/blocking.test.ts`).
+  `platform/` y el coordinador (`background/`) se prueban con un navegador simulado (`tests/browser.ts`).
 - **GitHub revisa cada PR y cada cambio en `main`** (`.github/workflows/revision.yml`): tipos, tests y los dos paquetes. No se fusiona
   con la revisión en rojo.
 - El tiempo se inyecta (reloj falso), nunca se usa `Date.now()` directo en `core/`.
