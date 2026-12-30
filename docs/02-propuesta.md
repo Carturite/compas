@@ -29,7 +29,13 @@ las redes se les comen el día. No hace falta saber nada técnico.
 
 ## Idiomas
 
-Compaz habla el idioma del navegador: español o inglés. En cualquier otro idioma se ve en inglés. No hay nada que elegir.
+Compaz habla el idioma del navegador: español, inglés, portugués (de Brasil) o francés. En cualquier otro idioma se ve en inglés.
+No hay nada que elegir.
+
+El portugués y el francés se eligieron en diciembre de 2026 por las visitas a herramientas parecidas, según estimaciones de
+Similarweb y Semrush (noviembre de 2026): fuera de los países de habla inglesa o hispana, y de India, que se cubre con el inglés,
+Francia es el primero en BlockSite y Brasil en Pomofocus. Cuando haya datos propios, manda el panel de la tienda, que muestra las
+instalaciones por país e idioma.
 
 ## Tus dos colores
 

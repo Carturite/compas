@@ -27,6 +27,20 @@ const WORDS = {
     ['Every session brings a piece', 'A collection that only grows: no streaks, no comparisons.'],
     ['A screen you compose', 'Move, turn and take the figures apart as you like.'],
   ],
+  'pt-BR': [
+    ['Um tempo para se concentrar', 'A tela fica calma. A saída, sempre à vista.'],
+    ['Um clique e você começa', 'Sessões de 25, 50 ou 90 minutos, ou sob medida, sempre com sua pausa.'],
+    ['O que distrai pode esperar', 'Os sites que você escolhe voltam sozinhos ao terminar.'],
+    ['Cada sessão traz uma peça', 'Uma coleção que só cresce: sem sequências e sem comparações.'],
+    ['Uma tela que você compõe', 'Mova, gire e desmonte as figuras do seu jeito.'],
+  ],
+  fr: [
+    ['Un moment pour te concentrer', 'L’écran reste calme. La sortie, toujours visible.'],
+    ['Un clic et tu commences', 'Des séances de 25, 50 ou 90 minutes, ou sur mesure, toujours avec leur pause.'],
+    ['Les distractions peuvent attendre', 'Les sites que tu choisis reviennent tout seuls à la fin.'],
+    ['Chaque séance apporte une pièce', 'Une collection qui ne fait que grandir : ni séries, ni comparaisons.'],
+    ['Un écran que tu composes', 'Déplace, tourne et démonte les figures à ton goût.'],
+  ],
 };
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));

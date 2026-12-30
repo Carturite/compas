@@ -28,9 +28,9 @@ export function lettersOf(time: string, date: string): Letter[] {
   return out;
 }
 
-/** Paths that a stored part can have. */
+/** Paths that a stored part can have. The longest word of a date is "segunda-feira,", with 14 letters. */
 export const isPart = (id: unknown): id is string =>
-  typeof id === 'string' && /^hora\/(t(\/[0-4])?|f(\/[0-3](\/(\d|1[01]))?)?)$/.test(id);
+  typeof id === 'string' && /^hora\/(t(\/[0-4])?|f(\/[0-3](\/(\d|1[0-3]))?)?)$/.test(id);
 
 const parentOf = (path: string) => path.slice(0, path.lastIndexOf('/'));
 export const isWithin = (path: string, unit: string): boolean => path === unit || path.startsWith(`${unit}/`);

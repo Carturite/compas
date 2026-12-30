@@ -11,7 +11,7 @@ Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están 
 | Nombre | compaz |
 | Resumen (sale del manifiesto) | Concéntrate un rato y descansa sin culpa. Bloquea distracciones durante tus sesiones. |
 | Categoría | Productividad → Flujo de trabajo y planificación |
-| Idiomas | Español e inglés |
+| Idiomas | Español, inglés, portugués (Brasil) y francés |
 | Ícono | `public/icons/marca-128.png` |
 | Política de privacidad | URL pública con el texto de `docs/06-privacidad.md` |
 
@@ -77,6 +77,70 @@ Add English as another language of the listing, with these texts and the picture
 > • No accounts, no ads, no tracking. Your data lives in your browser.
 > • If you like, your collection travels between your devices with your browser's own sync.
 
+## Ficha em português (Brasil)
+
+Agregar "Portugués (Brasil)" como idioma de la ficha, con estos textos y las imágenes de `tienda/imagenes/pt-BR/`.
+
+> O compaz acompanha você a se concentrar um pouco e depois descansar sem culpa.
+>
+> Você escolhe quanto tempo quer dedicar hoje e começa com um clique. Enquanto a sessão dura, os sites que distraem ficam em pausa. Ao terminar, você tem sua pausa e uma peça nova para a sua coleção.
+>
+> COMO FUNCIONA
+> • Um clique para começar: sessões de 25, 50 ou 90 minutos, ou sob medida, sempre com sua pausa.
+> • Os sites que você escolher dão lugar a uma tela tranquila com o tempo que falta.
+> • Quando a sessão termina, eles voltam sozinhos e você continua para onde ia.
+>
+> UMA TELA DE FOCO QUE É SUA
+> • Uma tela cheia de duas cores, com a hora e figuras grandes que você move, gira e desmonta.
+> • Durante a sessão ela fica quieta e suave. A saída está sempre à vista.
+>
+> UMA COLEÇÃO SEM PRESSÃO
+> • Cada sessão completa traz uma peça: gatinhos em traje de gala, pássaros de circo, músicos de teatro.
+> • Você as arruma em suas cenas. Nada se perde, e não há sequências, pontos nem comparações.
+>
+> MÚSICA SUAVE, SE QUISER
+> • Faixas tranquilas em loop, feitas para o compaz. Vêm desligadas. Se você ligar, acompanham suas sessões e tocam enquanto o compaz estiver aberto.
+>
+> NUNCA SEM SAÍDA
+> • Você pode adiar ou encerrar quando precisar, sem castigos.
+> • Se quiser um empurrãozinho, o modo estrito acrescenta uma espera curta. Desliga com um botão.
+>
+> PRIVADO E GRÁTIS
+> • Sem contas, sem anúncios e sem rastreamento. Seus dados vivem no seu navegador.
+> • Se quiser, sua coleção viaja entre seus aparelhos com a sincronização do seu navegador.
+
+## Fiche en français
+
+Agregar "Francés" como idioma de la ficha, con estos textos y las imágenes de `tienda/imagenes/fr/`.
+
+> compaz t’accompagne pour te concentrer un moment, puis te reposer sans culpabiliser.
+>
+> Tu choisis combien de temps te réserver aujourd’hui et tu commences en un clic. Pendant la séance, les sites qui te distraient sont en pause. À la fin, tu as ta pause et une nouvelle pièce pour ta collection.
+>
+> COMMENT ÇA MARCHE
+> • Un clic pour commencer : des séances de 25, 50 ou 90 minutes, ou sur mesure, toujours avec leur pause.
+> • Les sites que tu choisis laissent place à un écran calme avec le temps qui reste.
+> • À la fin de la séance, ils reviennent tout seuls et tu reprends là où tu allais.
+>
+> UN ÉCRAN DE CONCENTRATION À TOI
+> • Un plein écran de deux couleurs, avec l’heure et de grandes figures à déplacer, tourner et démonter.
+> • Pendant la séance, il reste calme et doux. La sortie est toujours visible.
+>
+> UNE COLLECTION SANS PRESSION
+> • Chaque séance complète apporte une pièce : chatons en tenue de gala, oiseaux de cirque, musiciens de théâtre.
+> • Tu les arranges dans leurs scènes. Rien ne se perd, et il n’y a ni séries, ni points, ni comparaisons.
+>
+> MUSIQUE DOUCE, SI TU VEUX
+> • Des morceaux calmes en boucle, faits pour compaz. Au départ, la musique est coupée. Si tu la mets, elle t’accompagne pendant tes séances et tant que compaz est ouvert.
+>
+> TOUJOURS UNE SORTIE
+> • Tu peux reporter ou terminer quand tu en as besoin, sans punition.
+> • Pour un petit coup de pouce, le mode strict ajoute une courte attente. Il se désactive avec un interrupteur.
+>
+> PRIVÉ ET GRATUIT
+> • Sans compte, sans publicité et sans pistage. Tes données vivent dans ton navigateur.
+> • Si tu veux, ta collection te suit entre tes appareils avec la synchronisation de ton navigateur.
+
 ## Prácticas de privacidad
 
 **Propósito único**
@@ -108,6 +172,8 @@ Fuente: `https://developer.chrome.com/docs/webstore/program-policies/user-data-f
 |---|---|
 | `es/captura-1.png` a `es/captura-5.png` | Capturas en español, 1280 × 800, en ese orden |
 | `en/captura-1.png` a `en/captura-5.png` | Las mismas, en inglés |
+| `pt-BR/captura-1.png` a `pt-BR/captura-5.png` | Las mismas, en portugués |
+| `fr/captura-1.png` a `fr/captura-5.png` | Las mismas, en francés |
 | `promo-pequena.png` | Mosaico promocional pequeño, 440 × 280 |
 | `promo-grande.png` | Imagen de marquesina, 1400 × 560 (opcional) |
 | `en/promo-grande.png` | La misma, en inglés |
