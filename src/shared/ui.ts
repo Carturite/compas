@@ -9,8 +9,8 @@ import type { Snapshot } from './snapshot.js';
 import { S } from './strings.js';
 
 export const POSTPONE_MINUTES = 10;
-/** Leave empty until there is a real donation page; the link hides itself. */
-export const DONATE_URL = '';
+/** The page for donations, outside the extension. Empty, the link hides itself. */
+export const DONATE_URL = 'https://ko-fi.com/compaz';
 
 /** The name, small, with its compass: it takes the color of the text around it. */
 export const brand = () => `<span class="brand"><span class="logo" aria-hidden="true"></span>${S.appName}</span>`;
