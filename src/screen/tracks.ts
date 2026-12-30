@@ -9,8 +9,9 @@ import type { Snapshot } from '../shared/snapshot.js';
 import { S } from '../shared/strings.js';
 
 /**
- * The music in the panel of the collection: touching a track chooses it. With the music on, that is already hearing it;
- * with it off, each one can be heard first, only while the panel is open. The volume is right there, and is heard as it moves.
+ * The music in the panel of the collection: touching a track chooses it, and touching the chosen one turns the music on or
+ * off. With the music off, the others can be heard first, only while the panel is open. The volume is right there, and is
+ * heard as it moves.
  */
 
 const PLACE = 'coleccion:musica';
@@ -60,8 +61,10 @@ function draw(): void {
   const open = all.filter((t) => t.open);
   const items = open.map(({ id, since }) => {
     const { name, about } = S.music.tracks[id];
-    const listen = `${hearing === id ? S.music.stop : S.music.listen}: ${name}`;
-    return `<li><button type="button" class="track${since > seen && !touched.has(id) ? ' new' : ''}" data-use="${id}" aria-pressed="${id === chosen}" title="${id === chosen ? S.music.using : S.music.use}"><span class="dot face">${TRACK_ICONS[id]}</span><span><strong>${name}</strong><br><span class="small muted">${about}</span></span></button>${musicOn ? '' : `<button type="button" class="dot big" data-hear="${id}" aria-pressed="${hearing === id}" aria-label="${listen}" title="${listen}">${hearing === id ? PAUSE : PLAY}</button>`}</li>`;
+    const mine = id === chosen;
+    const sounds = hearing === id || (mine && musicOn);
+    const listen = `${sounds ? S.music.stop : S.music.listen}: ${name}`;
+    return `<li><button type="button" class="track${since > seen && !touched.has(id) ? ' new' : ''}" data-use="${id}" aria-pressed="${mine}" title="${mine ? (sounds ? S.music.stop : S.music.listen) : S.music.use}"><span class="dot face">${TRACK_ICONS[id]}</span><span><strong>${name}</strong><br><span class="small muted">${about}</span></span></button><button type="button" class="dot big" data-hear="${id}" aria-pressed="${sounds}" aria-label="${listen}" title="${listen}">${sounds ? PAUSE : PLAY}</button></li>`;
   });
   box.innerHTML = `<h3><span class="dot face" aria-hidden="true">${NOTE}</span>${S.music.title}<span class="small muted">${open.length}</span></h3>
     <p class="small muted">${S.music.story}</p><ul class="tracks">${items.join('')}</ul>`;
@@ -121,16 +124,19 @@ volume.addEventListener('input', () => {
 box.addEventListener('click', async (event) => {
   const el = (event.target as HTMLElement).closest<HTMLElement>('[data-hear], [data-use]');
   if (!el) return;
-  if (el.dataset.hear) {
-    const track = el.dataset.hear as TrackId;
-    touched.add(track);
-    hear(hearing === track ? null : track);
+  if (!snap) return;
+  const id = (el.dataset.hear ?? el.dataset.use) as TrackId;
+  const { musicOn } = snap.data.settings;
+  const mine = id === chosenTrack(snap.data, opensAll(snap.data));
+  touched.add(id);
+  // One being heard is paused; and one that is not chosen can be heard first, while the music is off.
+  if (hearing === id ? mine || el.dataset.hear : el.dataset.hear && !mine && !musicOn) {
+    hear(hearing === id ? null : id);
     return draw();
   }
-  const id = el.dataset.use as TrackId;
-  touched.add(id);
-  const next = await send({ type: 'saveSettings', settings: { music: id } });
+  const next = await send({ type: 'saveSettings', settings: mine ? { musicOn: !musicOn } : { music: id } });
   if (!next) return;
   on.snapshot(next);
+  if (mine && musicOn) return on.say(S.music.paused);
   on.say(next.data.settings.musicOn ? S.music.chosen(S.music.tracks[id].name) : S.music.chosenOff(S.music.tracks[id].name));
 });

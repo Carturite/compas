@@ -188,8 +188,8 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Guardado:** no hay que confirmar. Cada cambio manda la disposición de esa escena al background (`saveBoard`), que la valida
   entera con `core/` (o no aplica nada); su respuesta es la que queda. Lo que llega mientras se mueve una pieza espera a que se suelte.
 - **La colección** (`#drawer`, en `screen/pieces.ts`): lee `chapterOf` (cada pieza de un mundo y cuántas hay). Es la única, así
-  que + está también en los fondos de dos colores; ahí solo se mira. `screen/tracks.ts` dibuja la música: con la música apagada,
-  una pista se puede escuchar antes mientras el panel está abierto. Con `#coleccion` la pantalla abre el panel (ajustes) y con `#llegada` muestra a
+  que + está también en los fondos de dos colores; ahí solo se mira. `screen/tracks.ts` dibuja la música: tocar la pista elegida
+  la pone o la pausa, y es el mismo ajuste que la nota de abajo; con la música apagada, las otras se pueden escuchar antes mientras el panel está abierto. Con `#coleccion` la pantalla abre el panel (ajustes) y con `#llegada` muestra a
   quien acaba de llegar (la pieza del recreo).
 - **Aviso de lo nuevo** (`.new`): compara `earnedAt` con lo ya visto en cada mundo. Lo que la persona guarda o devuelve no es
   noticia. Si una pieza llegó de pie a la escena y nadie vio el recreo, la pantalla lo dice una vez al abrirse.
