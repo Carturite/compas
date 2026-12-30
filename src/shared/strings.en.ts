@@ -255,6 +255,10 @@ export const EN: Strings = {
     sync: 'Sync between your devices',
     syncHint:
       'Your characters, history and settings travel to your other devices with your browser account. Free, and never through compaz servers. It works if browser sync is turned on.',
+    contact: 'A question or an idea?',
+    contactHint: 'Tell us what happened or what you would like. It opens your email, and nothing leaves until you send it.',
+    contactOpen: 'Write to us',
+    contactOr: 'Or write to',
     save: 'Save',
     saved: 'Saved',
     permissionDenied: 'No permission for some sites; they will not be blocked.',

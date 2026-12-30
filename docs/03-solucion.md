@@ -19,7 +19,7 @@
 | `blocked/` | Pantalla que se ve al entrar a un sitio bloqueado. |
 | `screen/` | La pantalla: el fondo activo en grande, con la hora, la brújula y las figuras que se mueven, y la colección en su panel. |
 | `offscreen/` | Página oculta que hace sonar la música en Chrome. |
-| `options/` | Ajustes: fondos, tiempo diario, tipo de sesión, lista de sitios, modo estricto. |
+| `options/` | Ajustes: fondos, tiempo diario, tipo de sesión, lista de sitios, modo estricto y contacto por correo. |
 | `platform/` | Adaptadores a APIs del navegador (storage, alarms, reglas). Permite testear `core/` y reutilizarlo en la etapa 2. |
 
 `core/` no conoce el navegador. Eso permite testearlo sin navegador y llevarlo a la app de escritorio.

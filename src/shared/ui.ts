@@ -11,6 +11,8 @@ import { S } from './strings.js';
 export const POSTPONE_MINUTES = 10;
 /** The page for donations, outside the extension. Empty, the link hides itself. */
 export const DONATE_URL = 'https://ko-fi.com/compaz';
+/** Where people write to us, from their own mail. */
+export const CONTACT_MAIL = 'compaz.apps@gmail.com';
 
 /** The name, small, with its compass: it takes the color of the text around it. */
 export const brand = () => `<span class="brand"><span class="logo" aria-hidden="true"></span>${S.appName}</span>`;

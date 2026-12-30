@@ -130,6 +130,10 @@ export const ES = {
     sync: 'Sincronizar entre tus equipos',
     syncHint:
       'Tus personajes, tu historial y tus ajustes viajan con la cuenta de tu navegador a tus otros equipos. Gratis y sin pasar por servidores de compaz. Funciona si tienes activada la sincronización del navegador.',
+    contact: '¿Una duda o una idea?',
+    contactHint: 'Cuéntanos qué te pasó o qué te gustaría. Se abre tu correo y nada sale hasta que tú lo envíes.',
+    contactOpen: 'Escríbenos',
+    contactOr: 'O escribe a',
     save: 'Guardar',
     saved: 'Guardado',
     permissionDenied: 'Sin permiso para algunos sitios; no se bloquearán.',

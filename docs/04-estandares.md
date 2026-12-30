@@ -78,3 +78,4 @@ compaz/
 - Cero llamadas de red propias. La única salida de datos es `chrome.storage.sync`, que gestiona el navegador con la cuenta
   de la persona y se puede apagar. Cualquier otra excepción se discute en `docs/03-solucion.md` primero.
 - El enlace de donación abre una página externa; la extensión no procesa pagos.
+- El contacto es un enlace `mailto:`: la extensión no envía nada ni agrega más datos que su versión, visible en el asunto.

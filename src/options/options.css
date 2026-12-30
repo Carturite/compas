@@ -84,6 +84,8 @@ input[type='range'] { flex: 1; accent-color: var(--accent); }
 .actions { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 12px; margin: 0 -8px; padding: 12px 8px; background: var(--paper); }
 
 #status { flex: 1; text-align: right; }
+/* One touch takes the whole address, for who writes from another place. */
+#contact-mail { color: var(--text); user-select: all; -webkit-user-select: all; }
 #trial[hidden] { display: none; }
 
 #pieces-card { margin-bottom: 12px; }

@@ -16,9 +16,10 @@ import { newBackgrounds, onFresh, touchedBackground } from '../shared/fresh.js';
 import { showProgress } from '../shared/gift.js';
 import '../shared/palette.js';
 import { nextPalette } from '../core/palette.js';
-import { CLOCK, HALVES, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
+import { CLOCK, HALVES, LOCK, MAIL, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { namePage, S, sceneTitle } from '../shared/strings.js';
+import { CONTACT_MAIL } from '../shared/ui.js';
 import { wheelOf } from '../shared/wheel.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -265,6 +266,14 @@ function setText(): void {
   $('wait-label').textContent = o.wait;
   head('sync-label', SYNC, o.sync);
   $('sync-hint').textContent = o.syncHint;
+  head('contact-label', MAIL, o.contact);
+  $('contact-hint').textContent = o.contactHint;
+  $('contact').textContent = o.contactOpen;
+  // The version goes in the subject, in sight: the person can delete it.
+  const subject = encodeURIComponent(`${S.appName} ${String(chrome.runtime.getManifest().version)}`);
+  $<HTMLAnchorElement>('contact').href = `mailto:${CONTACT_MAIL}?subject=${subject}`;
+  $('contact-or').textContent = o.contactOr;
+  $('contact-mail').textContent = CONTACT_MAIL;
   head('music-label', NOTE, S.music.switch);
   $('music-hint').textContent = hasHiddenPage() ? S.music.hint : S.music.hintOpen;
   $('tracks').setAttribute('aria-label', S.music.pick);

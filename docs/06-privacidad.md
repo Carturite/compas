@@ -44,6 +44,11 @@ El uso de la información cumple la Política de datos de usuario de Chrome Web 
 Al desinstalar compaz, el navegador borra lo que guardó en ese equipo. Las copias sincronizadas se administran desde la
 sincronización de tu navegador.
 
+## Si nos escribes
+
+En Ajustes hay un enlace que abre tu correo. Si decides enviarnos un mensaje, recibimos tu dirección y lo que escribas, y lo
+usamos solo para responderte y mejorar compaz. Puedes pedirnos que lo borremos.
+
 ## Cambios y contacto
 
 Si esta política cambia, se actualizará esta página y su fecha. Para preguntas, usa el correo de contacto de la ficha de
@@ -92,6 +97,11 @@ The use of information complies with the Chrome Web Store User Data Policy, incl
 ## How to delete everything
 
 When you uninstall compaz, the browser deletes what it kept on that device. Synced copies are managed from your browser's sync.
+
+## If you write to us
+
+Settings has a link that opens your email. If you choose to send us a message, we receive your address and what you write, and we
+use it only to reply to you and to improve compaz. You can ask us to delete it.
 
 ## Changes and contact
 
