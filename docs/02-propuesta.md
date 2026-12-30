@@ -44,7 +44,8 @@ Cada sesión completa regala una pieza al azar: un objeto, un personaje o un per
 de época, pájaros de circo, músicos del teatro y su utilería). Desde el primer día puede salir cualquiera, de cualquier
 escena. A veces se repite, pero nunca dos veces seguidas mientras falte alguna: la colección siempre se puede completar. Se acomoda sola, en perspectiva: los de adelante se ven más grandes y tapan a los
 de atrás; los personajes también pueden subirse a bancos, tarimas o trapecios, y a una mesa, un tambor o una caja (un objeto nunca va sobre otro). Cada pieza se puede poner una vez en cada escena.
-Los fondos cerrados llegan en regalos.
+Las escenas llegan en regalos: al empezar no hay ninguna, y el primer regalo abre el Jardín. Hasta entonces, las piezas esperan en
+la colección.
 Se acomodan en la misma pantalla, sin otro editor: los arrastras de cuadro en cuadro. El elegido lleva un punto blanco: lo
 agranda y lo achica un poco, y llevado al otro lado lo gira para que mire hacia allá. Ocupa los cuadros que corresponden a su
 tamaño, y siempre puede volver al suyo. "Guardar" lo deja abajo, a mano, en una rueda si son muchos; su × lo devuelve a la
@@ -79,7 +80,7 @@ Y una por cada pista que llega en un regalo. Están al final de la colección, d
 
 **Tu colección** es el panel que abre + en la pantalla, con cualquier fondo. Tiene tres mundos (Jardín, Circo y Teatro) y la
 música, con un ícono arriba para saltar a cada uno. Solo se ve lo que ya llegó: un mundo, o las
-medallas, aparece con su ícono cuando llega lo primero, y lo que falta no se nombra ni se cuenta. Si llegó algo que no has visto, + lleva un puntito quieto; al abrir, el panel empieza por
+medallas, aparece con su ícono cuando llega lo primero, y lo que falta no se nombra. Junto a cada título va cuánto tienes del total ("3 de 14"), pequeño y sin pedir nada. Si llegó algo que no has visto, + lleva un puntito quieto; al abrir, el panel empieza por
 ahí, lo nuevo cae en su lugar una vez y el aviso se va. También se abre desde ajustes. Tocar la pieza que llega en el recreo lleva a la pantalla, a
 conocerla: elegida, si ya está en la escena; si no, en el panel.
 
@@ -112,8 +113,8 @@ hora aparece un punto con una "A" que las recorre y dice su nombre.
 - **Puntos blancos:** uno pegado a la figura para girar y agrandar, y a su lado volver a su lugar y guardar. Abajo se apilan
   hacia el lado los diseños y lo guardado.
 - **Lo guardado viaja:** una franja, un círculo, un arco o un rayo guardados esperan abajo en todos los fondos, también en las
-  escenas, y se pueden sacar una vez en cada uno. La hora, sus letras y la brújula ya están en todos: ahí manda la que está. Las
-  figuritas siguen solo en las escenas.
+  escenas, y se pueden sacar una vez en cada uno. La hora, sus letras y la brújula ya están en todos: ahí manda la que está. Volver a
+  su lugar, o todo a su lugar, la quita de ese fondo y la deja de nuevo en el suyo. Las figuritas siguen solo en las escenas.
 - **Nada se pierde:** lo que queda fuera de la vista deja una flecha en el borde que lo trae al centro.
 - **En una sesión no se toca:** queda quieta y más suave. La fecha sigue, y debajo van los minutos que faltan.
 

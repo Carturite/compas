@@ -1,5 +1,5 @@
 import { isFace } from './face.js';
-import { awardPiece } from './board.js';
+import { awardPiece, backgroundScene } from './board.js';
 import { isBackground } from './backgrounds.js';
 import { composed, rested } from './medals.js';
 import { isTrack } from './music.js';
@@ -148,7 +148,7 @@ function step(data: AppData, now: number): AppData {
         history,
         pending: undefined,
         medals: state.own ? composed(data.medals, state.endsAt) : data.medals,
-        pieces: awardPiece(data.pieces, state.endsAt, sceneIndex(data.settings.scene)),
+        pieces: awardPiece(data.pieces, state.endsAt, backgroundScene(data)),
         state: {
           kind: 'break',
           startedAt: state.endsAt,

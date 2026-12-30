@@ -27,7 +27,7 @@ export interface FloorData {
 export interface SceneData {
   id: string;
   name: string;
-  /** Characters that opened it before gifts did (0 = open from the start): who had that many keeps it open. */
+  /** Characters that opened it before gifts did (0 = from the first one): who had that many keeps it open. */
   unlock: number;
   width: number;
   height: number;

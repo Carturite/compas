@@ -94,7 +94,7 @@ body { --side: 0px; }
 
 #drawer.receives, #drawer.receives header { box-shadow: inset 6px 0 0 var(--ink); }
 body.collection { --side: 300px; }
-body > :is(#session, #say) { left: calc((100vw - var(--side)) / 2); }
+#session { left: calc((100vw - var(--side)) / 2); }
 
 /* The white points of the chosen piece, and the cells while one is in hand. */
 #piece-points { position: fixed; left: 0; top: 0; z-index: 2; }
@@ -105,12 +105,11 @@ body > :is(#session, #say) { left: calc((100vw - var(--side)) / 2); }
 .carrying .board .cell { fill: rgb(255 255 255 / 0.08); stroke: rgb(255 255 255 / 0.5); stroke-width: 2; }
 .carrying, .carrying * { cursor: grabbing !important; }
 
+/* Between the card and the button, so neither covers it. */
 #say {
-  position: fixed;
-  left: 50%;
-  bottom: 72px;
-  z-index: 1;
-  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc((100vw - var(--side)) * 0.9);
+  margin: 0;
   padding: 6px 14px;
   border-radius: 999px;
   background: var(--dot);
@@ -119,7 +118,7 @@ body > :is(#session, #say) { left: calc((100vw - var(--side)) / 2); }
   text-align: center;
   pointer-events: none;
 }
-#say:empty { visibility: hidden; }
+#say:empty { position: absolute; visibility: hidden; }
 
 
 /* The session: one button, full screen beside it, and above them a card only when there is something to say. */
@@ -180,5 +179,4 @@ body > :is(#session, #say) { left: calc((100vw - var(--side)) / 2); }
   .side { max-width: 45vw; }
   body.collection { --side: 0px; }
   #session { bottom: 112px; }
-  #say { bottom: 168px; width: max-content; max-width: 90vw; }
 }

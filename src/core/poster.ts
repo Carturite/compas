@@ -198,6 +198,10 @@ export function brought(others: readonly (readonly Item[])[], here: readonly Ite
   return others.flat().filter((i) => i.kept && TRAVELLERS.has(i.id) && !taken.has(i.id) && taken.add(i.id));
 }
 
+/** The design a figure belongs to; none for the clock and the compass, that are in every background. */
+export const designOf = (id: string): string | null =>
+  TRAVELLERS.has(id) ? (DESIGNS.find((d) => homeOf(d).some((i) => i.id === id)) ?? null) : null;
+
 // ---- What moves together ----
 
 /** The piece and whatever is still attached to it. */

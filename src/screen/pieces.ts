@@ -78,6 +78,9 @@ let right = true;
 /** The panel of the collection is open. */
 let open = false;
 let locked = false;
+/** Whether some scene is already open to put them in. */
+let anyScene = true;
+export const scenesOpen = (yes: boolean): void => void (anyScene = yes);
 let timer = 0;
 let saving = 0;
 /** Something changed elsewhere while a piece was in hand. */
@@ -258,7 +261,8 @@ const reached = (): number[] => SCENES.map((_, world) => world).filter((world) =
 /** One world of the collection: who is here. */
 function worldView(world: number, rest: readonly Placed[], fresh: readonly Placed[], opens: boolean): string {
   const { id, name } = sceneData(world);
-  const have = chapterOf(everything, world).filter((s) => s.count).length;
+  const cast = chapterOf(everything, world);
+  const have = S.collection.count(cast.filter((s) => s.count).length, cast.length);
   const own = rest.filter((p) => homeOf(p.kind) === world);
   // New ones fall into place once, when the panel opens.
   const cls = (p: Placed) => (fresh.includes(p) ? ` new${opens ? ' falls' : ''}` : '');
@@ -604,7 +608,7 @@ function source(box: HTMLElement, from: 'wheel' | 'collection'): void {
     if (dragged) return;
     const el = (event.target as HTMLElement).closest<HTMLElement>('[data-held], [data-shut]');
     if (!el) return;
-    if (scene < 0) return on.say(S.pieces.needsScene);
+    if (scene < 0) return on.say(anyScene ? S.pieces.needsScene : S.pieces.noScene);
     const { held: id, shut } = el.dataset;
     if (shut) giveBack(shut);
     const piece = pieces.find((p) => p.id === id);

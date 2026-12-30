@@ -16,10 +16,10 @@ export function openBackgrounds(data: Pick<AppData, 'pieces' | 'progress'>, all 
 
 export type Background = { kind: 'design'; id: DesignId } | { kind: 'scene'; id: string; scene: number };
 
-/** The background in use. A scene still closed here (chosen on another device) shows the first one meanwhile. */
+/** The background in use. A scene still closed here (chosen on another device) shows another open one, or the first design, meanwhile. */
 export function activeBackground(data: Pick<AppData, 'pieces' | 'progress' | 'settings'>, all = false): Background {
   const { background } = data.settings;
   if (isDesign(background)) return { kind: 'design', id: background };
   const scene = backgroundScene(data, all);
-  return { kind: 'scene', id: sceneData(scene).id, scene };
+  return scene < 0 ? { kind: 'design', id: DESIGNS[0]! } : { kind: 'scene', id: sceneData(scene).id, scene };
 }

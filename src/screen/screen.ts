@@ -2,7 +2,7 @@ import { CLOCK as WHOLE, DATE, holderOf, isWithin, lettersOf, pieceAt, TIME, typ
 import { newBackgrounds, onFresh, touchedBackground } from '../shared/fresh.js';
 import { FACE_FONTS, nextFace, type FaceId } from '../core/face.js';
 import {
-  brought, carrierOf, clusterOf, contains, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
+  brought, carrierOf, clusterOf, contains, designOf, detach, goHome, gripAt, holdAt, homeOf, isHome, isSeen, keep, lean, loopsOf, move, isDesign, pivotOf,
   refit, reshape, takeOff, toCentre, toFront, type Item, type Point, type Shape, type View,
 } from '../core/poster.js';
 import { nextColour, nextPalette } from '../core/palette.js';
@@ -12,7 +12,7 @@ import { sceneData, sceneIndex } from '../core/scenes.js';
 import { opensAll } from '../platform/env.js';
 import { canFill, enterFull, isFull, leaveFull } from '../platform/fullscreen.js';
 import { send } from '../platform/messaging.js';
-import { loadItems, loadOthers, loadView, savePoster } from '../platform/poster.js';
+import { loadItems, loadOthers, loadView, savePoster, sendHome } from '../platform/poster.js';
 import { keepCompany } from '../platform/presence.js';
 import { markSeen } from '../platform/seen.js';
 import { shelfOfTrial } from '../platform/shelf.js';
@@ -347,8 +347,14 @@ function points(): void {
     const away = x < toPixels(pivotOf(cluster))[0] ? -1 : 1;
     const fits = cluster[0]!.shape === 'letra' && x + away * 120 > 0 && x + away * 120 < innerWidth;
     const side = fits ? away : x > innerWidth / 2 ? -1 : 1;
-    // One brought from another design has no place of its own here.
-    const back = hasPlace(selected!) && !isHome(items, selected!, home);
+    // One brought from another design has its place there: going back takes it away from here.
+    const from = hasPlace(selected!) ? null : designOf(selected!);
+    const back = from !== null || !isHome(items, selected!, home);
+    const title = from ? S.screen.homeIn(groundName(from)) : S.screen.home;
+    if (homeDot.title !== title) {
+      homeDot.title = title;
+      homeDot.setAttribute('aria-label', title);
+    }
     homeDot.hidden = !back || turning !== null;
     keepDot.hidden = turning !== null;
     place(homeDot, x + side * 32, y);
@@ -416,6 +422,7 @@ function freshDots(): void {
 onFresh(freshDots);
 function piles(): void {
   const open = snap ? openBackgrounds(snap.data, opensAll(snap.data)) : [];
+  stage.scenesOpen(open.some((id) => !isDesign(id)));
   const dot = (attr: string, text: string, art: string) =>
     `<button type="button" class="dot" ${attr} aria-label="${text}" title="${text}">${art}</button>`;
   // Drawn only when they change, so the wheel stays where it was turned to.
@@ -659,8 +666,23 @@ const letGo = (event: PointerEvent) => {
 grip.addEventListener('pointerup', letGo);
 grip.addEventListener('pointercancel', letGo);
 
+/** Takes away from here what was visiting from other designs, and leaves it there again. */
+function giveBack(guests: readonly Item[]): void {
+  const ids = new Set(guests.map((i) => i.id));
+  sendHome([...ids]);
+  others = loadOthers(ground);
+  items = items.filter((i) => !ids.has(i.id));
+}
+
 homeDot.addEventListener('click', () => {
   if (!selected) return;
+  const from = hasPlace(selected) ? null : designOf(selected);
+  if (from) {
+    giveBack(clusterOf(items, selected));
+    selected = null;
+    say(S.screen.wentHome(groundName(from)));
+    return settle();
+  }
   items = goHome(items, selected, home);
   // A piece of the clock is again part of what holds it.
   selected = carrierOf(items, selected);
@@ -693,6 +715,7 @@ $('designs').addEventListener('click', (event) => {
   if (dot?.dataset.ground) void choose(dot.dataset.ground);
 });
 allHome.addEventListener('click', () => {
+  giveBack(items.filter((i) => !i.kept && !hasPlace(i.id)));
   items = home.map((i) => ({ ...i }));
   selected = null;
   settle();
