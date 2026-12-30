@@ -113,8 +113,8 @@ hora aparece un punto con una "A" que las recorre y dice su nombre.
 - **Puntos blancos:** uno pegado a la figura para girar y agrandar, y a su lado volver a su lugar y guardar. Abajo se apilan
   hacia el lado los diseños y lo guardado.
 - **Lo guardado viaja:** una franja, un círculo, un arco o un rayo guardados esperan abajo en todos los fondos, también en las
-  escenas, y se pueden sacar una vez en cada uno. La hora, sus letras y la brújula ya están en todos: ahí manda la que está. Las
-  figuritas siguen solo en las escenas.
+  escenas, y se pueden sacar una vez en cada uno. La hora, sus letras y la brújula ya están en todos: ahí manda la que está. Volver a
+  su lugar, o todo a su lugar, la quita de ese fondo y la deja de nuevo en el suyo. Las figuritas siguen solo en las escenas.
 - **Nada se pierde:** lo que queda fuera de la vista deja una flecha en el borde que lo trae al centro.
 - **En una sesión no se toca:** queda quieta y más suave. La fecha sigue, y debajo van los minutos que faltan.
 

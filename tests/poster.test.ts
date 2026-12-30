@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  brought, carrierOf, clusterOf, contains, detach, DESIGNS, fromSaved, goHome, gripAt, holdAt, homeOf, isHome, isOwn, isSeen, keep, loopsOf, move,
+  brought, carrierOf, clusterOf, contains, designOf, detach, DESIGNS, fromSaved, goHome, gripAt, holdAt, homeOf, isHome, isOwn, isSeen, keep, loopsOf, move,
   pivotOf, refit, reshape, takeOff, toCentre, toFront, toSaved, type Item, type Point,
 } from '../src/core/poster.js';
 import { holderOf, lettersOf, pieceAt } from '../src/core/clock.js';
@@ -250,6 +250,7 @@ test('figures put away in one design can be taken out in any other background, n
     assert.equal(isOwn(back, home), true);
     assert.deepEqual(fromSaved([{ id: 'franja1', x: 'no' }], home), home);
   }
+  assert.deepEqual(['franja1', 'arco1-ring50', 'aro', 'hora'].map(designOf), ['franjas', 'arcos', null, null], 'where each one goes back');
   assert.deepEqual(brought([franjas], homeOf('franjas')), []);
   assert.deepEqual(brought([homeOf('franjas')], homeOf('rayos')), [], 'what is in use stays there');
 });

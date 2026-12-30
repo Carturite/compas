@@ -265,6 +265,8 @@ export const S = {
     apart: 'Pieza suelta. Las demás siguen juntas.',
     grip: 'Girar y cambiar el tamaño',
     home: 'Volver a su lugar',
+    homeIn: (design: string) => `Volver a ${design}`,
+    wentHome: (design: string) => `Volvió a ${design}.`,
     allHome: 'Todo a su lugar',
     keep: 'Guardar',
     kept: 'Guardada. Te espera abajo, a la derecha.',
