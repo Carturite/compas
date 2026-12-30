@@ -40,7 +40,10 @@ compaz/
 ## Código
 
 - Funciones pequeñas y puras en `core/`. Efectos solo en `platform/` y `background/`.
-- Nombres en inglés en el código; textos de interfaz en español, centralizados en `shared/strings`.
+- Nombres en inglés en el código; textos de interfaz solo en `shared/strings`.
+- **Idiomas:** español e inglés, según el idioma del navegador; quien usa otro ve inglés. Cada idioma es un
+  `shared/strings.<id>.ts` (el español marca la forma y `tsc` avisa si falta un texto) y su `public/_locales/<id>/`. Todo texto
+  nuevo se escribe en los dos en el mismo cambio, con el mismo tono.
 - Sin `any`. Tipos para estados y mensajes como uniones discriminadas.
 - **ESLint** + **Prettier** con configuración por defecto; el formato no se discute.
 - Sin dependencias en tiempo de ejecución salvo justificación escrita.

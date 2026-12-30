@@ -1,6 +1,6 @@
 // Builds the packages for the stores in paquetes/: one zip for Chrome (and Edge, Brave, Opera) and one for Firefox.
 // Same code as dist/, without development tools nor the development key.
-import { cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 
@@ -26,7 +26,10 @@ for (const [store, from] of [
   const manifest = JSON.parse(readFileSync(path, 'utf8'));
   delete manifest.key; // The store gives the ID.
   if (manifest.version !== version) fail(`manifest.json dice ${manifest.version} y package.json ${version}`);
-  if (manifest.description.length > 132) fail('La descripción del manifiesto pasa de 132 caracteres');
+  for (const lang of readdirSync(join(dir, '_locales'))) {
+    const { description } = JSON.parse(readFileSync(join(dir, '_locales', lang, 'messages.json'), 'utf8'));
+    if (description.message.length > 132) fail(`La descripción en ${lang} pasa de 132 caracteres`);
+  }
   writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
 
   const flag = join(dir, 'platform', 'build.js');

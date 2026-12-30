@@ -1,7 +1,7 @@
 import { GOALS } from '../core/config.js';
 import { send } from '../platform/messaging.js';
 import type { Snapshot } from '../shared/snapshot.js';
-import { S } from '../shared/strings.js';
+import { namePage, S } from '../shared/strings.js';
 import { companionOf } from '../core/board.js';
 import { parseSiteList } from '../core/sites.js';
 import { dayKey } from '../core/time.js';
@@ -207,5 +207,6 @@ bindActions(app, {
   },
 });
 
+namePage();
 startLoop(() => render(), () => void refresh(), () => snap);
 void refresh();

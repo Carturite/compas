@@ -1,5 +1,7 @@
 # Política de privacidad de compaz
 
+[English below](#compaz-privacy-policy)
+
 Vigente desde el 29 de diciembre de 2026.
 
 **En corto: compaz no recopila tus datos. Lo que guarda, lo guarda en tu navegador.**
@@ -46,3 +48,51 @@ sincronización de tu navegador.
 
 Si esta política cambia, se actualizará esta página y su fecha. Para preguntas, usa el correo de contacto de la ficha de
 compaz en la tienda.
+
+---
+
+# compaz privacy policy
+
+In effect since December 29, 2026.
+
+**In short: compaz does not collect your data. What it keeps, it keeps in your browser.**
+
+## What it keeps and where
+
+To work, compaz keeps in your browser's storage:
+
+- your settings: daily time, type of session, blocked sites, strict mode, background and music;
+- the current session, what was left of an unfinished one (only for that day) and a short history (date, minutes and whether the session was completed, cancelled or postponed);
+- the pieces in your collection and where you put them;
+- what fills the gift bar: which options you already tried and a short mark for each site you added, without its name;
+- the medals you earned and when;
+- how you arranged the two-color screen.
+
+We have no servers and no accounts. Nobody at compaz can see this information.
+
+## Sync
+
+If it is on (it comes turned on, and you can turn it off in Settings), your settings, history, pieces, gift bar and medals travel between your devices with
+your own browser's sync. It is run by your browser's provider (for example, Google or Mozilla) under its own privacy policy. Compaz does not receive a copy.
+
+## The sites you visit
+
+compaz asks for access to the sites on your list only to show its calm screen instead of them during a session. It does not read
+the content of pages or keep your browsing history. When you try to open a blocked site, the address stays only in that tab, to
+take you back at the end. If you add another site, your browser asks you for permission for that site.
+
+## What it does not do
+
+- It does not sell or share data.
+- It does not use advertising, analytics or trackers.
+- It does not load code or content from the internet. The music is generated on your device.
+
+The use of information complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.
+
+## How to delete everything
+
+When you uninstall compaz, the browser deletes what it kept on that device. Synced copies are managed from your browser's sync.
+
+## Changes and contact
+
+If this policy changes, this page and its date will be updated. For questions, use the contact email on the compaz store page.

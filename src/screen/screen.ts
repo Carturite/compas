@@ -8,7 +8,7 @@ import {
 import { nextColour, nextPalette } from '../core/palette.js';
 import { minutesLeft } from '../core/time.js';
 import { openBackgrounds } from '../core/backgrounds.js';
-import { sceneData, sceneIndex } from '../core/scenes.js';
+import { sceneIndex } from '../core/scenes.js';
 import { opensAll } from '../platform/env.js';
 import { canFill, enterFull, isFull, leaveFull } from '../platform/fullscreen.js';
 import { send } from '../platform/messaging.js';
@@ -23,7 +23,7 @@ import { BACK, BACKGROUND_ICONS, BOOK, HALVES, icon, NOTE, ONE } from '../shared
 import { onCollection, showProgress } from '../shared/gift.js';
 import { colour, onPalette } from '../shared/palette.js';
 import type { Snapshot } from '../shared/snapshot.js';
-import { S } from '../shared/strings.js';
+import { namePage, S, sceneTitle } from '../shared/strings.js';
 import { bindActions, goText, isTimed, leavingPanel, leftLine, remaining, tickTimers } from '../shared/ui.js';
 import { medalNote, medalsTold, medalWords } from '../shared/medal.js';
 import * as medals from './medals.js';
@@ -317,9 +317,9 @@ function ease(): void {
 /** The time, the date and, during a session or a break, the minutes left, which go below. */
 function clockTexts(): [string, string, string | null] {
   const now = new Date();
-  const time = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const time = now.toLocaleTimeString(S.lang, { hour: '2-digit', minute: '2-digit', hour12: false });
   const state = snap?.data.state;
-  const date = now.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+  const date = now.toLocaleDateString(S.lang, { weekday: 'long', day: 'numeric', month: 'long' });
   return [time, date, state && isTimed(state) ? S.screen.left(S.state[state.kind], minutesLeft(remaining(state))) : null];
 }
 
@@ -392,7 +392,7 @@ function drawLost(): void {
   }
 }
 
-const groundName = (id: string): string => (isDesign(id) ? S.screen.designs[id] : sceneData(sceneIndex(id)).name);
+const groundName = (id: string): string => (isDesign(id) ? S.screen.designs[id] : sceneTitle(id));
 
 const turnDesigns = wheelOf($('designs'));
 const turnShelf = wheelOf($('shelf'));
@@ -1019,6 +1019,7 @@ async function refresh(): Promise<void> {
 }
 
 grip.setAttribute('aria-label', S.screen.grip);
+namePage(S.screen.open);
 grip.title = S.screen.grip;
 homeDot.innerHTML = BACK;
 homeDot.setAttribute('aria-label', S.screen.home);

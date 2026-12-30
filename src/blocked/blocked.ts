@@ -2,7 +2,7 @@ import { send } from '../platform/messaging.js';
 import { SCREEN } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import '../shared/palette.js';
-import { S } from '../shared/strings.js';
+import { namePage, S } from '../shared/strings.js';
 import { bindActions, brand, compass, leavingPanel, leftLine, startLoop, tickTimers } from '../shared/ui.js';
 
 const app = document.getElementById('app')!;
@@ -79,5 +79,6 @@ bindActions(app, {
   },
 });
 
+namePage(S.blocked.title);
 startLoop(render, () => void refresh(), () => snap);
 void refresh();
