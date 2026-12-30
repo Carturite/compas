@@ -1,6 +1,6 @@
 # Ficha para las tiendas
 
-Versión para publicar: **1.1.0**.
+Versión para publicar: **1.2.0**.
 
 Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están en `tienda/imagenes/`.
 
@@ -185,7 +185,7 @@ Las capturas salen de la extensión real: `npm run package` y `node scripts/capt
 1. Crear la cuenta de desarrollador (tiene un pago único) y verificar el correo de contacto.
 2. Comprobar que la política abre sin iniciar sesión:
    `https://github.com/Carturite/compas/blob/main/docs/06-privacidad.md`.
-3. `npm run package` y subir `paquetes/compaz-1.1.0-chrome.zip`.
+3. `npm run package` y subir `paquetes/compaz-1.2.0-chrome.zip`.
 4. Copiar los textos de esta ficha y subir las imágenes.
 5. Al aprobarse, instalar desde la tienda y hacer una sesión corta de prueba. El ID cambia: la colección de la versión
    de desarrollo no pasa a la de la tienda.
