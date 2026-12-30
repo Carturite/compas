@@ -22,3 +22,13 @@ export function parseSiteList(text: string): string[] {
   }
   return out;
 }
+
+/**
+ * The list being written in one page, together with what another page changed meanwhile: what was added there stays, and
+ * what was removed there goes. `base` is the list both began from.
+ */
+export function mergeSites(base: readonly string[], written: readonly string[], stored: readonly string[]): string[] {
+  const kept = written.filter((site) => stored.includes(site) || !base.includes(site));
+  const added = stored.filter((site) => !base.includes(site) && !kept.includes(site));
+  return [...kept, ...added];
+}

@@ -357,4 +357,6 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 - **Sitios sin permiso** (`closedSites`, en `Snapshot.closed`): si se negó, se quitó en el navegador o el sitio llegó desde otro equipo
   (la lista viaja, el permiso no), ese sitio no se bloquea y compaz lo dice antes de empezar: en el popup, en Bloqueo y en Ajustes, con
   "Dar permiso". Durante una sesión el popup no lo menciona. Al darlo o quitarlo, `onAccess` rehace las reglas al momento.
+- **Ajustes abierto mientras otra ventana cambia algo:** lo muestra al momento, salvo sobre lo que la persona está escribiendo. Al guardar,
+  `mergeSites` junta las dos listas, así un sitio agregado o quitado en el popup no se deshace.
 - `nativeMessaging` se agrega recién en la etapa 2.

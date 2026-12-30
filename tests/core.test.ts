@@ -15,7 +15,7 @@ import {
   suggestProfile,
 } from '../src/core/machine.js';
 import { adviceForLeaving } from '../src/core/advice.js';
-import { normalizeSite, parseSiteList } from '../src/core/sites.js';
+import { mergeSites, normalizeSite, parseSiteList } from '../src/core/sites.js';
 import { dayKey, MINUTE, needleAngle } from '../src/core/time.js';
 import type { AppData, SessionRecord } from '../src/core/types.js';
 
@@ -1174,4 +1174,16 @@ test('every typeface has its file, its licence and its place in the styles', () 
     assert.equal(readFileSync(`public/fuentes/${rule[1]}.woff2`).subarray(0, 4).toString(), 'wOF2');
     assert.match(readFileSync(`public/fuentes/${rule[1]}-OFL.txt`, 'utf8'), /SIL Open Font License/i);
   }
+});
+
+test('two pages changing the list of sites never undo each other', () => {
+  const base = ['youtube.com', 'tiktok.com'];
+  // Added in the popup, nothing written here.
+  assert.deepEqual(mergeSites(base, base, [...base, 'x.com']), [...base, 'x.com']);
+  // Removed in the popup.
+  assert.deepEqual(mergeSites(base, base, ['youtube.com']), ['youtube.com']);
+  // Both at once: here reddit in and tiktok out, there x in.
+  assert.deepEqual(mergeSites(base, ['youtube.com', 'reddit.com'], [...base, 'x.com']), ['youtube.com', 'reddit.com', 'x.com']);
+  // The same one in both places is there once.
+  assert.deepEqual(mergeSites(base, [...base, 'x.com'], [...base, 'x.com']), [...base, 'x.com']);
 });

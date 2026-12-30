@@ -4,7 +4,7 @@ import { openBackgrounds } from '../core/backgrounds.js';
 import { DESIGNS } from '../core/poster.js';
 import { SCENES } from '../core/scenes.js';
 import { isDevBuild, opensAll } from '../platform/env.js';
-import { parseSiteList } from '../core/sites.js';
+import { mergeSites, parseSiteList } from '../core/sites.js';
 import type { Command, ProfileId, Settings } from '../core/types.js';
 import { chosenTrack, trackSlots } from '../core/music.js';
 import { hasHiddenPage } from '../platform/music.js';
@@ -310,10 +310,46 @@ function setText(): void {
 
 /** What is stored now. */
 let current: Settings | null = null;
+/** The list of sites as it was last shown here. */
+let shownSites: readonly string[] = [];
+/** Something else of the form was changed here and not saved yet. */
+let edited = false;
+/** These are saved at once, or have their own way: they leave nothing waiting for the button. */
+const AT_ONCE = ['sites', 'music', 'volume', 'strict', 'sync'];
+form.addEventListener('input', (event) => {
+  const { id, name } = event.target as HTMLInputElement;
+  if (!AT_ONCE.includes(id) && name !== 'track' && name !== 'scene') edited = true;
+});
+
+function fillSites(list: readonly string[]): void {
+  shownSites = list;
+  sites.value = list.join('\n');
+}
+
+/** Another page changed something: it shows here too, except over what the person is writing. */
+function follow(snap: Snapshot): void {
+  current = snap.data.settings;
+  const written = sites.value !== shownSites.join('\n');
+  if (!written && current.blockedSites.join() !== shownSites.join()) fillSites(current.blockedSites);
+  fillSwitches(current);
+  if (!edited) fillChoices(current);
+}
 
 function fill(snap: Snapshot): void {
-  const s = snap.data.settings;
-  current = s;
+  current = snap.data.settings;
+  edited = false;
+  fillSites(current.blockedSites);
+  fillSwitches(current);
+  fillChoices(current);
+}
+
+function fillSwitches(s: Settings): void {
+  strict.checked = s.strictMode;
+  waitRow.hidden = !s.strictMode;
+  sync.checked = s.syncEnabled;
+}
+
+function fillChoices(s: Settings): void {
   const goal = GOALS.includes(s.dailyMinutes) ? String(s.dailyMinutes) : 'other';
   // Nothing chosen yet: nothing is marked.
   if (s.dailyMinutes) form.querySelector<HTMLInputElement>(`input[name="goal"][value="${goal}"]`)!.checked = true;
@@ -321,11 +357,7 @@ function fill(snap: Snapshot): void {
   ownFocus.value = String(s.ownFocus);
   ownBreak.value = String(s.ownBreak);
   restChosen = s.ownBreak !== breakFor(s.ownFocus);
-  sites.value = s.blockedSites.join('\n');
-  strict.checked = s.strictMode;
   wait.value = String(s.strictWaitMinutes);
-  waitRow.hidden = !s.strictMode;
-  sync.checked = s.syncEnabled;
   form.querySelector<HTMLInputElement>(`input[name="profile"][value="${s.profile}"]`)!.checked = true;
   showOwn();
 }
@@ -380,7 +412,7 @@ volume.addEventListener('input', () => {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const list = parseSiteList(sites.value);
+  const list = mergeSites(shownSites, parseSiteList(sites.value), current?.blockedSites ?? shownSites);
   // Must be requested inside the click, before any other await.
   const granted = await askAccess(list);
   const profile = (checked('profile') ?? 'gentle') as ProfileId;
@@ -434,6 +466,7 @@ onAccess(async () => showPieces(await send({ type: 'getSnapshot' })));
 // Another page (popup, background) changed something: keep the card in sync.
 chrome.storage.onChanged.addListener(async () => {
   const snap = await send({ type: 'getSnapshot' });
+  follow(snap);
   showPieces(snap);
   showMusic(snap);
 });
