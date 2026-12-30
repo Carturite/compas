@@ -44,6 +44,7 @@ Textos listos para copiar en el panel de Chrome Web Store. Las imágenes están 
 > PRIVADO Y GRATIS
 > • Sin cuentas, sin anuncios y sin rastreo. Tus datos viven en tu navegador.
 > • Si quieres, tu colección viaja entre tus equipos con la sincronización de tu navegador.
+> • Código libre, con licencia GPL-3.0: https://github.com/Carturite/compas/blob/main/LICENSE
 
 ## English listing
 
@@ -76,6 +77,7 @@ Add English as another language of the listing, with these texts and the picture
 > PRIVATE AND FREE
 > • No accounts, no ads, no tracking. Your data lives in your browser.
 > • If you like, your collection travels between your devices with your browser's own sync.
+> • Open source code, under the GPL-3.0 license: https://github.com/Carturite/compas/blob/main/LICENSE
 
 ## Ficha em português (Brasil)
 
@@ -108,6 +110,7 @@ Agregar "Portugués (Brasil)" como idioma de la ficha, con estos textos y las im
 > PRIVADO E GRÁTIS
 > • Sem contas, sem anúncios e sem rastreamento. Seus dados vivem no seu navegador.
 > • Se quiser, sua coleção viaja entre seus aparelhos com a sincronização do seu navegador.
+> • Código aberto, com licença GPL-3.0: https://github.com/Carturite/compas/blob/main/LICENSE
 
 ## Fiche en français
 
@@ -140,6 +143,7 @@ Agregar "Francés" como idioma de la ficha, con estos textos y las imágenes de 
 > PRIVÉ ET GRATUIT
 > • Sans compte, sans publicité et sans pistage. Tes données vivent dans ton navigateur.
 > • Si tu veux, ta collection te suit entre tes appareils avec la synchronisation de ton navigateur.
+> • Code libre, sous licence GPL-3.0 : https://github.com/Carturite/compas/blob/main/LICENSE
 
 ## Prácticas de privacidad
 
