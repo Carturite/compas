@@ -140,9 +140,21 @@ una sola vez aunque haya muchas pestañas. Al cerrar la última, se van de a poc
   música apagada, se pueden escuchar antes.
 - La pista elegida viaja entre equipos; que suene y su volumen no, para que otro equipo nunca suene solo.
 
+## Escríbenos
+
+En Ajustes, una tarjeta invita a contar una duda o una idea. Abre el correo de la persona, con la versión en el asunto, a la
+vista; la dirección también está escrita, para quien usa el correo en otra parte. Nada sale hasta que la persona lo envía. No
+se pide en otro lugar ni con avisos.
+
+## Apoyar
+
+Un enlace a la página de donaciones, en el popup y al final de Ajustes. No aparece durante una sesión, no da nada a cambio y nunca
+se pide con avisos.
+
 ## Bloqueo inicial
 
 TikTok, Instagram, YouTube y Twitch. La lista se puede editar en el mismo popup (Bloqueo, con un candado) o en ajustes.
+Si a un sitio le falta el permiso del navegador, compaz lo dice antes de empezar, con un botón para darlo.
 
 ## Modo estricto (opcional)
 

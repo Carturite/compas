@@ -19,7 +19,7 @@
 | `blocked/` | Pantalla que se ve al entrar a un sitio bloqueado. |
 | `screen/` | La pantalla: el fondo activo en grande, con la hora, la brújula y las figuras que se mueven, y la colección en su panel. |
 | `offscreen/` | Página oculta que hace sonar la música en Chrome. |
-| `options/` | Ajustes: fondos, tiempo diario, tipo de sesión, lista de sitios, modo estricto. |
+| `options/` | Ajustes: fondos, tiempo diario, tipo de sesión, lista de sitios, modo estricto y contacto por correo. |
 | `platform/` | Adaptadores a APIs del navegador (storage, alarms, reglas). Permite testear `core/` y reutilizarlo en la etapa 2. |
 
 `core/` no conoce el navegador. Eso permite testearlo sin navegador y llevarlo a la app de escritorio.
@@ -354,4 +354,9 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   (`optional_host_permissions`) al guardar en ajustes; si la persona lo niega, ese sitio no se bloquea.
 - También se pide al agregar un sitio en el popup (Bloqueo). La lista se guarda sin esperar la respuesta, porque el aviso del navegador
   puede cerrar el popup.
+- **Sitios sin permiso** (`closedSites`, en `Snapshot.closed`): si se negó, se quitó en el navegador o el sitio llegó desde otro equipo
+  (la lista viaja, el permiso no), ese sitio no se bloquea y compaz lo dice antes de empezar: en el popup, en Bloqueo y en Ajustes, con
+  "Dar permiso". Durante una sesión el popup no lo menciona. Al darlo o quitarlo, `onAccess` rehace las reglas al momento.
+- **Ajustes abierto mientras otra ventana cambia algo:** lo muestra al momento, salvo sobre lo que la persona está escribiendo. Al guardar,
+  `mergeSites` junta las dos listas, así un sitio agregado o quitado en el popup no se deshace.
 - `nativeMessaging` se agrega recién en la etapa 2.

@@ -5,7 +5,7 @@ import { namePage, S } from '../shared/strings.js';
 import { companionOf } from '../core/board.js';
 import { parseSiteList } from '../core/sites.js';
 import { dayKey } from '../core/time.js';
-import { originsFor } from '../platform/blocking.js';
+import { askAccess, onAccess } from '../platform/blocking.js';
 import { artUrl, mountActive } from '../shared/board.js';
 import { arrivalPiece, arrivalText, BREAK_PLACE } from '../shared/arrival.js';
 import { CLOSE, HEART, LOCK, SCREEN, TUNE } from '../shared/icons.js';
@@ -41,10 +41,10 @@ let viewKey = '';
 const isTwoTone = (s: Snapshot) => s.data.state.kind === 'focus' || s.data.state.kind === 'waiting';
 
 /** The sites that rest during a session: each change is saved at once. */
-function sitesView(sites: readonly string[]): string {
+function sitesView(sites: readonly string[], closed: readonly string[]): string {
   const o = S.options;
   const list = sites
-    .map((site) => `<li>${site}<button type="button" class="dot" data-action="remove-site" data-value="${site}" aria-label="${o.siteRemove(site)}" title="${o.siteRemove(site)}">${CLOSE}</button></li>`)
+    .map((site) => `<li><span class="site">${site}${closed.includes(site) ? `<span class="small muted">${o.closedMark}</span>` : ''}</span>${closed.includes(site) ? `<button type="button" class="chip small" data-action="allow" data-value="${site}" aria-label="${o.allow}: ${site}">${o.allow}</button>` : ''}<button type="button" class="dot" data-action="remove-site" data-value="${site}" aria-label="${o.siteRemove(site)}" title="${o.siteRemove(site)}">${CLOSE}</button></li>`)
     .join('');
   return `<div><h1 class="title">${o.sites}</h1><p class="small muted">${o.sitesIntro}</p></div>
     ${list ? `<ul class="sites">${list}</ul>` : `<p class="small muted">${o.sitesEmpty}</p>`}
@@ -53,9 +53,16 @@ function sitesView(sites: readonly string[]): string {
     <button type="button" class="chip" data-action="sites">${o.back}</button>`;
 }
 
+/** Said before starting: a site that will not rest must not come as a surprise. */
+function closedNote([first, ...others]: readonly string[]): string {
+  if (!first) return '';
+  return `<div class="card stack small"><p>${S.options.closed(first, others.length)}</p>
+    <button class="chip" data-action="allow">${S.options.allow}</button></div>`;
+}
+
 function viewFor(s: Snapshot): string {
   const { state, settings } = s.data;
-  if (sitesOpen) return sitesView(settings.blockedSites);
+  if (sitesOpen) return sitesView(settings.blockedSites, s.closed);
 
   if (settings.dailyMinutes === 0 && state.kind === 'idle') {
     return `<h1 class="title">${S.setup.question}</h1>
@@ -79,6 +86,7 @@ function viewFor(s: Snapshot): string {
           <p class="small muted">${reached ? S.idle.goalReached(s.todayMinutes) : S.idle.progress(s.todayMinutes, settings.dailyMinutes)}</p>
         </div>
         ${medalNote(s.data)}
+        ${closedNote(s.closed)}
         ${suggestion}
         <button class="primary start" data-action="start"><span class="logo" aria-hidden="true"></span>${goText(s)}</button>
         ${s.resume ? `<button class="chip" data-action="fresh">${startText(s)}</button>` : ''}`;
@@ -130,7 +138,7 @@ function keyFor(s: Snapshot): string {
   const { state, settings } = s.data;
   // Stored objects come back with their keys in another order: sort them, or the same view would be drawn twice.
   const flat = (o: object) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
-  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.resume, s.suggestion, leaving, sitesOpen, siteNote, s.data.pieces.length, Object.keys(s.data.medals).length, s.data.trial]);
+  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.resume, s.suggestion, leaving, sitesOpen, siteNote, s.closed, s.data.pieces.length, Object.keys(s.data.medals).length, s.data.trial]);
 }
 
 function render(force = false): void {
@@ -180,7 +188,7 @@ app.addEventListener('submit', async (event) => {
     return;
   }
   // The permission has to be asked within the click, and its dialog may close this popup: the list is saved meanwhile.
-  const asked = chrome.permissions.request({ origins: added.flatMap(originsFor) }).catch(() => false);
+  const asked = askAccess(added);
   siteNote = S.options.saved;
   await saveSites([...blockedSites, ...added]);
   if (!(await asked)) {
@@ -188,6 +196,13 @@ app.addEventListener('submit', async (event) => {
     render();
   }
 });
+
+/** One site, or every one that is missing. The dialog of the browser may close this popup: the background goes on alone. */
+async function allow(sites: readonly string[]): Promise<void> {
+  siteNote = (await askAccess(sites)) ? '' : S.options.permissionDenied;
+  await refresh();
+}
+onAccess(() => void refresh());
 
 bindActions(app, {
   onSnapshot: accept,
@@ -199,6 +214,10 @@ bindActions(app, {
     if (action === 'remove-site' && snap) {
       siteNote = '';
       void saveSites(snap.data.settings.blockedSites.filter((site) => site !== el.dataset.value));
+      return;
+    }
+    if (action === 'allow' && snap) {
+      void allow(el.dataset.value ? [el.dataset.value] : snap.closed);
       return;
     }
     if (action === 'leave') leaving = true;

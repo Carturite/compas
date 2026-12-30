@@ -45,6 +45,10 @@
           <label for="sites" id="sites-label"></label>
           <textarea id="sites" rows="6" spellcheck="false"></textarea>
           <p id="sites-hint" class="small muted"></p>
+          <div class="inline wrap" id="closed" role="status" hidden>
+            <span id="closed-text" class="small"></span>
+            <button type="button" class="chip" id="allow"></button>
+          </div>
         </section>
 
         <section class="card stack">
@@ -81,6 +85,21 @@
             <span class="track" aria-hidden="true"></span>
           </label>
           <p id="sync-hint" class="small muted"></p>
+        </section>
+
+        <section class="card stack">
+          <span id="contact-label" class="label"></span>
+          <p id="contact-hint" class="small muted"></p>
+          <div class="inline wrap">
+            <a class="chip" id="contact" target="_blank" rel="noopener"></a>
+            <span class="small muted"><span id="contact-or"></span> <span id="contact-mail"></span></span>
+          </div>
+        </section>
+
+        <section class="card stack" id="support-card" hidden>
+          <span id="support-label" class="label"></span>
+          <p id="support-hint" class="small muted"></p>
+          <div class="inline"><a class="chip" id="support" target="_blank" rel="noopener"></a></div>
         </section>
 
         <section class="card stack" id="trial" hidden>

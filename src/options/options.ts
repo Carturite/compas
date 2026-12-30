@@ -4,21 +4,22 @@ import { openBackgrounds } from '../core/backgrounds.js';
 import { DESIGNS } from '../core/poster.js';
 import { SCENES } from '../core/scenes.js';
 import { isDevBuild, opensAll } from '../platform/env.js';
-import { parseSiteList } from '../core/sites.js';
+import { mergeSites, parseSiteList } from '../core/sites.js';
 import type { Command, ProfileId, Settings } from '../core/types.js';
 import { chosenTrack, trackSlots } from '../core/music.js';
 import { hasHiddenPage } from '../platform/music.js';
 import { keepCompany } from '../platform/presence.js';
-import { originsFor } from '../platform/blocking.js';
+import { askAccess, onAccess } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
 import { backgroundToShow, designSvg } from '../shared/board.js';
 import { newBackgrounds, onFresh, touchedBackground } from '../shared/fresh.js';
 import { showProgress } from '../shared/gift.js';
 import '../shared/palette.js';
 import { nextPalette } from '../core/palette.js';
-import { CLOCK, HALVES, LOCK, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
+import { CLOCK, HALVES, HEART, LOCK, MAIL, NOTE, PAUSE, RING, SCREEN, SYNC, TRACK_ICONS } from '../shared/icons.js';
 import type { Snapshot } from '../shared/snapshot.js';
 import { namePage, S, sceneTitle } from '../shared/strings.js';
+import { CONTACT_MAIL, DONATE_URL } from '../shared/ui.js';
 import { wheelOf } from '../shared/wheel.js';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -214,6 +215,11 @@ function showPieces(snap: Snapshot): void {
   freshDots();
   showPalette(snap);
   showProgress(snap, $('bar'));
+  const [first, ...others] = snap.closed;
+  $('closed').hidden = !first;
+  if (first) $('closed-text').textContent = S.options.closed(first, others.length);
+  // As in the popup: never asked for during a session.
+  $('support-card').hidden = !DONATE_URL || snap.data.state.kind === 'focus' || snap.data.state.kind === 'waiting';
   showTrial(snap);
 }
 
@@ -259,12 +265,25 @@ function setText(): void {
   head('profile-label', RING, o.profile);
   head('sites-label', LOCK, o.sites);
   $('sites-hint').textContent = o.sitesHint;
+  $('allow').textContent = o.allow;
   head('trial-label', RING, S.trial.title);
   head('strict-label', PAUSE, o.strict);
   $('strict-hint').textContent = o.strictHint;
   $('wait-label').textContent = o.wait;
   head('sync-label', SYNC, o.sync);
   $('sync-hint').textContent = o.syncHint;
+  head('contact-label', MAIL, o.contact);
+  $('contact-hint').textContent = o.contactHint;
+  $('contact').textContent = o.contactOpen;
+  // The version goes in the subject, in sight: the person can delete it.
+  const subject = encodeURIComponent(`${S.appName} ${String(chrome.runtime.getManifest().version)}`);
+  $<HTMLAnchorElement>('contact').href = `mailto:${CONTACT_MAIL}?subject=${subject}`;
+  $('contact-or').textContent = o.contactOr;
+  $('contact-mail').textContent = CONTACT_MAIL;
+  head('support-label', HEART, o.support);
+  $('support-hint').textContent = o.supportHint;
+  $('support').textContent = S.donate;
+  $<HTMLAnchorElement>('support').href = DONATE_URL;
   head('music-label', NOTE, S.music.switch);
   $('music-hint').textContent = hasHiddenPage() ? S.music.hint : S.music.hintOpen;
   $('tracks').setAttribute('aria-label', S.music.pick);
@@ -291,10 +310,46 @@ function setText(): void {
 
 /** What is stored now. */
 let current: Settings | null = null;
+/** The list of sites as it was last shown here. */
+let shownSites: readonly string[] = [];
+/** Something else of the form was changed here and not saved yet. */
+let edited = false;
+/** These are saved at once, or have their own way: they leave nothing waiting for the button. */
+const AT_ONCE = ['sites', 'music', 'volume', 'strict', 'sync'];
+form.addEventListener('input', (event) => {
+  const { id, name } = event.target as HTMLInputElement;
+  if (!AT_ONCE.includes(id) && name !== 'track' && name !== 'scene') edited = true;
+});
+
+function fillSites(list: readonly string[]): void {
+  shownSites = list;
+  sites.value = list.join('\n');
+}
+
+/** Another page changed something: it shows here too, except over what the person is writing. */
+function follow(snap: Snapshot): void {
+  current = snap.data.settings;
+  const written = sites.value !== shownSites.join('\n');
+  if (!written && current.blockedSites.join() !== shownSites.join()) fillSites(current.blockedSites);
+  fillSwitches(current);
+  if (!edited) fillChoices(current);
+}
 
 function fill(snap: Snapshot): void {
-  const s = snap.data.settings;
-  current = s;
+  current = snap.data.settings;
+  edited = false;
+  fillSites(current.blockedSites);
+  fillSwitches(current);
+  fillChoices(current);
+}
+
+function fillSwitches(s: Settings): void {
+  strict.checked = s.strictMode;
+  waitRow.hidden = !s.strictMode;
+  sync.checked = s.syncEnabled;
+}
+
+function fillChoices(s: Settings): void {
   const goal = GOALS.includes(s.dailyMinutes) ? String(s.dailyMinutes) : 'other';
   // Nothing chosen yet: nothing is marked.
   if (s.dailyMinutes) form.querySelector<HTMLInputElement>(`input[name="goal"][value="${goal}"]`)!.checked = true;
@@ -302,11 +357,7 @@ function fill(snap: Snapshot): void {
   ownFocus.value = String(s.ownFocus);
   ownBreak.value = String(s.ownBreak);
   restChosen = s.ownBreak !== breakFor(s.ownFocus);
-  sites.value = s.blockedSites.join('\n');
-  strict.checked = s.strictMode;
   wait.value = String(s.strictWaitMinutes);
-  waitRow.hidden = !s.strictMode;
-  sync.checked = s.syncEnabled;
   form.querySelector<HTMLInputElement>(`input[name="profile"][value="${s.profile}"]`)!.checked = true;
   showOwn();
 }
@@ -361,14 +412,9 @@ volume.addEventListener('input', () => {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const list = parseSiteList(sites.value);
+  const list = mergeSites(shownSites, parseSiteList(sites.value), current?.blockedSites ?? shownSites);
   // Must be requested inside the click, before any other await.
-  let granted = true;
-  try {
-    granted = await chrome.permissions.request({ origins: list.flatMap(originsFor) });
-  } catch {
-    granted = false;
-  }
+  const granted = await askAccess(list);
   const profile = (checked('profile') ?? 'gentle') as ProfileId;
   const snap = await send({
     type: 'saveSettings',
@@ -409,9 +455,18 @@ $('edit-board').addEventListener('click', () => {
   if (picked) void send({ type: 'saveSettings', settings: { background: picked } });
 });
 
+// The sites already saved that still need access.
+$('allow').addEventListener('click', async () => {
+  if (!latest) return;
+  await askAccess(latest.closed);
+  showPieces(await send({ type: 'getSnapshot' }));
+});
+onAccess(async () => showPieces(await send({ type: 'getSnapshot' })));
+
 // Another page (popup, background) changed something: keep the card in sync.
 chrome.storage.onChanged.addListener(async () => {
   const snap = await send({ type: 'getSnapshot' });
+  follow(snap);
   showPieces(snap);
   showMusic(snap);
 });

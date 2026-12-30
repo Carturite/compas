@@ -16,7 +16,7 @@ import { allMedals, giveMedals } from '../core/medals.js';
 import { musicFor } from '../core/music.js';
 import { badgeText } from '../core/time.js';
 import type { AppData, Command, StateKind } from '../core/types.js';
-import { applyBlocking, clearBlocking } from '../platform/blocking.js';
+import { applyBlocking, clearBlocking, closedSites, onAccess } from '../platform/blocking.js';
 import { isDevBuild, opensAll } from '../platform/env.js';
 import { isMessage } from '../platform/messaging.js';
 import { orderMusic } from '../platform/music.js';
@@ -103,7 +103,7 @@ async function process(cmd?: Command, forceBlockingSync = false): Promise<Snapsh
   await syncBrowser(after, now, kindChanged || sitesChanged || swaps || forceBlockingSync);
   orderMusic(musicFor(after, opensAll(after), await isPageOpen()));
   await notifyTransitions(before, advanced, now);
-  return buildSnapshot(after, now);
+  return buildSnapshot(after, now, await closedSites(after.settings.blockedSites));
 }
 
 /**
@@ -227,6 +227,11 @@ chrome.notifications.onClicked.addListener((id) => {
 // Another device shared something: bring it in. Our own writes land here too and change nothing.
 chrome.storage.onChanged.addListener((_changes, area) => {
   if (area === 'sync') void serialized(() => process());
+});
+
+// A site can be blocked from now on, or no longer: also in the middle of a session.
+onAccess(() => {
+  void serialized(() => process(undefined, true));
 });
 
 chrome.alarms.onAlarm.addListener(() => {

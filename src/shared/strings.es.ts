@@ -130,8 +130,18 @@ export const ES = {
     sync: 'Sincronizar entre tus equipos',
     syncHint:
       'Tus personajes, tu historial y tus ajustes viajan con la cuenta de tu navegador a tus otros equipos. Gratis y sin pasar por servidores de compaz. Funciona si tienes activada la sincronización del navegador.',
+    contact: '¿Una duda o una idea?',
+    contactHint: 'Cuéntanos qué te pasó o qué te gustaría. Se abre tu correo y nada sale hasta que tú lo envíes.',
+    contactOpen: 'Escríbenos',
+    contactOr: 'O escribe a',
+    support: 'Apoyar compaz',
+    supportHint: 'compaz es gratis para siempre. Si te hace bien, puedes dejar un aporte. Si no, todo sigue igual.',
     save: 'Guardar',
     saved: 'Guardado',
+    closed: (site: string, others: number) =>
+      `Falta tu permiso para bloquear ${site}${others ? ` y ${others} más` : ''}.`,
+    closedMark: 'Sin permiso',
+    allow: 'Dar permiso',
     permissionDenied: 'Sin permiso para algunos sitios; no se bloquearán.',
   },
 

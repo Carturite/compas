@@ -12,9 +12,11 @@ export interface Snapshot {
   resume: number;
   suggestion: Suggestion;
   leavingAdvice: AdviceKey;
+  /** Sites of the list that cannot be blocked here until the person gives access. */
+  closed: string[];
 }
 
-export function buildSnapshot(data: AppData, now: number): Snapshot {
+export function buildSnapshot(data: AppData, now: number, closed: string[]): Snapshot {
   const { state } = data;
   let ratio = 0;
   if (state.kind === 'focus') {
@@ -28,5 +30,6 @@ export function buildSnapshot(data: AppData, now: number): Snapshot {
     resume: left ? left.focus - left.done : 0,
     suggestion: suggestProfile(data.history, data.settings.profile),
     leavingAdvice: adviceForLeaving(ratio, data.history, now),
+    closed,
   };
 }

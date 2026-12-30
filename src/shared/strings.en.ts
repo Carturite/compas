@@ -255,8 +255,17 @@ export const EN: Strings = {
     sync: 'Sync between your devices',
     syncHint:
       'Your characters, history and settings travel to your other devices with your browser account. Free, and never through compaz servers. It works if browser sync is turned on.',
+    contact: 'A question or an idea?',
+    contactHint: 'Tell us what happened or what you would like. It opens your email, and nothing leaves until you send it.',
+    contactOpen: 'Write to us',
+    contactOr: 'Or write to',
+    support: 'Support compaz',
+    supportHint: 'compaz is free forever. If it does you good, you can chip in. If not, everything stays the same.',
     save: 'Save',
     saved: 'Saved',
+    closed: (site, others) => `Blocking ${site}${others ? ` and ${others} more` : ''} needs your permission.`,
+    closedMark: 'No permission',
+    allow: 'Allow',
     permissionDenied: 'No permission for some sites; they will not be blocked.',
   },
 

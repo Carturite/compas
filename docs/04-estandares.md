@@ -24,7 +24,6 @@ compaz/
     background/
     popup/
     blocked/
-    collection/
     screen/
     offscreen/
     options/
@@ -33,7 +32,7 @@ compaz/
   public/
     manifest.json
     icons/       # el logo, y los íconos generados con scripts/icons.mjs
-  scripts/       # build e íconos
+  scripts/       # build, paquetes, íconos, escenas y capturas
   tests/
 ```
 
@@ -45,12 +44,16 @@ compaz/
   `shared/strings.<id>.ts` (el español marca la forma y `tsc` avisa si falta un texto) y su `public/_locales/<id>/`. Todo texto
   nuevo se escribe en los dos en el mismo cambio, con el mismo tono.
 - Sin `any`. Tipos para estados y mensajes como uniones discriminadas.
-- **ESLint** + **Prettier** con configuración por defecto; el formato no se discute.
+- El formato sigue el del archivo que se toca: dos espacios, comillas simples y punto y coma. Sin ESLint ni Prettier: `tsc` en modo
+  `strict` revisa los errores, y TypeScript sigue siendo la única herramienta.
 - Sin dependencias en tiempo de ejecución salvo justificación escrita.
 
 ## Tests
 
-- Test runner nativo de Node (`node:test`) para `core/`. Toda regla de tiempos o de estados tiene test (`npm test`).
+- Test runner nativo de Node (`node:test`), con `npm test`. Toda regla de tiempos o de estados en `core/` tiene test; lo de
+  `platform/` y el coordinador (`background/`) se prueban con un navegador simulado (`tests/browser.ts`).
+- **GitHub revisa cada PR y cada cambio en `main`** (`.github/workflows/revision.yml`): tipos, tests y los dos paquetes. No se fusiona
+  con la revisión en rojo.
 - El tiempo se inyecta (reloj falso), nunca se usa `Date.now()` directo en `core/`.
 
 ## Git
@@ -78,3 +81,4 @@ compaz/
 - Cero llamadas de red propias. La única salida de datos es `chrome.storage.sync`, que gestiona el navegador con la cuenta
   de la persona y se puede apagar. Cualquier otra excepción se discute en `docs/03-solucion.md` primero.
 - El enlace de donación abre una página externa; la extensión no procesa pagos.
+- El contacto es un enlace `mailto:`: la extensión no envía nada ni agrega más datos que su versión, visible en el asunto.
