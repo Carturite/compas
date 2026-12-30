@@ -21,7 +21,7 @@ function draw(): void {
   if (!showing) return;
   const mine = MEDALS.filter((id) => id in medals);
   box.hidden = !mine.length;
-  const html = `<h3><span class="dot face" aria-hidden="true">${MEDAL}</span>${S.medals.title}<span class="small muted">${mine.length}</span></h3>
+  const html = `<h3><span class="dot face" aria-hidden="true">${MEDAL}</span>${S.medals.title}<span class="small muted">${S.collection.count(mine.length, MEDALS.length)}</span></h3>
     <p class="small muted">${S.medals.story}</p>
     <ul class="medals">${mine.map((id) => {
       const { name, how } = S.medals.each[id];

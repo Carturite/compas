@@ -80,7 +80,7 @@ Y una por cada pista que llega en un regalo. Están al final de la colección, d
 
 **Tu colección** es el panel que abre + en la pantalla, con cualquier fondo. Tiene tres mundos (Jardín, Circo y Teatro) y la
 música, con un ícono arriba para saltar a cada uno. Solo se ve lo que ya llegó: un mundo, o las
-medallas, aparece con su ícono cuando llega lo primero, y lo que falta no se nombra ni se cuenta. Si llegó algo que no has visto, + lleva un puntito quieto; al abrir, el panel empieza por
+medallas, aparece con su ícono cuando llega lo primero, y lo que falta no se nombra. Junto a cada título va cuánto tienes del total ("3 de 14"), pequeño y sin pedir nada. Si llegó algo que no has visto, + lleva un puntito quieto; al abrir, el panel empieza por
 ahí, lo nuevo cae en su lugar una vez y el aviso se va. También se abre desde ajustes. Tocar la pieza que llega en el recreo lleva a la pantalla, a
 conocerla: elegida, si ya está en la escena; si no, en el panel.
 

@@ -261,7 +261,8 @@ const reached = (): number[] => SCENES.map((_, world) => world).filter((world) =
 /** One world of the collection: who is here. */
 function worldView(world: number, rest: readonly Placed[], fresh: readonly Placed[], opens: boolean): string {
   const { id, name } = sceneData(world);
-  const have = chapterOf(everything, world).filter((s) => s.count).length;
+  const cast = chapterOf(everything, world);
+  const have = S.collection.count(cast.filter((s) => s.count).length, cast.length);
   const own = rest.filter((p) => homeOf(p.kind) === world);
   // New ones fall into place once, when the panel opens.
   const cls = (p: Placed) => (fresh.includes(p) ? ` new${opens ? ' falls' : ''}` : '');

@@ -131,6 +131,7 @@ export const S = {
 
   collection: {
     title: 'Tu colección',
+    count: (have: number, total: number) => `${have} de ${total}`,
     open: 'Colección',
     news: 'Tu colección: llegó algo nuevo',
     empty: 'Aquí todavía no llega nadie. Cada sesión completa trae una pieza.',

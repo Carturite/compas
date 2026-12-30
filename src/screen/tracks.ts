@@ -66,7 +66,7 @@ function draw(): void {
     const listen = `${sounds ? S.music.stop : S.music.listen}: ${name}`;
     return `<li><button type="button" class="track${since > seen && !touched.has(id) ? ' new' : ''}" data-use="${id}" aria-pressed="${mine}" title="${mine ? (sounds ? S.music.stop : S.music.listen) : S.music.use}"><span class="dot face">${TRACK_ICONS[id]}</span><span><strong>${name}</strong><br><span class="small muted">${about}</span></span></button><button type="button" class="dot big" data-hear="${id}" aria-pressed="${sounds}" aria-label="${listen}" title="${listen}">${sounds ? PAUSE : PLAY}</button></li>`;
   });
-  box.innerHTML = `<h3><span class="dot face" aria-hidden="true">${NOTE}</span>${S.music.title}<span class="small muted">${open.length}</span></h3>
+  box.innerHTML = `<h3><span class="dot face" aria-hidden="true">${NOTE}</span>${S.music.title}<span class="small muted">${S.collection.count(open.length, all.length)}</span></h3>
     <p class="small muted">${S.music.story}</p><ul class="tracks">${items.join('')}</ul>`;
   box.querySelector('h3 > .muted')!.before(loud);
   const again = heard ? `[data-hear="${heard}"]` : use ? `[data-use="${use}"]` : '';
