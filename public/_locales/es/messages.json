@@ -1,5 +1,8 @@
 {
-  "description": {
+  "extensionName": {
+    "message": "compaz"
+  },
+  "extensionDescription": {
     "message": "Concéntrate un rato y descansa sin culpa. Bloquea distracciones durante tus sesiones."
   }
 }

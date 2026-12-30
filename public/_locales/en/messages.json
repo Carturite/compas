@@ -1,5 +1,8 @@
 {
-  "description": {
+  "extensionName": {
+    "message": "compaz"
+  },
+  "extensionDescription": {
     "message": "Focus for a while and rest without guilt. Blocks distractions during your sessions."
   }
 }

@@ -27,8 +27,10 @@ for (const [store, from] of [
   delete manifest.key; // The store gives the ID.
   if (manifest.version !== version) fail(`manifest.json dice ${manifest.version} y package.json ${version}`);
   for (const lang of readdirSync(join(dir, '_locales'))) {
-    const { description } = JSON.parse(readFileSync(join(dir, '_locales', lang, 'messages.json'), 'utf8'));
-    if (description.message.length > 132) fail(`La descripción en ${lang} pasa de 132 caracteres`);
+    const { extensionName, extensionDescription } = JSON.parse(readFileSync(join(dir, '_locales', lang, 'messages.json'), 'utf8'));
+    // The store of Edge finds the languages by these two keys, and skips the ones without them.
+    if (!extensionName?.message || !extensionDescription?.message) fail(`Falta el nombre o la descripción en ${lang}`);
+    if (extensionDescription.message.length > 132) fail(`La descripción en ${lang} pasa de 132 caracteres`);
   }
   writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`);
 

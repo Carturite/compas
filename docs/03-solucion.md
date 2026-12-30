@@ -300,7 +300,9 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 
 - `npm run package` crea en `paquetes/` un zip para Chrome (y Chromium) y otro para Firefox: el mismo código, sin herramientas
   de desarrollo y sin `key` (el ID lo da la tienda). Falla si la versión de `manifest.json` y `package.json` no coincide.
-- Los textos y las imágenes de la tienda viven en `tienda/`, y la política de privacidad en `docs/06-privacidad.md`.
+- El zip de Chrome también es el de Microsoft Edge. Su tienda reconoce los idiomas por las claves `extensionName` y
+  `extensionDescription` de cada `_locales/<id>/messages.json`; el empaquetado falla si falta alguna.
+- Los textos y las imágenes de las tiendas viven en `tienda/` (`ficha.md`, y `edge.md` con lo propio de Edge), y la política de privacidad en `docs/06-privacidad.md`.
 
 ## Datos
 

@@ -1,5 +1,8 @@
 {
-  "description": {
+  "extensionName": {
+    "message": "compaz"
+  },
+  "extensionDescription": {
     "message": "Concentre-toi un moment et repose-toi sans culpabiliser. Bloque les distractions pendant tes séances."
   }
 }
