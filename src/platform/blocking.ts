@@ -61,11 +61,12 @@ export async function clearBlocking(): Promise<void> {
   await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existing.map((r) => r.id) });
 }
 
+/** A tab can close, or refuse to move, right then: it is left alone, and the session goes on. */
 async function sendOpenTabsToBlockedPage(sites: string[]): Promise<void> {
   if (sites.length === 0) return;
   const tabs = await chrome.tabs.query({ url: sites.flatMap(originsFor) });
   const target = chrome.runtime.getURL(BLOCKED_PAGE);
-  await Promise.all(
+  await Promise.allSettled(
     tabs
       .filter((t) => t.id !== undefined)
       .map((t) => chrome.tabs.update(t.id!, { url: `${target}#${t.url ?? ''}` })),

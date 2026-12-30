@@ -169,20 +169,14 @@ for (const what of ['sync', 'notifications', 'toolbar', 'music'] as const) {
   });
 }
 
-// Known, still to be fixed: moving that tab fails, and the alarm for the end is never set (platform/blocking.ts).
-test('a tab that closes just when the session starts does not break it', { todo: true }, async () => {
+test('a tab that closes just when the session starts does not break it', async () => {
   const b = await new Browser({ tabs: [{ id: 1, url: 'https://youtube.com/' }] }).open();
   b.broken.add('tabs');
-  const error = console.error;
-  console.error = () => undefined;
-  try {
-    assert.ok(await b.send({ type: 'start' }), 'the page gets its answer');
-    await b.pass(25);
-    assert.equal(b.data.state.kind, 'break');
-    assert.deepEqual(b.blocked, []);
-  } finally {
-    console.error = error;
-  }
+  assert.ok(await b.send({ type: 'start' }), 'the page gets its answer');
+  assert.deepEqual(b.blocked, SITES);
+  await b.pass(25);
+  assert.equal(b.data.state.kind, 'break');
+  assert.deepEqual(b.blocked, []);
 });
 
 test('what is earned on one device arrives at the other, and they stop writing', async () => {
