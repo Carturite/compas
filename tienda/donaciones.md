@@ -5,8 +5,8 @@ Ko-fi, con PayPal para recibir aportes de cualquier país. El registro, la contr
 | Campo | Valor |
 |---|---|
 | Nombre | compaz |
-| Usuario sugerido | `compaz` (si está tomado, `compaz.app` o `holacompaz`) |
-| Foto | `public/icons/marca-128.png` |
+| Usuario | `compaz` |
+| Foto | `tienda/imagenes/perfil.png` (1024 × 1024) |
 | Portada | `tienda/imagenes/donaciones-portada.png` (1600 × 400) |
 | Qué hace | Una extensión para concentrarte un rato y descansar sin culpa |
 
@@ -28,6 +28,6 @@ Ko-fi, con PayPal para recibir aportes de cualquier país. El registro, la contr
 
 No se ofrecen piezas, fondos ni ventajas a cambio: quien dona y quien no, tienen lo mismo (`docs/01-alma.md`).
 
-## Cuando exista el enlace
+## El enlace
 
-Se pone en `DONATE_URL`, en `src/shared/ui.ts`, y el botón "Apoyar" aparece solo en el popup.
+`https://ko-fi.com/compaz`. Está en `DONATE_URL`, en `src/shared/ui.ts`; el botón "Apoyar" del popup lo abre en otra pestaña.
