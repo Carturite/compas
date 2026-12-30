@@ -123,5 +123,7 @@ declare namespace chrome {
   namespace permissions {
     function request(p: { origins: string[] }): Promise<boolean>;
     function contains(p: { origins: string[] }): Promise<boolean>;
+    const onAdded: Event<() => void>;
+    const onRemoved: Event<() => void>;
   }
 }

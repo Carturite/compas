@@ -8,5 +8,5 @@
     "lib": ["ES2022", "DOM"],
     "types": ["node"]
   },
-  "include": ["src/core", "tests"]
+  "include": ["src/core", "src/types", "tests"]
 }

@@ -154,6 +154,7 @@ se pide con avisos.
 ## Bloqueo inicial
 
 TikTok, Instagram, YouTube y Twitch. La lista se puede editar en el mismo popup (Bloqueo, con un candado) o en ajustes.
+Si a un sitio le falta el permiso del navegador, compaz lo dice antes de empezar, con un botón para darlo.
 
 ## Modo estricto (opcional)
 

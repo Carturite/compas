@@ -354,4 +354,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
   (`optional_host_permissions`) al guardar en ajustes; si la persona lo niega, ese sitio no se bloquea.
 - También se pide al agregar un sitio en el popup (Bloqueo). La lista se guarda sin esperar la respuesta, porque el aviso del navegador
   puede cerrar el popup.
+- **Sitios sin permiso** (`closedSites`, en `Snapshot.closed`): si se negó, se quitó en el navegador o el sitio llegó desde otro equipo
+  (la lista viaja, el permiso no), ese sitio no se bloquea y compaz lo dice antes de empezar: en el popup, en Bloqueo y en Ajustes, con
+  "Dar permiso". Durante una sesión el popup no lo menciona. Al darlo o quitarlo, `onAccess` rehace las reglas al momento.
 - `nativeMessaging` se agrega recién en la etapa 2.

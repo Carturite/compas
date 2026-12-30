@@ -9,7 +9,7 @@ import type { Command, ProfileId, Settings } from '../core/types.js';
 import { chosenTrack, trackSlots } from '../core/music.js';
 import { hasHiddenPage } from '../platform/music.js';
 import { keepCompany } from '../platform/presence.js';
-import { originsFor } from '../platform/blocking.js';
+import { askAccess, onAccess } from '../platform/blocking.js';
 import { send } from '../platform/messaging.js';
 import { backgroundToShow, designSvg } from '../shared/board.js';
 import { newBackgrounds, onFresh, touchedBackground } from '../shared/fresh.js';
@@ -215,6 +215,9 @@ function showPieces(snap: Snapshot): void {
   freshDots();
   showPalette(snap);
   showProgress(snap, $('bar'));
+  const [first, ...others] = snap.closed;
+  $('closed').hidden = !first;
+  if (first) $('closed-text').textContent = S.options.closed(first, others.length);
   // As in the popup: never asked for during a session.
   $('support-card').hidden = !DONATE_URL || snap.data.state.kind === 'focus' || snap.data.state.kind === 'waiting';
   showTrial(snap);
@@ -262,6 +265,7 @@ function setText(): void {
   head('profile-label', RING, o.profile);
   head('sites-label', LOCK, o.sites);
   $('sites-hint').textContent = o.sitesHint;
+  $('allow').textContent = o.allow;
   head('trial-label', RING, S.trial.title);
   head('strict-label', PAUSE, o.strict);
   $('strict-hint').textContent = o.strictHint;
@@ -378,12 +382,7 @@ form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const list = parseSiteList(sites.value);
   // Must be requested inside the click, before any other await.
-  let granted = true;
-  try {
-    granted = await chrome.permissions.request({ origins: list.flatMap(originsFor) });
-  } catch {
-    granted = false;
-  }
+  const granted = await askAccess(list);
   const profile = (checked('profile') ?? 'gentle') as ProfileId;
   const snap = await send({
     type: 'saveSettings',
@@ -423,6 +422,14 @@ colours.addEventListener('click', async () => {
 $('edit-board').addEventListener('click', () => {
   if (picked) void send({ type: 'saveSettings', settings: { background: picked } });
 });
+
+// The sites already saved that still need access.
+$('allow').addEventListener('click', async () => {
+  if (!latest) return;
+  await askAccess(latest.closed);
+  showPieces(await send({ type: 'getSnapshot' }));
+});
+onAccess(async () => showPieces(await send({ type: 'getSnapshot' })));
 
 // Another page (popup, background) changed something: keep the card in sync.
 chrome.storage.onChanged.addListener(async () => {

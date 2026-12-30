@@ -263,6 +263,9 @@ export const EN: Strings = {
     supportHint: 'compaz is free forever. If it does you good, you can chip in. If not, everything stays the same.',
     save: 'Save',
     saved: 'Saved',
+    closed: (site, others) => `Blocking ${site}${others ? ` and ${others} more` : ''} needs your permission.`,
+    closedMark: 'No permission',
+    allow: 'Allow',
     permissionDenied: 'No permission for some sites; they will not be blocked.',
   },
 

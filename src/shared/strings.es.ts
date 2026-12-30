@@ -138,6 +138,10 @@ export const ES = {
     supportHint: 'compaz es gratis para siempre. Si te hace bien, puedes dejar un aporte. Si no, todo sigue igual.',
     save: 'Guardar',
     saved: 'Guardado',
+    closed: (site: string, others: number) =>
+      `Falta tu permiso para bloquear ${site}${others ? ` y ${others} más` : ''}.`,
+    closedMark: 'Sin permiso',
+    allow: 'Dar permiso',
     permissionDenied: 'Sin permiso para algunos sitios; no se bloquearán.',
   },
 
