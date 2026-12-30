@@ -12,6 +12,7 @@ import { CLOSE, HEART, LOCK, SCREEN, TUNE } from '../shared/icons.js';
 import { showProgress } from '../shared/gift.js';
 import { medalNote, medalsTold } from '../shared/medal.js';
 import '../shared/palette.js';
+import { isPageOpen } from '../platform/presence.js';
 import { markSeen } from '../platform/seen.js';
 import {
   bindActions,
@@ -35,6 +36,8 @@ let leaving = false;
 let sitesOpen = false;
 let siteNote = '';
 let viewKey = '';
+/** The music stays with the pages of Compaz: with none open, its button would do nothing. */
+let pageOpen = false;
 
 
 /** Focusing or waiting: two colours and the compass. The rest of the time: your scene and its characters. */
@@ -95,7 +98,7 @@ function viewFor(s: Snapshot): string {
       if (leaving) return `${compass(state, 48)}<p class="small muted center" data-left>${leftLine(state)}</p>${leavingPanel(s)}`;
       return `${compass(state, 156)}
         <div class="center"><p class="time" data-minutes>${minutesText(state)}</p><p>${S.focus.until}</p></div>
-        <div class="row"><button class="solid" data-action="leave">${S.focus.leave}</button>${musicToggle(settings.musicOn)}</div>`;
+        <div class="row"><button class="solid" data-action="leave">${S.focus.leave}</button>${pageOpen ? musicToggle(settings.musicOn) : ''}</div>`;
     case 'break':
       return `<div>${arrivalText(s, state.startedAt)}<p class="small muted" data-left>${leftLine(state)}</p></div>
         ${medalNote(s.data)}
@@ -138,7 +141,7 @@ function keyFor(s: Snapshot): string {
   const { state, settings } = s.data;
   // Stored objects come back with their keys in another order: sort them, or the same view would be drawn twice.
   const flat = (o: object) => Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1));
-  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.resume, s.suggestion, leaving, sitesOpen, siteNote, s.closed, s.data.pieces.length, Object.keys(s.data.medals).length, s.data.trial]);
+  return JSON.stringify([flat(state), flat(settings), s.todayMinutes, s.resume, s.suggestion, leaving, sitesOpen, siteNote, pageOpen, s.closed, s.data.pieces.length, Object.keys(s.data.medals).length, s.data.trial]);
 }
 
 function render(force = false): void {
@@ -169,6 +172,7 @@ function accept(next: Snapshot | null): void {
 }
 
 async function refresh(): Promise<void> {
+  pageOpen = await isPageOpen();
   accept(await send({ type: 'getSnapshot' }));
 }
 

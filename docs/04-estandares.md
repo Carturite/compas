@@ -40,9 +40,10 @@ compaz/
 
 - Funciones pequeñas y puras en `core/`. Efectos solo en `platform/` y `background/`.
 - Nombres en inglés en el código; textos de interfaz solo en `shared/strings`.
-- **Idiomas:** español e inglés, según el idioma del navegador; quien usa otro ve inglés. Cada idioma es un
-  `shared/strings.<id>.ts` (el español marca la forma y `tsc` avisa si falta un texto) y su `public/_locales/<id>/`. Todo texto
-  nuevo se escribe en los dos en el mismo cambio, con el mismo tono.
+- **Idiomas:** español, inglés, portugués y francés, según el idioma del navegador; quien usa otro ve inglés. Cada idioma es un
+  `shared/strings.<id>.ts` (el español marca la forma y `tsc` avisa si falta un texto) y su `public/_locales/<id>/` (el portugués
+  lleva `pt_BR` y `pt_PT`, que son los que conocen las tiendas). Todo texto nuevo se escribe en todos en el mismo cambio, con el
+  mismo tono: "tú", "você" y "tu". En francés, el espacio antes de ? ! : ; es el que no se corta (U+00A0).
 - Sin `any`. Tipos para estados y mensajes como uniones discriminadas.
 - El formato sigue el del archivo que se toca: dos espacios, comillas simples y punto y coma. Sin ESLint ni Prettier: `tsc` en modo
   `strict` revisa los errores, y TypeScript sigue siendo la única herramienta.

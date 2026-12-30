@@ -29,7 +29,13 @@ las redes se les comen el día. No hace falta saber nada técnico.
 
 ## Idiomas
 
-Compaz habla el idioma del navegador: español o inglés. En cualquier otro idioma se ve en inglés. No hay nada que elegir.
+Compaz habla el idioma del navegador: español, inglés, portugués (de Brasil) o francés. En cualquier otro idioma se ve en inglés.
+No hay nada que elegir.
+
+El portugués y el francés se eligieron en diciembre de 2026 por las visitas a herramientas parecidas, según estimaciones de
+Similarweb y Semrush (noviembre de 2026): fuera de los países de habla inglesa o hispana, y de India, que se cubre con el inglés,
+Francia es el primero en BlockSite y Brasil en Pomofocus. Cuando haya datos propios, manda el panel de la tienda, que muestra las
+instalaciones por país e idioma.
 
 ## Tus dos colores
 
@@ -130,7 +136,7 @@ ganada cae ahí mismo, la pantalla completa se cierra sola, como cada vez que te
 ### Música
 
 Pistas suaves en bucle, hechas para compaz y sin derechos de terceros. **Apagadas por defecto:** suenan solo si la persona las
-enciende (popup, pantalla o ajustes). Encendidas, acompañan cada sesión y también mientras haya una Pantalla o Ajustes abiertos,
+enciende (popup, pantalla o ajustes). Encendidas, acompañan mientras haya una Pantalla o Ajustes abiertos, en una sesión o fuera de ella,
 una sola vez aunque haya muchas pestañas. Al cerrar la última, se van de a poco. Abrir el popup no las hace sonar.
 
 - Ajustes tiene su módulo, después de los sitios: encender, elegir la pista y el volumen general. Todo se oye al momento.

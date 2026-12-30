@@ -14,4 +14,4 @@ Antes de proponer o escribir cualquier cosa, lee en este orden:
 - Nada de dependencias nuevas sin justificarlas en el PR o en el mensaje.
 - Si algo no está definido en `docs/`, pregunta o propone; no inventes una convención nueva en silencio.
 - Cuando una decisión cambie la solución o los estándares, actualiza el documento correspondiente en el mismo cambio.
-- Textos de interfaz en español neutro y en inglés, cortos y amables.
+- Textos de interfaz en español neutro, inglés, portugués de Brasil y francés, cortos y amables.

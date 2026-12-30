@@ -248,13 +248,13 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 ## Música
 
 - **Partituras** (`core/music.ts`): cada pista son notas escritas en código, siempre iguales (azar con semilla). También decide
-  qué pistas están abiertas (`trackSlots`) y qué debe sonar (`musicFor`: encendida, y en enfoque o con una página abierta).
+  qué pistas están abiertas (`trackSlots`) y qué debe sonar (`musicFor`: encendida, y con una página de Compaz abierta; una sesión sola no suena).
 - **Sonido** (`platform/synth.ts`): Web Audio convierte las notas en un bucle de cerca de un minuto, en el propio equipo y una
   sola vez; después solo se repite. Empieza unos segundos antes del bucle para que los ecos del final ya suenen sobre el
   comienzo: la unión no se nota. Todas quedan con el mismo volumen. No hay archivos de audio.
 - **Quién suena** (`platform/music.ts`): en Chrome, una página oculta (`chrome.offscreen`, permiso `offscreen`) que existe
   solo mientras hay música; el service worker le da las órdenes. Firefox no tiene esa API: ahí suena una de las páginas
-  abiertas, así que en una sesión hace falta tener una, y el manifiesto no lleva el permiso.
+  abiertas, y el manifiesto no lleva el permiso. El popup muestra su botón de música solo si hay una abierta.
 - **Quién está abierto** (`platform/presence.ts`): Pantalla y Ajustes sostienen un candado compartido del navegador
   (`navigator.locks`) mientras viven; se suelta solo al cerrarlas. La página oculta espera a que no quede ninguno y despierta al
   service worker para que decida. Sin página oculta, otro candado deja sonar a una sola pestaña y pasa a la siguiente al cerrarla.
@@ -300,7 +300,9 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 
 - `npm run package` crea en `paquetes/` un zip para Chrome (y Chromium) y otro para Firefox: el mismo código, sin herramientas
   de desarrollo y sin `key` (el ID lo da la tienda). Falla si la versión de `manifest.json` y `package.json` no coincide.
-- Los textos y las imágenes de la tienda viven en `tienda/`, y la política de privacidad en `docs/06-privacidad.md`.
+- El zip de Chrome también es el de Microsoft Edge. Su tienda reconoce los idiomas por las claves `extensionName` y
+  `extensionDescription` de cada `_locales/<id>/messages.json`; el empaquetado falla si falta alguna.
+- Los textos y las imágenes de las tiendas viven en `tienda/` (`ficha.md`, y `edge.md` con lo propio de Edge), y la política de privacidad en `docs/06-privacidad.md`.
 
 ## Datos
 
@@ -348,7 +350,7 @@ En ajustes cada perfil se elige por su dibujo: un anillo abierto, más grande cu
 ## Permisos mínimos
 
 - `storage`, `alarms`, `notifications` (avisos de fin de sesión, fin de recreo y recordatorio al posponer).
-- `offscreen` (solo Chrome): hacer sonar la música de la sesión.
+- `offscreen` (solo Chrome): hacer sonar la música una sola vez, aunque haya varias páginas de Compaz abiertas.
 - `declarativeNetRequestWithHostAccess`: redirigir requiere acceso al sitio.
 - `host_permissions` solo para los cuatro sitios iniciales. Para sitios nuevos se pide permiso
   (`optional_host_permissions`) al guardar en ajustes; si la persona lo niega, ese sitio no se bloquea.

@@ -1,12 +1,14 @@
 import { castName, sceneData, sceneIndex, type CastId } from '../core/scenes.js';
 import { EN } from './strings.en.js';
 import { ES, type Strings } from './strings.es.js';
+import { FR } from './strings.fr.js';
+import { PT } from './strings.pt.js';
 
 /**
  * All interface text, in the language of the browser. Another language is another `strings.<id>.ts`, listed here, and
- * its `public/_locales/<id>/messages.json`.
+ * its `public/_locales/<id>/messages.json` (Portuguese has two there: the stores only know pt_BR and pt_PT).
  */
-const LANGUAGES: Record<string, Strings> = { es: ES, en: EN };
+const LANGUAGES: Record<string, Strings> = { es: ES, en: EN, fr: FR, pt: PT };
 
 /** es-CL and es-419 read the Spanish one; whoever has none here, the English one. */
 export const S: Strings = LANGUAGES[chrome.i18n.getUILanguage().toLowerCase().split('-')[0]!] ?? EN;

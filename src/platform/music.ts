@@ -2,7 +2,7 @@ import type { MusicOrder } from '../core/music.js';
 
 /**
  * Who sounds. In Chrome, a hidden page of the extension (chrome.offscreen) that lives only while there is music, so it
- * goes on whatever tab is open, and only once. Firefox has no such page: there one of the open pages plays (presence.ts).
+ * sounds only once, and goes on without a cut when one of several pages closes. Firefox has no such page: there one of the open pages plays (presence.ts).
  */
 export const hasHiddenPage = (): boolean => 'offscreen' in chrome;
 
@@ -32,7 +32,7 @@ async function obey(): Promise<void> {
     await chrome.offscreen.createDocument({
       url: PAGE,
       reasons: ['AUDIO_PLAYBACK'],
-      justification: 'Música suave durante la sesión o con Compaz abierto, si la persona la encendió.',
+      justification: 'Música suave mientras haya una página de Compaz abierta, si la persona la encendió.',
     });
   }
   const message: MusicMessage = { music: order };

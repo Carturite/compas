@@ -50,6 +50,8 @@ export class Browser {
   rules: chrome.declarativeNetRequest.Rule[] = [];
   syncWrites = 0;
   hiddenPages = 0;
+  /** Pages of Compaz (the screen, the settings) that are open: each holds its lock. */
+  openPages = 0;
   /** Things that go wrong, by name. */
   readonly broken = new Set<'sync' | 'notifications' | 'toolbar' | 'tabs' | 'music'>();
 
@@ -173,7 +175,7 @@ export class Browser {
   /** Opens it, with a background of its own. `installed`: the first time, or a new version. */
   async open(how: 'installed' | 'startup' = 'installed'): Promise<this> {
     Object.assign(globalThis, { chrome: this.chrome() });
-    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { locks: { query: async () => ({ held: [], pending: [] }) } } });
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { locks: { query: async () => ({ held: Array.from({ length: this.openPages }, () => ({ name: 'compaz:abierta', mode: 'shared' })), pending: [] }) } } });
     // Another address is another module: nothing is remembered from the one before.
     await import(`../src/background/service-worker.js?${++loads}`);
     this.events[how].fire({ reason: 'install' });
